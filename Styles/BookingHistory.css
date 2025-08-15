@@ -21,7 +21,9 @@ body {
 .page-header {
     background-color: #1a1a1a;
     padding: 25px;
-    border-radius: 12px;
+    
+    
+    : 12px;
     margin-bottom: 30px;
     border: 1px solid #333;
     text-align: center;
@@ -42,7 +44,7 @@ body {
 .booking-card {
     background-color: #1a1a1a;
     border: 1px solid #333;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     margin-bottom: 20px;
     overflow: hidden;
     transition: all 0.3s ease;
@@ -72,7 +74,7 @@ body {
     .booking-header .movie-poster {
         width: 60px;
         height: 90px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         object-fit: cover;
     }
 
@@ -260,7 +262,7 @@ body {
 .booking-filters {
     background-color: #1a1a1a;
     padding: 20px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     margin-bottom: 20px;
     border: 1px solid #333;
     display: flex;
