@@ -42,7 +42,7 @@ body {
     margin-top: 10px;
     font-size: 24px;
     font-weight: bold;
-    color: #dc3545;
+    color: var(--primary-red);
 }
 
 .content {
@@ -85,7 +85,7 @@ body {
     border-bottom: 1px solid #333;
 }
 
-/* total amount row */
+    /* total amount row */
     .detail-row.total {
         border-top: 2px solid #dc3545;
         border-bottom: none;
@@ -100,7 +100,7 @@ body {
     }
 
         .detail-row.total span:last-child {
-            color: #dc3545;
+            color: var(--primary-red);
         }
 
 .payment-methods {
@@ -121,13 +121,13 @@ body {
 }
 
     .payment-option:hover {
-        border-color: #dc3545;
+        border-color: var(--primary-red);
         background-color: rgba(220, 53, 69, 0.1);
         color: #ffffff;
     }
 
     .payment-option.selected {
-        border-color: #dc3545;
+        border-color: var(--primary-red);
         background: var(--primary-gradient);
         color: white;
     }
@@ -168,7 +168,7 @@ body {
 }
 
     .form-control:focus {
-        border-color: #dc3545;
+        border-color: var(--primary-red);
         outline: none;
         box-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
     }
@@ -244,7 +244,7 @@ body {
 
 .ticket-total {
     font-weight: bold;
-    color: #dc3545;
+    color: var(--primary-red);
     font-size: 16px;
 }
 
@@ -260,7 +260,7 @@ body {
 /* error message in card payment*/
 .error-message {
     display: block;
-    color: #ff6b6b;
+    color: var(--primary-red);
     font-size: 12px;
     margin-top: 8px;
     margin-bottom: 5px;
@@ -278,7 +278,7 @@ body {
     border-radius: var(--border-radius);
     padding: 15px;
     margin: 15px 0;
-    color: #ff6b6b;
+    color: var(--primary-red);
 }
 
     .validation-summary ul {
@@ -288,7 +288,7 @@ body {
 
     .validation-summary li {
         margin: 8px 0;
-        color: #ff6b6b;
+        color: var(--primary-red);
     }
 
 /* Responsive Design */
@@ -415,7 +415,7 @@ ul {
         font-weight: bold;
     }
 
-    /* ewallet main content container */
+/* ewallet main content container */
 .ewallet-qr {
     margin-top: 20px;
     padding: 20px;
@@ -450,7 +450,7 @@ ul {
 
 .step-number {
     display: inline-block;
-    background-color: #dc3545;
+    background-color: var(--primary-red);
     color: white;
     width: 24px;
     height: 24px;
@@ -500,7 +500,7 @@ ul {
 
     .modal-icon.error-icon::before {
         content: "❌";
-        color: #dc3545;
+        color: var(--primary-red);
     }
 
     .modal-icon.warning-icon::before {
@@ -529,7 +529,7 @@ ul {
         color: #333;
     }
 
-    /* payment successful message continue button */
+/* payment successful message continue button */
 .modal-button {
     background: var(--primary-gradient);
     color: white;

@@ -22,7 +22,7 @@ body .card-header {
 }
 
 body .card-title {
-    color: #ff4d4d !important;
+    color: var(--primary-red);
     font-size: 1.25rem !important;
     font-weight: 600 !important;
     margin: 0 !important;
@@ -39,7 +39,7 @@ body .card-content {
 
     body .card-content li {
         margin-bottom: 0.5rem !important;
-        color: #cccccc !important;
+        color: #cccccc !important; /* grey */
     }
 
     body .card-content p {
@@ -51,7 +51,7 @@ body .card-content {
     body .card-content h2 {
         margin-top: 2rem !important;
         margin-bottom: 1rem !important;
-        color: #ff4d4d !important;
+        color: var(--primary-red);
         font-size: 1.5rem !important;
         font-weight: 600 !important;
     }
@@ -73,11 +73,11 @@ body .card-content {
 
     .contact-details p {
         margin-bottom: 0.5rem;
-        color: #cccccc;
+        color: #cccccc; /* grey */
     }
 
     .contact-details strong {
-        color: #ff4d4d;
+        color: var(--primary-red);
     }
 
 /* Responsive Design */

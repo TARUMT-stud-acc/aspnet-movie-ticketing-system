@@ -55,8 +55,9 @@
 
     .btn {
         padding: 12px 24px;
-        background-color: #e50914;
-        border: none;
+        background-color: transparent;
+        border:solid 1px;
+        border-color: var(--primary-red);
         border-radius: var(--border-radius);
         color: white;
         font-weight: bold;
@@ -76,7 +77,7 @@
         margin-top: 40px;
         padding: 16px;
         font-size: 18px;
-        background-color: #e50914;
+       background: var(--primary-gradient);
         border: none;
         border-radius: var(--border-radius);
         color: white;
@@ -89,7 +90,7 @@
     }
 
     .text-danger {
-        color: #ff4d4d;
+        color: var(--primary-red);
         font-size: 13px;
         margin-top: 5px;
         display: block;

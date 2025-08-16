@@ -78,7 +78,7 @@ body {
     font-family: 'Poppins', sans-serif;
     font-weight: 700;
     font-size: 2rem;
-    color: #ff4d4d;
+    color: var(--primary-red);
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -148,7 +148,6 @@ body {
 
     .dropdown-menu li:last-child {
         border-bottom: none;
-
     }
 
 .dropdown-menu a {
@@ -198,12 +197,12 @@ body {
 }
 
 .username {
-    color: #ff4d4d;
+    color: var(--primary-red);
     font-weight: 600;
 }
 
 .logout-btn {
-    background-color: #ff4757;
+    background-color: var(--primary-red);
     color: #ffffff;
     padding: 0.5rem 1rem;
     border: none;
@@ -259,7 +258,6 @@ body {
 /* Footer Styles */
 .main-footer {
     background-color: var(--sidebar-bg);
-    
     margin-top: auto;
     width: 100%;
 }
@@ -275,7 +273,7 @@ body {
 }
 
 .footer-section h3 {
-    color: #ff4d4d;
+    color: var(--primary-red);
     font-size: 1.5rem;
     margin-bottom: 1rem;
     font-weight: 700;
@@ -311,7 +309,7 @@ body {
 }
 
     .footer-section a:hover {
-        color: #ff4d4d;
+        color: var(--primary-red);
     }
 
 .social-links {
@@ -334,11 +332,11 @@ body {
         min-height: 2rem;
     }
 
-.social-links img {
-    width: 2.5rem;
-    height: 2.5rem;
-    object-fit: contain;
-}
+    .social-links img {
+        width: 2.5rem;
+        height: 2.5rem;
+        object-fit: contain;
+    }
 
     .social-links a:hover {
         background-color: transparent;
@@ -359,7 +357,7 @@ body {
     }
 
     .contact-info strong {
-        color: #ff4d4d;
+        color: var(--primary-red);
         font-size: 1.1rem;
     }
 
@@ -400,7 +398,7 @@ body {
     }
 
         .footer-links a:hover {
-            color: #ff4d4d;
+            color: var(--primary-red);
         }
 
 /* Responsive Design */
@@ -507,7 +505,7 @@ body {
             width: 2rem;
             height: 2rem;
         }
-    
+
     .footer-links {
         flex-direction: column;
         gap: 0.5rem;
@@ -523,7 +521,7 @@ body {
 }
 
 .text-primary {
-    color: #ff4d4d;
+    color: var(--primary-red);
 }
 
 .text-secondary {
@@ -639,7 +637,7 @@ body {
 
     .form-control:focus {
         outline: none;
-        border-color: #ff4d4d;
+        border-color: var(--primary-red);
     }
 
 /* Card Styles */
@@ -659,7 +657,7 @@ body {
 }
 
 .card-title {
-    color: #ff4d4d;
+    color: var(--primary-red);
     font-size: 1.25rem;
     font-weight: 600;
     margin: 0;

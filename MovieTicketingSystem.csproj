@@ -72,7 +72,6 @@
     <Content Include="CreatePost.aspx" />
     <Content Include="customerProfile.aspx" />
     <Content Include="Dashboard.aspx" />
-    <Content Include="EditPost.aspx" />
     <Content Include="forgotPw.aspx" />
     <Content Include="Forum.aspx" />
     <Content Include="ForumDatabase.sql" />
@@ -89,6 +88,7 @@
     <Content Include="Privacy.aspx" />
     <Content Include="Register.aspx" />
     <Content Include="Scripts\forum.js" />
+    <Content Include="Scripts\PostHistory.js" />
     <Content Include="SeatManagement.aspx" />
     <Content Include="SeatSelection.aspx" />
     <Content Include="Styles\BookingHistory.css" />
@@ -140,13 +140,6 @@
     </Compile>
     <Compile Include="Dashboard.aspx.designer.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="EditPost.aspx.cs">
-      <DependentUpon>EditPost.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="EditPost.aspx.designer.cs">
-      <DependentUpon>EditPost.aspx</DependentUpon>
     </Compile>
     <Compile Include="forgotPw.aspx.cs">
       <DependentUpon>forgotPw.aspx</DependentUpon>

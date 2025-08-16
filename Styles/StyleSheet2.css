@@ -40,7 +40,7 @@ body {
 }
 
 .movie-details h2 {
-    color: #ffffff;
+    color: #ffffff; /* white */
     font-size: 24px;
     margin-bottom: 8px;
 }
@@ -222,7 +222,7 @@ body {
 }
 
     .selected-seats h3 {
-        color: #dc3545;
+        color: var(--primary-red);
         margin-bottom: 10px;
     }
 
@@ -238,7 +238,7 @@ body {
 .total-price {
     font-size: 20px;
     font-weight: bold;
-    color: #dc3545;
+    color: var(--primary-red);
     margin-bottom: 15px;
 }
 
@@ -360,7 +360,7 @@ body {
 
 .pricing-amount-text {
     font-weight: bold;
-    color: #dc3545; /* Red text */
+    color: var(--primary-red); /* Red text */
     min-width: 80px;
     text-align: right;
 }
@@ -441,7 +441,7 @@ body {
 }
 
     .voucher-apply-btn:hover {
-        background: #c82333; 
+        background: #c82333;
         transform: translateY(-1px);
     }
 
@@ -456,7 +456,7 @@ body {
     }
 
 .validation-message {
-    color: #ff6b6b; /* Lighter red for errors */
+    color: var(--primary-red); /* Lighter red for errors */
     font-size: 14px;
     font-style: italic;
     margin-top: 10px;
@@ -517,7 +517,7 @@ body {
 .total-price {
     font-size: 24px;
     font-weight: bold;
-    color: #dc3545; /* Red text */
+    color: var(--primary-red); /* Red text */
     margin-bottom: 15px;
 }
 
@@ -550,13 +550,11 @@ body {
 .voucher-success {
     color: #28a745; /* Green for success */
     margin-top: 10px;
-    font-weight: bold;
 }
 
 .voucher-error {
-    color: #ff6b6b; /* Light red for errors */
+    color: var(--primary-red); /* Light red for errors */
     margin-top: 10px;
-    font-weight: bold;
 }
 
 @media (max-width: 768px) {

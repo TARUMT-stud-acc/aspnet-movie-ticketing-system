@@ -51,7 +51,7 @@
         }
 
             .cinema-logo h1 {
-                color: #dc143c;
+                color: var(--primary-red);
                 font-size: 2em;
                 margin-bottom: 5px;
                 font-weight: bold;
@@ -96,7 +96,7 @@
 
             .form-control:focus {
                 outline: none;
-                border-color: #dc143c;
+                border-color: var(--primary-red);
                 box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.15);
             }
 
@@ -105,12 +105,12 @@
             }
 
             .form-control.error {
-                border-color: #e74c3c;
+                border-color: var(--primary-red);
                 background-color: #fdf2f2;
             }
 
         .validation-message {
-            color: #e74c3c;
+            color: var(--primary-red);
             font-size: 12px;
             margin-top: 4px;
             display: block;
@@ -134,7 +134,7 @@
         }
 
             .btn-login:hover {
-                background-color: #b91c3c;
+                background-color: var(--primary-red);
                 transform: translateY(-1px);
                 box-shadow: 0 4px 12px rgba(220, 20, 60, 0.4);
             }
@@ -149,7 +149,7 @@
         }
 
             .form-links a {
-                color: #dc143c;
+                color: var(--primary-red);
                 text-decoration: none;
                 font-weight: 500;
                 transition: all 0.3s ease;
@@ -157,7 +157,7 @@
             }
 
                 .form-links a:hover {
-                    color: #b91c3c;
+                    color: var(--primary-red);
                     text-decoration: underline;
                 }
 
@@ -203,12 +203,12 @@
             }
 
             .user-type-option label:hover {
-                border-color: #dc143c;
-                color: #dc143c;
+                border-color: var(--primary-red);
+                color: var(--primary-red);
             }
 
             .user-type-option input[type="radio"]:checked + label:hover {
-                background-color: #b91c3c;
+                background-color: var(--primary-red);
                 color: white;
             }
 
@@ -259,8 +259,8 @@
 
                 <asp:Panel ID="pnlCustomerFields" runat="server" Visible="true">
                     <div class="form-group">
-                        <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: #dc143c;">*</span></label>
-                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"
+                        <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: var(--primary-red);">*</span></label>
+                         <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"
                             TextMode="Email" placeholder="Enter your email address">
                         </asp:TextBox>
                         <asp:RequiredFieldValidator ID="rfvEmail" runat="server"
@@ -279,10 +279,10 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="<%= txtPassword.ClientID %>" id="lblCustPassword">Password <span style="color: #dc143c;">*</span></label>
+                        <label for="<%= txtPassword.ClientID %>" id="lblCustPassword">Password <span style="color: var(--primary-red);">*</span></label>
                         <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control"
                             TextMode="Password" placeholder="Enter your password">
-                        </asp:TextBox>
+                         </asp:TextBox>
                         <asp:RequiredFieldValidator ID="rfvPassword" runat="server"
                             ControlToValidate="txtPassword"
                             ErrorMessage="Password field cannot be empty"
@@ -294,7 +294,7 @@
 
                 <asp:Panel ID="pnlAdminFields" runat="server" Visible="false">
                     <div class="form-group">
-                        <label for="<%= txtAdminID.ClientID %>" id="lblAdminID">Admin ID <span style="color: #dc143c;">*</span></label>
+                        <label for="<%= txtAdminID.ClientID %>" id="lblAdminID">Admin ID <span style="color: var(--primary-red);">*</span></label>
                         <asp:TextBox ID="txtAdminID" runat="server" CssClass="form-control"
                             placeholder="Enter your Admin ID">
                         </asp:TextBox>
@@ -314,7 +314,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="<%= txtAdminPassword.ClientID %>" id="lblAdminPw">Admin Password <span style="color: #dc143c;">*</span></label>
+                        <label for="<%= txtAdminPassword.ClientID %>" id="lblAdminPw">Admin Password <span style="color: var(--primary-red);">*</span></label>
                         <asp:TextBox ID="txtAdminPassword" runat="server" CssClass="form-control"
                             TextMode="Password" placeholder="Enter your admin password">
                         </asp:TextBox>

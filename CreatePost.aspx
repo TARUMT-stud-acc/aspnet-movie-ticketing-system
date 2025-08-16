@@ -339,7 +339,7 @@
             <asp:Label ID="SuccessLabel" runat="server" Text="Your post has been submitted! Redirecting back to forum..." />
         </asp:Panel>
         <asp:Panel ID="FormPanel" runat="server" Visible="true">
-            <h2 style="color:#ff6b6b;">Create New Discussion</h2>
+            <h2 style="color: var(--primary-red);">Create New Discussion</h2>
             
             <div class="form-group">
                 <label for="PostTitleTextBox">Title</label>

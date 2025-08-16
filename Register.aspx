@@ -34,8 +34,8 @@
          background-color: white;
          border-radius: var(--border-radius);
          box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
-         padding: 40px 50px;
-         width: 40vw;
+         padding: 50px;
+         width: 35vw;
          max-width: none;
          position: relative;
          margin: 0 auto;
@@ -47,8 +47,8 @@
      }
 
      .cinema-logo h1 {
-         color: #dc143c;
-         font-size: 1.8em;
+         color: var(--primary-red);
+         font-size: 2em;
          margin-bottom: 5px;
          font-weight: bold;
      }
@@ -56,12 +56,11 @@
      .cinema-logo p {
          color: #666666;
          font-size: 0.9em;
-         margin-bottom: 8px;
      }
 
      .cinema-logo::before {
-         content: "🍿";
-         font-size: 2.2em;
+         content: "🎟️";
+         font-size: 2.5em;
          display: block;
          margin-bottom: 8px;
      }
@@ -81,10 +80,10 @@
 
      .form-control {
          width: 100%;
-         padding: 12px 16px;
+         padding: 12px 14px;
          border: 2px solid #dddddd;
          border-radius: var(--border-radius);
-         font-size: 15px;
+         font-size: 14px;
          transition: all 0.3s ease;
          background-color: #ffffff;
          color: #333333;
@@ -106,7 +105,7 @@
      }
 
      .validation-message {
-         color: #e74c3c;
+         color: var(--primary-red);
          font-size: 12px;
          margin-top: 4px;
          display: block;
@@ -116,7 +115,7 @@
      .btn-register {
          width: 100%;
          padding: 12px;
-        background: var(--primary-gradient);
+         background: var(--primary-gradient);
          color: white;
          border: none;
          border-radius: var(--border-radius);
@@ -124,19 +123,16 @@
          font-weight: 600;
          cursor: pointer;
          transition: all 0.3s ease;
+         margin-top: 20px;
          margin-bottom: 15px;
          text-transform: uppercase;
          letter-spacing: 0.5px;
      }
 
      .btn-register:hover {
-         background: var(--primary-gradient);
+         background-color: #b91c3c;
          transform: translateY(-1px);
          box-shadow: 0 4px 12px rgba(220, 20, 60, 0.4);
-     }
-
-     .btn-register:active {
-         transform: translateY(0);
      }
 
      .form-links {
@@ -145,15 +141,15 @@
      }
 
      .form-links a {
-         color: #dc143c;
+         color: var(--primary-red);
          text-decoration: none;
          font-weight: 500;
-         transition: all 0.3s ease;
+         transition: color 0.3s ease;
          font-size: 14px;
      }
 
      .form-links a:hover {
-         color: #b91c3c;
+         color: var(--primary-red);
          text-decoration: underline;
      }
 
@@ -163,84 +159,56 @@
          font-size: 14px;
      }
 
-     .form-row {
-         display: flex;
-         gap: 15px;
-     }
-
-     .form-row .form-group {
-         flex: 1;
-     }
-
-     .security-question-group {
+     .security-questions-section {
          background-color: #f8f9fa;
-         padding: 15px;
+         padding: 20px;
          border-radius: var(--border-radius);
          border: 1px solid #e9ecef;
-         margin-bottom: 20px;
+         margin-top: 25px;
      }
 
-     .security-question-group h4 {
+     .security-questions-section h4 {
          color: #333333;
-         font-size: 14px;
-         margin-bottom: 10px;
+         font-size: 16px;
+         margin-bottom: 15px;
          font-weight: 600;
      }
 
-     .password-strength {
-         margin-top: 5px;
+     .password-requirements {
          font-size: 12px;
-     }
-
-     .strength-weak { color: #e74c3c; }
-     .strength-medium { color: #f39c12; }
-     .strength-strong { color: #27ae60; }
-
-     @media (max-width: 768px) {
-         .form-row {
-             flex-direction: column;
-             gap: 0;
-         }
-         
-         .register-container {
-             padding: 30px 25px;
-         }
+         color: #666;
+         margin-top: 5px;
+         padding-left: 5px;
      }
  </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <h2 class="register-title">Register</h2>
+    <h2 class="register-title">Create Your Account</h2>
 <div class="register-container">
     <div class="cinema-logo">
-        <h1>JOIN US NOW</h1>
-        <p>Sign up and start your movie journey today!</p>
+        <h1>JOIN CINEMAHUB</h1>
+        <p>Your ultimate movie journey starts here!</p>
     </div>
-
-    <div class="form-row">
-        <div class="form-group">
-            <label for="<%= txtFirstName.ClientID %>" id="lblFirstName">First Name <span style="color: #dc143c;">*</span></label>
-            <asp:TextBox ID="txtFirstName" runat="server" CssClass="form-control" 
-                       placeholder="Enter your first name"></asp:TextBox>
-            <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" 
-                ControlToValidate="txtFirstName" 
-                ErrorMessage="First name is required" 
-                CssClass="validation-message" 
-                Display="Dynamic" />
-        </div>
-        <div class="form-group">
-            <label for="<%= txtLastName.ClientID %>" id="lblLastName">Last Name <span style="color: #dc143c;">*</span></label>
-            <asp:TextBox ID="txtLastName" runat="server" CssClass="form-control" 
-                       placeholder="Enter your last name"></asp:TextBox>
-            <asp:RequiredFieldValidator ID="rfvLastName" runat="server" 
-                ControlToValidate="txtLastName" 
-                ErrorMessage="Last name is required" 
-                CssClass="validation-message" 
-                Display="Dynamic" />
-        </div>
+    
+    <div class="form-group">
+        <label for="<%= txtFullName.ClientID %>" id="lblFullName">Full Name <span style="color: var(--primary-red);">*</span></label>
+        <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" 
+                   placeholder="Enter your full name"></asp:TextBox>
+        <asp:RequiredFieldValidator ID="rfvFullName" runat="server" 
+            ControlToValidate="txtFullName" 
+            ErrorMessage="Full name is required" 
+            CssClass="validation-message" 
+            Display="Dynamic" />
+        <asp:RegularExpressionValidator ID="revFullName" runat="server" 
+            ControlToValidate="txtFullName" 
+            ErrorMessage="Full name must only contain letters and spaces" 
+            ValidationExpression="^[a-zA-Z\s]+$"
+            CssClass="validation-message" 
+            Display="Dynamic" />
     </div>
 
     <div class="form-group">
-        <label for="<%= txtEmail.ClientID %>" id="lblSetEmail">Email Address <span style="color: #dc143c;">*</span></label>
+        <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: var(--primary-red);">*</span></label>
         <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" 
                    TextMode="Email" placeholder="Enter your email address"></asp:TextBox>
         <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
@@ -257,27 +225,10 @@
     </div>
 
     <div class="form-group">
-        <label for="<%= txtPhone.ClientID %>" id="lblPhoneNo">Phone Number <span style="color: #dc143c;">*</span></label>
-        <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" 
-                   placeholder="Enter your phone number"></asp:TextBox>
-        <asp:RequiredFieldValidator ID="rfvPhone" runat="server" 
-            ControlToValidate="txtPhone" 
-            ErrorMessage="Phone number is required" 
-            CssClass="validation-message" 
-            Display="Dynamic" />
-        <asp:RegularExpressionValidator ID="revPhone" runat="server" 
-            ControlToValidate="txtPhone" 
-            ErrorMessage="Please enter a valid phone number (at least 10 digits)" 
-            ValidationExpression="^[\d\s\-\+\(\)]{10,}$" 
-            CssClass="validation-message" 
-            Display="Dynamic" />
-    </div>
-
-    <div class="form-group">
-        <label for="<%= txtPassword.ClientID %>" id="lblSetPw">Password <span style="color: #dc143c;">*</span></label>
+        <label for="<%= txtPassword.ClientID %>" id="lblPw">Password <span style="color: var(--primary-red);">*</span></label>
         <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control" 
-                   TextMode="Password" placeholder="Create a password" onkeyup="checkPasswordStrength(this)"></asp:TextBox>
-        <div class="password-strength" id="passwordStrength"></div>
+                   TextMode="Password" placeholder="Enter your password"></asp:TextBox>
+        <div class="password-requirements">At least 6 characters long</div>
         <asp:RequiredFieldValidator ID="rfvPassword" runat="server" 
             ControlToValidate="txtPassword" 
             ErrorMessage="Password is required" 
@@ -292,9 +243,9 @@
     </div>
 
     <div class="form-group">
-        <label for="<%= txtConfirmPassword.ClientID %>" id="lblSetConfirmPw">Confirm Password <span style="color: #dc143c;">*</span></label>
+        <label for="<%= txtConfirmPassword.ClientID %>" id="lblConfirmPw">Confirm Password <span style="color: var(--primary-red);">*</span></label>
         <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="form-control" 
-                   TextMode="Password" placeholder="Confirm your password"></asp:TextBox>
+                     TextMode="Password" placeholder="Confirm your password"></asp:TextBox>
         <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" 
             ControlToValidate="txtConfirmPassword" 
             ErrorMessage="Please confirm your password" 
@@ -308,15 +259,15 @@
             Display="Dynamic" />
     </div>
 
-    <div class="security-question-group">
-        <h4>Security Question (For Password Recovery)</h4>
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label for="<%= ddlSecurityQuestion.ClientID %>" id="lblChooseQuestion">Choose a Security Question <span style="color: #dc143c;">*</span></label>
+    <div class="security-questions-section">
+        <h4>Security Question for Account Recovery</h4>
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label for="<%= ddlSecurityQuestion.ClientID %>" id="lblQuest">Security Question <span style="color: var(--primary-red);">*</span></label>
             <asp:DropDownList ID="ddlSecurityQuestion" runat="server" CssClass="form-control">
-                <asp:ListItem Text="Select a security question..." Value="" />
+                <asp:ListItem Text="Select a security question" Value="" />
                 <asp:ListItem Text="What was the name of your first pet?" Value="pet" />
-                <asp:ListItem Text="What city were you born in?" Value="city" />
-                <asp:ListItem Text="What was the name of your favourite game?" Value="school" />
+                <asp:ListItem Text="What is the name of the town where you were born?" Value="town" />
+                <asp:ListItem Text="What is the name of your favourite game?" Value="school" />
                 <asp:ListItem Text="What was your favorite childhood movie?" Value="movie" />
             </asp:DropDownList>
             <asp:RequiredFieldValidator ID="rfvSecurityQuestion" runat="server" 
@@ -327,7 +278,7 @@
                 Display="Dynamic" />
         </div>
         <div class="form-group" style="margin-bottom: 0;">
-            <label for="<%= txtSecurityAnswer.ClientID %>" id="lblSetQuestAns">Security Answer <span style="color: #dc143c;">*</span></label>
+            <label for="<%= txtSecurityAnswer.ClientID %>" id="lblSetQuestAns">Security Answer <span style="color: var(--primary-red);">*</span></label>
             <asp:TextBox ID="txtSecurityAnswer" runat="server" CssClass="form-control" 
                        placeholder="Enter your answer"></asp:TextBox>
             <asp:RequiredFieldValidator ID="rfvSecurityAnswer" runat="server" 
