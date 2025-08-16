@@ -21,7 +21,7 @@ body {
 .header {
     background-color: #1a1a1a;
     padding: 20px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     margin-bottom: 30px;
     border: 1px solid #333;
 }
@@ -35,7 +35,7 @@ body {
 .movie-poster {
     width: 80px;
     height: 120px;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     object-fit: cover;
 }
 
@@ -60,7 +60,7 @@ body {
 .cinema-container {
     background-color: #1a1a1a;
     padding: 30px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     text-align: center;
     border: 1px solid #333;
 }
@@ -111,7 +111,7 @@ body {
 .seat {
     width: 40px;
     height: 40px;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     cursor: pointer;
     transition: all 0.3s ease;
     border: 2px solid transparent;
@@ -197,14 +197,14 @@ body {
 .legend-seat {
     width: 20px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--border-radius);
 }
 
 /* Selection Summary */
 .selection-summary {
     background-color: #1a1a1a;
     padding: 25px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     margin-top: 30px;
     border: 1px solid #333;
 }
@@ -247,7 +247,7 @@ body {
     color: white;
     border: none;
     padding: 12px 30px;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
@@ -306,7 +306,7 @@ body {
 .pricing-section {
     background: #1a1a1a; /* Dark black background */
     border: 2px solid #333;
-    border-radius: 10px;
+    border-radius: var(--border-radius);
     padding: 20px;
     margin: 20px 0;
 }
@@ -336,7 +336,7 @@ body {
     margin: 0 10px;
     padding: 5px 10px;
     border: 1px solid #dc3545; /* Red border */
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     width: 70px;
     background: #2a2a2a; /* Dark background */
     color: #ffffff; /* White text */
@@ -352,7 +352,7 @@ body {
     padding: 5px 10px;
     background: #dc3545; /* Red background */
     color: #ffffff; /* White text */
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     font-weight: bold;
     width: 50px;
     text-align: center;
@@ -387,8 +387,8 @@ body {
     font-size: 1.2em;
     color: #ffffff; /* White text */
     background: #2a2a2a; /* Slightly lighter black */
-    padding: 15px 0;
-    border-radius: 5px;
+    padding: 15px;
+    border-radius: var(--border-radius);
 }
 
 .voucher-section {
@@ -396,7 +396,7 @@ body {
     padding: 15px;
     background: #2a2a2a; /* Dark background */
     border: 2px solid #444; /* Dark gray border */
-    border-radius: 8px;
+    border-radius: var(--border-radius);
 }
 
     .voucher-section h4 {
@@ -414,7 +414,7 @@ body {
     flex: 1;
     padding: 8px 12px;
     border: 1px solid #dc3545; /* Red border */
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     font-size: 14px;
     background: #1a1a1a; /* Dark background */
     color: #ffffff; /* White text */
@@ -428,7 +428,7 @@ body {
 .voucher-apply-btn, .voucher-remove-btn {
     padding: 8px 16px;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     cursor: pointer;
     font-size: 14px;
     transition: all 0.3s ease;
@@ -479,7 +479,7 @@ body {
     margin: 5px 0;
     background: #2a2a2a; /* Dark background */
     border-left: 4px solid #dc3545; /* Red accent */
-    border-radius: 4px;
+    border-radius: var(--border-radius);
     font-weight: 500;
     color: var(--text-muted);
 }
@@ -488,7 +488,7 @@ body {
 .selection-summary {
     background: #1a1a1a; /* Dark background */
     border: 2px solid #333; /* Red border */
-    border-radius: 10px;
+    border-radius: var(--border-radius);
     padding: 20px;
     margin-top: 20px;
 }
@@ -522,11 +522,11 @@ body {
 }
 
 .continue-btn {
-    background: #dc3545; /* Red background */
+    background: var(--primary-gradient);
     color: white;
     border: none;
     padding: 12px 30px;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     font-size: 16px;
     cursor: pointer;
     transition: all 0.3s ease;

@@ -77,7 +77,7 @@ function showImagePreview(file, input) {
             preview = document.createElement('div');
             preview.id = 'imagePreview';
             preview.className = 'image-preview';
-            preview.innerHTML = '<img src="" alt="Preview" style="max-width: 200px; border-radius: 6px; margin-top: 10px;" />';
+            preview.innerHTML = '<img src="" alt="Preview" style="max-width: 200px; border-radius: var(--border-radius); margin-top: 10px;" />';
             input.parentNode.appendChild(preview);
         }
 
@@ -508,7 +508,7 @@ function showNotification(message, type = 'info') {
         top: 20px;
         right: 20px;
         padding: 12px 20px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         color: white;
         font-weight: 500;
         z-index: 1000;
@@ -582,7 +582,7 @@ style.textContent = `
         margin-top: 10px;
         padding: 10px;
         background: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         text-align: center;
     }
 `;

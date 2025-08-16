@@ -9,7 +9,7 @@ body .container {
 body .card {
     background-color: #1a1a1a !important;
     border: 1px solid #333333 !important;
-    border-radius: 10px !important;
+    border-radius: var(--border-radius) !important;
     padding: 1.5rem !important;
     margin-bottom: 1rem !important;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
@@ -67,7 +67,7 @@ body .card-content {
 .contact-details {
     background-color: #222222;
     padding: 1rem;
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     margin-top: 1rem;
 }
 

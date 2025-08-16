@@ -1240,7 +1240,7 @@
 
         .movie-card {
             background-color: var(--card-bg);
-            border-radius: 12px;
+            border-radius: var(--border-radius);
             overflow: hidden;
             border: 1px solid var(--border-color);
             transition: all 0.3s ease;
@@ -1349,7 +1349,7 @@
         
         .tag {
             padding: 4px 10px;
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             font-size: 11px;
             font-weight: 600;
             text-transform: uppercase;

@@ -834,7 +834,7 @@
         align-items: center;
         gap: 15px;
         transition: all 0.2s ease;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
     }
 
     .show-item:hover {
@@ -850,7 +850,7 @@
         width: 70px;
         height: 100px;
         object-fit: cover;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     }
 
@@ -872,7 +872,7 @@
 
     .tag {
         padding: 4px 10px;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         font-size: 12px;
         font-weight: 500;
     }

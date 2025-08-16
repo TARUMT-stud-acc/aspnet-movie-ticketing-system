@@ -32,7 +32,7 @@
 
      .register-container {
          background-color: white;
-         border-radius: 15px;
+         border-radius: var(--border-radius);
          box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
          padding: 40px 50px;
          width: 40vw;
@@ -83,7 +83,7 @@
          width: 100%;
          padding: 12px 16px;
          border: 2px solid #dddddd;
-         border-radius: 6px;
+         border-radius: var(--border-radius);
          font-size: 15px;
          transition: all 0.3s ease;
          background-color: #ffffff;
@@ -119,7 +119,7 @@
         background: var(--primary-gradient);
          color: white;
          border: none;
-         border-radius: 6px;
+         border-radius: var(--border-radius);
          font-size: 15px;
          font-weight: 600;
          cursor: pointer;
@@ -175,7 +175,7 @@
      .security-question-group {
          background-color: #f8f9fa;
          padding: 15px;
-         border-radius: 8px;
+         border-radius: var(--border-radius);
          border: 1px solid #e9ecef;
          margin-bottom: 20px;
      }

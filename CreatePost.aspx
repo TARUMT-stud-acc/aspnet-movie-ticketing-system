@@ -6,7 +6,7 @@
             margin: 0 auto;
             padding: 40px;
             background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
-            border-radius: 15px;
+            border-radius: var(--border-radius);
             border: 1px solid rgba(255,255,255,0.1);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             backdrop-filter: blur(10px);
@@ -27,7 +27,7 @@
         .form-control { 
             width: 100%; 
             padding: 14px 16px; 
-            border-radius: 8px; 
+            border-radius: var(--border-radius); 
             background: rgba(255,255,255,0.08); 
             color: #fff; 
             border: 2px solid rgba(255,255,255,0.15); 
@@ -72,7 +72,7 @@
         .relevant-movies { 
             margin-top: 12px; 
             background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)); 
-            border-radius: 8px; 
+            border-radius: var(--border-radius); 
             padding: 12px 16px; 
             border: 1px solid rgba(255,255,255,0.1);
         }
@@ -88,7 +88,7 @@
             color: #4caf50; 
             background: linear-gradient(135deg, rgba(76,175,80,0.15), rgba(76,175,80,0.05)); 
             padding: 16px 20px; 
-            border-radius: 10px; 
+            border-radius: var(--border-radius); 
             margin-bottom: 25px; 
             text-align: center; 
             border: 1px solid rgba(76,175,80,0.2);
@@ -102,7 +102,7 @@
             color: white;
             border: none;
             padding: 12px 24px;
-            border-radius: 8px;
+            border-radius: var(--border-radius);
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -150,7 +150,7 @@
             color: white;
             border: none;
             padding: 10px 20px;
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;

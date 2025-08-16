@@ -15,7 +15,7 @@ body {
     max-width: 1200px;
     margin: 20px auto;
     padding: 20px;
-    border-radius: 10px;
+    border-radius: var(--border-radius);
     overflow: hidden;
 }
 
@@ -23,7 +23,7 @@ body {
     background-color: #1a1a1a;
     color: white;
     padding: 20px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     text-align: center;
     border: 2px solid #333;
     margin-bottom: 30px;
@@ -38,7 +38,7 @@ body {
     background-color: rgba(220, 53, 69, 0.2);
     border: 2px solid #dc3545;
     padding: 10px 20px;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     margin-top: 10px;
     font-size: 24px;
     font-weight: bold;
@@ -55,7 +55,7 @@ body {
     flex: 1;
     background-color: #1a1a1a;
     padding: 25px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     border: 2px solid #333;
 }
 
@@ -63,7 +63,7 @@ body {
     flex: 1;
     background-color: #1a1a1a;
     padding: 25px;
-    border-radius: 12px;
+    border-radius: var(--border-radius);
     border: 2px solid #333;
 }
 
@@ -85,6 +85,7 @@ body {
     border-bottom: 1px solid #333;
 }
 
+/* total amount row */
     .detail-row.total {
         border-top: 2px solid #dc3545;
         border-bottom: none;
@@ -94,7 +95,7 @@ body {
         font-size: 18px;
         background: #2a2a2a;
         padding: 15px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         color: #ffffff;
     }
 
@@ -111,7 +112,7 @@ body {
     padding: 15px 20px;
     margin-bottom: 10px;
     border: 2px solid #444;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     text-decoration: none;
     color: var(--text-muted);
     background-color: #2a2a2a;
@@ -139,7 +140,7 @@ body {
 .card-details {
     background-color: #2a2a2a;
     padding: 20px;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     margin-top: 20px;
     border: 1px solid #444;
 }
@@ -159,7 +160,7 @@ body {
     width: 100%;
     padding: 12px;
     border: 2px solid #444;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     font-size: 14px;
     box-sizing: border-box;
     background-color: #1a1a1a;
@@ -185,10 +186,11 @@ body {
         flex: 1;
     }
 
+
 .btn {
     padding: 12px 30px;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     cursor: pointer;
     font-size: 16px;
     transition: all 0.3s ease;
@@ -251,11 +253,11 @@ body {
     color: #28a745 !important;
     background-color: rgba(40, 167, 69, 0.1);
     padding: 8px;
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     border-left: 4px solid #28a745;
 }
 
-/* Error message styles - Dark theme compatible */
+/* error message in card payment*/
 .error-message {
     display: block;
     color: #ff6b6b;
@@ -265,16 +267,15 @@ body {
     padding: 8px 12px;
     background-color: rgba(255, 107, 107, 0.1);
     border: 1px solid rgba(255, 107, 107, 0.3);
-    border-radius: 6px;
+    border-radius: var(--border-radius);
     line-height: 1.4;
     border-left: 4px solid #ff6b6b;
 }
 
-/* Validation Summary - Dark theme */
 .validation-summary {
     background-color: rgba(255, 107, 107, 0.1);
     border: 2px solid rgba(255, 107, 107, 0.3);
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     padding: 15px;
     margin: 15px 0;
     color: #ff6b6b;
@@ -362,7 +363,7 @@ body {
     padding: 8px 12px;
     background-color: rgba(40, 167, 69, 0.1);
     border: 1px solid rgba(40, 167, 69, 0.3);
-    border-radius: 6px;
+    border-radius: var(--border-radius);
     line-height: 1.4;
     border-left: 4px solid #28a745;
 }
@@ -372,7 +373,7 @@ body {
     margin-top: 20px;
     padding: 20px;
     background-color: #2a2a2a;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     border: 1px solid #444;
 }
 
@@ -398,7 +399,7 @@ ul {
         margin-bottom: 8px;
         background-color: #1a1a1a;
         border: 2px solid #444;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         cursor: pointer;
         transition: all 0.3s ease;
     }
@@ -414,11 +415,12 @@ ul {
         font-weight: bold;
     }
 
+    /* ewallet main content container */
 .ewallet-qr {
     margin-top: 20px;
     padding: 20px;
     background-color: #1a1a1a;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     border: 1px solid #444;
     text-align: center;
 }
@@ -427,7 +429,7 @@ ul {
     margin: 20px 0;
     padding: 20px;
     background-color: white;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     display: inline-block;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
@@ -441,7 +443,7 @@ ul {
 .payment-step {
     background-color: #1a1a1a;
     padding: 15px;
-    border-radius: 6px;
+    border-radius: var(--border-radius);
     margin-top: 15px;
     border-left: 4px solid #444;
 }
@@ -474,9 +476,10 @@ ul {
     z-index: 1000;
 }
 
+/* payment successful container */
 .modal-container {
     background-color: white;
-    border-radius: 10px;
+    border-radius: var(--border-radius);
     padding: 30px;
     max-width: 500px;
     width: 90%;
@@ -526,12 +529,13 @@ ul {
         color: #333;
     }
 
+    /* payment successful message continue button */
 .modal-button {
-    background-color: #007bff;
+    background: var(--primary-gradient);
     color: white;
     border: none;
     padding: 12px 30px;
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     font-size: 1rem;
     cursor: pointer;
     transition: background-color 0.3s;
