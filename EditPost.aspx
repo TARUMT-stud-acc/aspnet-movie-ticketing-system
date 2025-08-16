@@ -26,7 +26,7 @@
 
         .form-group label {
             display: block;
-            color: #fff;
+            color: #fff; /* white */
             font-weight: 500;
             margin-bottom: 8px;
         }

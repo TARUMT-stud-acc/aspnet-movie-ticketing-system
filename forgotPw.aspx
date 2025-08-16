@@ -47,14 +47,14 @@
     }
 
     .cinema-logo h1 {
-        color: #dc143c;
+        color: var(--primary-red);
         font-size: 1.8em;
         margin-bottom: 5px;
         font-weight: bold;
     }
 
     .cinema-logo p {
-        color: #666666;
+        color: #666666; /* grey */
         font-size: 0.9em;
         margin-bottom: 8px;
     }
@@ -74,7 +74,7 @@
     .form-group label {
         display: block;
         margin-bottom: 6px;
-        color: #333333;
+        color: #333333; /* black */
         font-weight: 600;
         font-size: 14px;
     }
@@ -87,7 +87,7 @@
         font-size: 15px;
         transition: all 0.3s ease;
         background-color: #ffffff;
-        color: #333333;
+        color: #333333; /* black */
     }
 
     .form-control:focus {
@@ -96,6 +96,7 @@
         box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.15);
     }
 
+    /* security question field */
     .form-control::placeholder {
         color: #999999;
     }
@@ -145,8 +146,9 @@
         width: 100%;
         padding: 12px;
         background-color: transparent;
-        color: #666666;
-        border: 2px solid #dddddd;
+        color: var(--primary-red);
+        border-color: var(--primary-red);
+        border: 2px solid;
         border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
@@ -160,8 +162,8 @@
     }
 
     .btn-secondary:hover {
-        border-color: #dc143c;
-        color: #dc143c;
+        border-color: var(--primary-red);
+        color: white;
         transform: translateY(-1px);
     }
 
@@ -171,20 +173,21 @@
     }
 
     .form-links a {
-        color: #dc143c;
+        color: var(--primary-red);
         text-decoration: none;
         font-weight: 500;
         transition: all 0.3s ease;
         font-size: 14px;
     }
 
+    /* register link */
     .form-links a:hover {
         color: #b91c3c;
         text-decoration: underline;
     }
 
     .form-links p {
-        color: #666666;
+        color: #666666; /* grey */
         margin: 8px 0;
         font-size: 14px;
     }
@@ -198,7 +201,7 @@
     }
 
     .security-section h4 {
-        color: #333333;
+        color: #333333; /* black */
         font-size: 16px;
         margin-bottom: 15px;
         font-weight: 600;
@@ -213,7 +216,7 @@
     }
 
     .new-password-section h4 {
-        color: #333333;
+        color: #333333; /* black */
         font-size: 16px;
         margin-bottom: 15px;
         font-weight: 600;
@@ -221,7 +224,7 @@
 
     .success-message {
         background-color: #d4edda;
-        color: #155724;
+        color: #155724; /* green */
         padding: 15px;
         border-radius: var(--border-radius);
         border: 1px solid #c3e6cb;
@@ -291,7 +294,7 @@
          <!-- View 1: Email Verification -->
          <asp:View ID="vwEmailVerification" runat="server">
              <div class="form-group">
-                 <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: #dc143c;">*</span></label>
+                 <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: var(--primary-red);">*</span></label>
                  <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" 
                             TextMode="Email" placeholder="Enter your registered email address"></asp:TextBox>
                  <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
@@ -329,7 +332,7 @@
                                 ReadOnly="true" Enabled="false" Text="What was the name of your first pet?"></asp:TextBox>
                  </div>
                  <div class="form-group">
-                     <label for="<%= txtSecurityAnswer.ClientID %>" id="lblQuestAns">Your Answer <span style="color: #dc143c;">*</span></label>
+                     <label for="<%= txtSecurityAnswer.ClientID %>" id="lblQuestAns">Your Answer <span style="color: var(--primary-red);">*</span></label>
                      <asp:TextBox ID="txtSecurityAnswer" runat="server" CssClass="form-control" 
                                 placeholder="Enter your security answer"></asp:TextBox>
                      <asp:RequiredFieldValidator ID="rfvSecurityAnswer" runat="server" 
@@ -357,7 +360,7 @@
              <div class="new-password-section">
                  <h4>Set New Password</h4>
                  <div class="form-group">
-                     <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: #dc143c;">*</span></label>
+                     <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: var(--primary-red);">*</span></label>
                      <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" 
                                 TextMode="Password" placeholder="Enter your new password"></asp:TextBox>
                      <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" 
@@ -377,7 +380,7 @@
                          Enabled="true" />
                  </div>
                  <div class="form-group">
-                     <label for="<%= txtConfirmNewPassword.ClientID %>" id="lblConfirmNewPw">Confirm New Password <span style="color: #dc143c;">*</span></label>
+                     <label for="<%= txtConfirmNewPassword.ClientID %>" id="lblConfirmNewPw">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
                      <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="form-control" 
                                 TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
                      <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" 
