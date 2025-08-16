@@ -91,7 +91,7 @@ function showImagePreview(file, input) {
 function setupSearch() {
     const searchInput = document.getElementById('SearchTextBox');
     const searchBtn = document.getElementById('SearchButton');
-    
+
     if (searchInput) {
         let searchTimeout;
 
@@ -108,7 +108,7 @@ function setupSearch() {
         });
 
         // Add enter key support
-        searchInput.addEventListener('keypress', function(e) {
+        searchInput.addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 if (searchBtn) {
@@ -120,10 +120,10 @@ function setupSearch() {
 
     // Add loading state to search button
     if (searchBtn) {
-        searchBtn.addEventListener('click', function() {
+        searchBtn.addEventListener('click', function () {
             this.innerHTML = '<span class="loading-spinner"></span> Searching...';
             this.disabled = true;
-            
+
             // Re-enable after a short delay
             setTimeout(() => {
                 this.innerHTML = 'Search';
@@ -143,23 +143,23 @@ function setupFilter() {
 
     // Add visual feedback for filter changes
     if (filterCategory) {
-        filterCategory.addEventListener('change', function() {
+        filterCategory.addEventListener('change', function () {
             highlightActiveFilter();
         });
     }
 
     if (filterSort) {
-        filterSort.addEventListener('change', function() {
+        filterSort.addEventListener('change', function () {
             highlightActiveFilter();
         });
     }
 
     // Add loading state to filter button
     if (filterBtn) {
-        filterBtn.addEventListener('click', function() {
+        filterBtn.addEventListener('click', function () {
             this.innerHTML = '<span class="loading-spinner"></span> Applying...';
             this.disabled = true;
-            
+
             // Re-enable after a short delay (simulating processing)
             setTimeout(() => {
                 this.innerHTML = 'Apply Filter';
@@ -170,11 +170,11 @@ function setupFilter() {
 
     // Add confirmation for clear filter
     if (clearFilterBtn) {
-        clearFilterBtn.addEventListener('click', function(e) {
-            const hasActiveFilter = (filterCategory && filterCategory.selectedIndex > 0) || 
-                                   (filterSort && filterSort.selectedIndex > 0) ||
-                                   (searchInput && searchInput.value.trim() !== '');
-            
+        clearFilterBtn.addEventListener('click', function (e) {
+            const hasActiveFilter = (filterCategory && filterCategory.selectedIndex > 0) ||
+                (filterSort && filterSort.selectedIndex > 0) ||
+                (searchInput && searchInput.value.trim() !== '');
+
             if (hasActiveFilter) {
                 if (!confirm('Are you sure you want to clear all filters and search?')) {
                     e.preventDefault();
@@ -195,9 +195,9 @@ function highlightActiveFilter() {
     const filterSection = document.querySelector('.filter-section');
 
     if (filterSection) {
-        const hasActiveFilter = (filterCategory && filterCategory.selectedIndex > 0) || 
-                               (filterSort && filterSort.selectedIndex > 0) ||
-                               (searchInput && searchInput.value.trim() !== '');
+        const hasActiveFilter = (filterCategory && filterCategory.selectedIndex > 0) ||
+            (filterSort && filterSort.selectedIndex > 0) ||
+            (searchInput && searchInput.value.trim() !== '');
 
         if (hasActiveFilter) {
             filterSection.classList.add('filter-active');
@@ -321,7 +321,7 @@ function setupHashtagInput() {
 
 // Hashtag click functionality
 function setupHashtagClicks() {
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (e.target.classList.contains('hashtag') && e.target.classList.contains('clickable')) {
             const hashtag = e.target.getAttribute('data-hashtag');
             if (hashtag) {
@@ -349,12 +349,12 @@ function setupHashtagClicks() {
 // Comment functionality
 function setupCommentFunctionality() {
     // Comment submission
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (e.target.classList.contains('comment-submit')) {
             e.preventDefault();
             const postId = e.target.getAttribute('data-post-id');
             const commentInput = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
-            
+
             if (commentInput && commentInput.value.trim()) {
                 addComment(postId, commentInput.value.trim());
                 commentInput.value = '';
@@ -363,7 +363,7 @@ function setupCommentFunctionality() {
     });
 
     // Comment likes
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (e.target.classList.contains('comment-like-btn')) {
             e.preventDefault();
             const commentId = e.target.getAttribute('data-comment-id');
@@ -372,7 +372,7 @@ function setupCommentFunctionality() {
     });
 
     // Enter key support for comment submission
-    document.addEventListener('keypress', function(e) {
+    document.addEventListener('keypress', function (e) {
         if (e.target.classList.contains('comment-input') && e.key === 'Enter') {
             e.preventDefault();
             const postId = e.target.getAttribute('data-post-id');
@@ -390,15 +390,15 @@ function addComment(postId, commentText) {
 
     const commentsSection = postItem.querySelector('.comments-section');
     const commentForm = postItem.querySelector('.comment-form');
-    
+
     // Create new comment element
     const newComment = document.createElement('div');
     newComment.className = 'comment-item';
     newComment.setAttribute('data-comment-id', Date.now()); // Use timestamp as temporary ID
-    
+
     const currentTime = new Date();
     const timeAgo = formatTimeAgo(currentTime);
-    
+
     newComment.innerHTML = `
         <div class="comment-header">
             <span class="comment-author">You</span>
@@ -410,13 +410,13 @@ function addComment(postId, commentText) {
             <span class="comment-reply-btn">Reply</span>
         </div>
     `;
-    
+
     // Insert comment before the comment form
     commentForm.parentNode.insertBefore(newComment, commentForm);
-    
+
     // Update comment count
     updateCommentCount(postId);
-    
+
     // Show success notification
     showNotification('Comment added successfully!', 'success');
 }
@@ -425,7 +425,7 @@ function toggleCommentLike(commentId, likeBtn) {
     const isLiked = likeBtn.classList.contains('liked');
     const likeText = likeBtn.textContent;
     const currentLikes = parseInt(likeText.match(/\d+/)[0]);
-    
+
     if (isLiked) {
         // Unlike
         likeBtn.classList.remove('liked');
@@ -442,11 +442,11 @@ function toggleCommentLike(commentId, likeBtn) {
 function updateCommentCount(postId) {
     const postItem = document.querySelector(`[data-post-id="${postId}"]`);
     if (!postItem) return;
-    
+
     const commentsSection = postItem.querySelector('.comments-section');
     const commentItems = commentsSection.querySelectorAll('.comment-item');
     const commentCount = commentItems.length;
-    
+
     const commentBtn = postItem.querySelector('.comment-btn');
     if (commentBtn) {
         commentBtn.textContent = `💬 ${commentCount} Comment${commentCount !== 1 ? 's' : ''}`;
@@ -456,7 +456,7 @@ function updateCommentCount(postId) {
 function formatTimeAgo(date) {
     const now = new Date();
     const diffInSeconds = Math.floor((now - date) / 1000);
-    
+
     if (diffInSeconds < 60) {
         return 'Just now';
     } else if (diffInSeconds < 3600) {
@@ -521,10 +521,10 @@ function showNotification(message, type = 'info') {
             notification.style.backgroundColor = '#4caf50';
             break;
         case 'error':
-            notification.style.backgroundColor = '#f44336';
+            notification.style.backgroundColor = 'var(--primary-red)';
             break;
         case 'warning':
-            notification.style.backgroundColor = '#ff9800';
+            notification.style.backgroundColor = 'var(--primary-red)';
             break;
         default:
             notification.style.backgroundColor = '#2196f3';

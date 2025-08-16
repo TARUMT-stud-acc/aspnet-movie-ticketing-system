@@ -18,7 +18,7 @@
 }
 
 .hashtag-section h3 {
-    color: #ff6b6b;
+    color: var(--primary-red);
     margin-bottom: 15px;
     font-size: 18px;
 }
@@ -90,10 +90,10 @@
         color: rgba(255, 255, 255, 0.6);
     }
 
-.search-input:focus {
-    outline: none;
-    border-color: #ff6b6b;
-}
+    .search-input:focus {
+        outline: none;
+        border-color: #ff6b6b;
+    }
 
 .search-btn {
     padding: 10px 20px;
@@ -156,15 +156,15 @@
     transition: border-color 0.3s ease;
 }
 
-.filter-dropdown:focus {
-    outline: none;
-    border-color: #ff6b6b;
-}
+    .filter-dropdown:focus {
+        outline: none;
+        border-color: #ff6b6b;
+    }
 
-.filter-dropdown option {
-    background: #2c3e50;
-    color: white;
-}
+    .filter-dropdown option {
+        background: #2c3e50;
+        color: white;
+    }
 
 .filter-btn {
     padding: 10px 20px;
@@ -178,9 +178,9 @@
     transition: background 0.3s ease;
 }
 
-.filter-btn:hover {
-    background: #ff5252;
-}
+    .filter-btn:hover {
+        background: #ff5252;
+    }
 
 .clear-filter-btn {
     padding: 10px 20px;
@@ -194,10 +194,10 @@
     transition: all 0.3s ease;
 }
 
-.clear-filter-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.3);
-}
+    .clear-filter-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
 
 /* Filter Active State */
 .filter-section.filter-active {
@@ -219,11 +219,13 @@
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .posts-section h3 {
-    color: #ff6b6b;
+    color: var(--primary-red);
     margin-bottom: 20px;
 }
 
@@ -324,7 +326,7 @@
 
 .hashtag {
     background: rgba(255, 107, 107, 0.2);
-    color: #ff6b6b;
+    color: var(--primary-red);
     padding: 4px 8px;
     border-radius: var(--border-radius);
     font-size: 12px;
@@ -332,20 +334,20 @@
     transition: background 0.3s ease;
 }
 
-.hashtag:hover {
-    background: rgba(255, 107, 107, 0.3);
-}
+    .hashtag:hover {
+        background: rgba(255, 107, 107, 0.3);
+    }
 
-.hashtag.clickable {
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
+    .hashtag.clickable {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
 
-.hashtag.clickable:hover {
-    background: rgba(255, 107, 107, 0.4);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
-}
+        .hashtag.clickable:hover {
+            background: rgba(255, 107, 107, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
 
 .post-stats {
     display: flex;
@@ -373,11 +375,11 @@
 }
 
     .like-btn:hover, .comment-btn:hover {
-        color: #ff6b6b;
+        color: var(--primary-red);
     }
 
     .like-btn.liked {
-        color: #ff6b6b;
+        color: var(--primary-red);
     }
 
 .comments-section {
@@ -399,22 +401,21 @@
     flex: 1;
     padding: 8px 12px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    
-    : 6px;
+    border-radius: var(--border-radius);
     background: rgba(255, 255, 255, 0.1);
     color: white;
     font-size: 14px;
 }
 
-.comment-input::placeholder {
-    color: rgba(255, 255, 255, 0.6);
-}
+    .comment-input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
 
-.comment-input:focus {
-    outline: none;
-    border-color: #ff6b6b;
-    background: rgba(255, 255, 255, 0.15);
-}
+    .comment-input:focus {
+        outline: none;
+        border-color: #ff6b6b;
+        background: rgba(255, 255, 255, 0.15);
+    }
 
 .comment-submit {
     padding: 8px 16px;
@@ -429,14 +430,14 @@
     white-space: nowrap;
 }
 
-.comment-submit:hover {
-    background: #ff5252;
-}
+    .comment-submit:hover {
+        background: #ff5252;
+    }
 
-.comment-submit:disabled {
-    background: rgba(255, 255, 255, 0.2);
-    cursor: not-allowed;
-}
+    .comment-submit:disabled {
+        background: rgba(255, 255, 255, 0.2);
+        cursor: not-allowed;
+    }
 
 .comment-item {
     background: rgba(255, 255, 255, 0.05);
@@ -453,7 +454,7 @@
 }
 
 .comment-author {
-    color: #ff6b6b;
+    color: var(--primary-red);
     font-weight: 600;
     font-size: 14px;
 }
@@ -484,9 +485,9 @@
     transition: color 0.3s ease;
 }
 
-.comment-action:hover {
-    color: #ff6b6b;
-}
+    .comment-action:hover {
+        color: var(--primary-red);
+    }
 
 .comment-like-btn {
     background: none;
@@ -499,15 +500,15 @@
     border-radius: var(--border-radius);
 }
 
-.comment-like-btn:hover {
-    color: #ff6b6b;
-    background: rgba(255, 107, 107, 0.1);
-}
+    .comment-like-btn:hover {
+        color: var(--primary-red);
+        background: rgba(255, 107, 107, 0.1);
+    }
 
-.comment-like-btn.liked {
-    color: #ff6b6b;
-    background: rgba(255, 107, 107, 0.2);
-}
+    .comment-like-btn.liked {
+        color: var(--primary-red);
+        background: rgba(255, 107, 107, 0.2);
+    }
 
 .comment-reply-btn {
     background: none;
@@ -520,10 +521,10 @@
     border-radius: var(--border-radius);
 }
 
-.comment-reply-btn:hover {
-    color: #ff6b6b;
-    background: rgba(255, 107, 107, 0.1);
-}
+    .comment-reply-btn:hover {
+        color: var(--primary-red);
+        background: rgba(255, 107, 107, 0.1);
+    }
 
 .no-posts {
     text-align: center;

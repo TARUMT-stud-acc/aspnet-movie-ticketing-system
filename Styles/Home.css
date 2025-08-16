@@ -1,8 +1,6 @@
 /* Home Page Styles */
-.home-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
+.main-content {
+    margin: 40px;
 }
 
 /* Hero Section */
@@ -23,7 +21,7 @@
 .hero-title {
     font-size: 3.5rem;
     font-weight: bold;
-    color: #ff6b6b;
+    color: var(--primary-red);
     margin-bottom: 20px;
     line-height: 1.2;
 }
@@ -67,18 +65,34 @@
     transition: transform 0.3s ease;
 }
 
-.poster:hover {
-    transform: translateY(-10px);
+    .poster:hover {
+        transform: translateY(-10px);
+    }
+
+.poster-1 {
+    animation: float 3s ease-in-out infinite;
 }
 
-.poster-1 { animation: float 3s ease-in-out infinite; }
-.poster-2 { animation: float 3s ease-in-out infinite 0.5s; }
-.poster-3 { animation: float 3s ease-in-out infinite 1s; }
-.poster-4 { animation: float 3s ease-in-out infinite 1.5s; }
+.poster-2 {
+    animation: float 3s ease-in-out infinite 0.5s;
+}
+
+.poster-3 {
+    animation: float 3s ease-in-out infinite 1s;
+}
+
+.poster-4 {
+    animation: float 3s ease-in-out infinite 1.5s;
+}
 
 @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
+    0%, 100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
 }
 
 /* Section Headers */
@@ -87,18 +101,18 @@
     margin-bottom: 50px;
 }
 
-.section-header h2 {
-    font-size: 2.5rem;
-    color: #ff6b6b;
-    margin-bottom: 15px;
-}
+    .section-header h2 {
+        font-size: 2.5rem;
+        color: var(--primary-red);
+        margin-bottom: 15px;
+    }
 
-.section-header p {
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.7);
-    max-width: 600px;
-    margin: 0 auto;
-}
+    .section-header p {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.7);
+        max-width: 600px;
+        margin: 0 auto;
+    }
 
 /* Featured Movies Section */
 .featured-section {
@@ -119,28 +133,28 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.movie-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-    border-color: #ff6b6b;
-}
+    .movie-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        border-color: var(--primary-red);
+    }
 
-.movie-card.featured {
-    border-color: #ff6b6b;
-    box-shadow: 0 10px 30px rgba(255, 107, 107, 0.2);
-}
+    .movie-card.featured {
+        border-color: var(--primary-red);
+        box-shadow: 0 10px 30px rgba(255, 107, 107, 0.2);
+    }
 
 .movie-poster {
     position: relative;
     overflow: hidden;
 }
 
-.movie-poster img {
-    width: 100%;
-    height: 400px;
-    object-fit: cover;
-    transition: transform 0.3s ease;
-}
+    .movie-poster img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
 
 .movie-card:hover .movie-poster img {
     transform: scale(1.05);
@@ -177,15 +191,15 @@
     padding: 20px;
 }
 
-.movie-info h3 {
-    color: white;
-    font-size: 1.3rem;
-    margin-bottom: 8px;
-    font-weight: 600;
-}
+    .movie-info h3 {
+        color: white;
+        font-size: 1.3rem;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
 
 .movie-year {
-    color: #ff6b6b;
+    color: var(--primary-red);
     font-size: 14px;
     margin-bottom: 10px;
     font-weight: 500;
@@ -222,20 +236,20 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.upcoming-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-}
+    .upcoming-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
 
 .upcoming-poster {
     position: relative;
 }
 
-.upcoming-poster img {
-    width: 100%;
-    height: 350px;
-    object-fit: cover;
-}
+    .upcoming-poster img {
+        width: 100%;
+        height: 350px;
+        object-fit: cover;
+    }
 
 .release-date {
     position: absolute;
@@ -253,18 +267,18 @@
     padding: 20px;
 }
 
-.upcoming-info h4 {
-    color: white;
-    font-size: 1.1rem;
-    margin-bottom: 8px;
-    font-weight: 600;
-}
+    .upcoming-info h4 {
+        color: white;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
 
-.upcoming-info p {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 13px;
-    margin-bottom: 15px;
-}
+    .upcoming-info p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
 
 .upcoming-actions {
     display: flex;
@@ -291,11 +305,11 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.community-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-    border-color: #ff6b6b;
-}
+    .community-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        border-color: var(--primary-red);
+    }
 
 .community-icon {
     font-size: 3rem;
@@ -303,7 +317,7 @@
 }
 
 .community-card h3 {
-    color: #ff6b6b;
+    color: var(--primary-red);
     font-size: 1.4rem;
     margin-bottom: 15px;
     font-weight: 600;
@@ -334,15 +348,15 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-}
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
 
 .stat-number {
     font-size: 2.5rem;
     font-weight: bold;
-    color: #ff6b6b;
+    color: var(--primary-red);
     margin-bottom: 10px;
 }
 
@@ -374,11 +388,11 @@
     color: white;
 }
 
-.btn-primary:hover {
-    background: #ff5252;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
-}
+    .btn-primary:hover {
+        background: #ff5252;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
 
 .btn-secondary {
     background: rgba(255, 255, 255, 0.1);
@@ -386,23 +400,23 @@
     border: 2px solid rgba(255, 255, 255, 0.2);
 }
 
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-2px);
-}
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
 
 .btn-outline {
     background: transparent;
-    color: #ff6b6b;
+    color: var(--primary-red);
     border: 2px solid #ff6b6b;
 }
 
-.btn-outline:hover {
-    background: #ff6b6b;
-    color: white;
-    transform: translateY(-2px);
-}
+    .btn-outline:hover {
+        background: #ff6b6b;
+        color: white;
+        transform: translateY(-2px);
+    }
 
 .btn-small {
     padding: 8px 16px;
@@ -496,4 +510,4 @@
     .newsletter-section {
         padding: 30px 20px;
     }
-} 
+}
