@@ -64,7 +64,7 @@
                 <asp:Button ID="btnCancelBooking" runat="server" Text="Cancel Booking"
                     CssClass="btn btn-cancel" OnClick="BtnCancelBooking_Click"
                     CausesValidation="false"
-                    Style="background-color: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;" />
+                    Style="background-color: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: var(--border-radius); cursor: pointer; font-size: 14px;" />
             </div>
 
             <div style="margin-top: 20px;">

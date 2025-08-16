@@ -83,7 +83,7 @@
         width: 100%;
         padding: 14px 16px;
         border: 2px solid #dddddd;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         font-size: 15px;
         transition: all 0.3s ease;
         background-color: #ffffff;
@@ -125,7 +125,7 @@
         background: var(--primary-gradient);
         color: white;
         border: none;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
@@ -147,7 +147,7 @@
         background-color: transparent;
         color: #666666;
         border: 2px solid #dddddd;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
@@ -192,7 +192,7 @@
     .security-section {
         background-color: #f8f9fa;
         padding: 20px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         border: 1px solid #e9ecef;
         margin-bottom: 25px;
     }
@@ -207,7 +207,7 @@
     .new-password-section {
         background-color: #f0f8ff;
         padding: 20px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         border: 1px solid #4a90e2;
         margin-bottom: 25px;
     }
@@ -223,7 +223,7 @@
         background-color: #d4edda;
         color: #155724;
         padding: 15px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         border: 1px solid #c3e6cb;
         margin-bottom: 20px;
         text-align: center;

@@ -634,7 +634,7 @@
 
      .tab {
          padding: 12px 25px;
-         border-radius: 30px;
+         border-radius: var(--border-radius);
          background-color: var(--darker-bg);
          cursor: pointer;
          font-weight: 500;
@@ -690,7 +690,7 @@
 
      .filter-btn {
          padding: 8px 15px;
-         border-radius: 20px;
+         border-radius: var(--border-radius);
          background-color: var(--darker-bg);
          border: 1px solid var(--border-color);
          color: var(--text-color);
@@ -711,7 +711,7 @@
 
      .action-btn {
          padding: 10px 20px;
-         border-radius: 6px;
+         border-radius: var(--border-radius);
          background-color: var(--primary-blue);
          color: white;
          border: none;
@@ -856,7 +856,7 @@
      .movie-info {
          background-color: rgba(30, 30, 46, 0.5);
          padding: 12px;
-         border-radius: 6px;
+         border-radius: var(--border-radius);
          position: relative;
          z-index: 2;
      }
@@ -881,7 +881,7 @@
          z-index: 2;
          padding: 10px;
          background-color: rgba(255, 255, 255, 0.05);
-         border-radius: 6px;
+         border-radius: var(--border-radius);
      }
 
      .hall-actions {
@@ -895,7 +895,7 @@
      .hall-actions button {
          flex: 1;
          padding: 8px 12px;
-         border-radius: 6px;
+         border-radius: var(--border-radius);
          font-size: 13px;
          display: flex;
          align-items: center;

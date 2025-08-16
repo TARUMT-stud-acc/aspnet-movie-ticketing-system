@@ -10,7 +10,7 @@
 
         .edit-form {
             background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
+            border-radius: var(--border-radius);
             padding: 30px;
         }
 
@@ -35,7 +35,7 @@
             width: 100%;
             padding: 12px;
             border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             background: rgba(255, 255, 255, 0.1);
             color: white;
             font-size: 14px;
@@ -51,12 +51,12 @@
             margin: 15px 0;
             padding: 15px;
             background: rgba(255, 255, 255, 0.1);
-            border-radius: 6px;
+            border-radius: var(--border-radius);
         }
 
         .current-image img {
             max-width: 200px;
-            border-radius: 6px;
+            border-radius: var(--border-radius);
         }
 
         .button-group {
@@ -69,7 +69,7 @@
         .btn {
             padding: 12px 24px;
             border: none;
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             cursor: pointer;
             font-weight: 600;
             text-decoration: none;
@@ -100,7 +100,7 @@
             color: #ff6b6b;
             background: rgba(255, 107, 107, 0.1);
             padding: 10px;
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             margin-bottom: 20px;
             text-align: center;
         }
@@ -109,7 +109,7 @@
             color: #4caf50;
             background: rgba(76, 175, 80, 0.1);
             padding: 10px;
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             margin-bottom: 20px;
             text-align: center;
         }
@@ -127,7 +127,7 @@
         .file-upload-label {
             padding: 8px 16px;
             background: rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
+            border-radius: var(--border-radius);
             cursor: pointer;
             color: white;
             font-size: 14px;

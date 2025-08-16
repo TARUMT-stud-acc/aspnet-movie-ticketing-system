@@ -32,7 +32,7 @@
 
     .change-password-container {
         background-color: white;
-        border-radius: 15px;
+        border-radius: var(--border-radius);
         box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
         padding: 50px;
         width: 35vw;
@@ -83,7 +83,7 @@
         width: 100%;
         padding: 14px 16px;
         border: 2px solid #dddddd;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         font-size: 15px;
         transition: all 0.3s ease;
         background-color: #ffffff;
@@ -120,7 +120,7 @@
         background: var(--primary-gradient);
         color: white;
         border: none;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
@@ -136,13 +136,14 @@
         box-shadow: 0 4px 12px rgba(220, 20, 60, 0.4);
     }
 
+    /* cancel button */
     .btn-secondary {
         width: 100%;
         padding: 12px;
         background-color: transparent;
         color: #666666;
         border: 2px solid #dddddd;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
@@ -187,7 +188,7 @@
     .password-section {
         background-color: #f8f9fa;
         padding: 20px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         border: 1px solid #e9ecef;
         margin-bottom: 25px;
     }
@@ -203,7 +204,7 @@
         background-color: #d4edda;
         color: #155724;
         padding: 15px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         border: 1px solid #c3e6cb;
         margin-bottom: 20px;
         text-align: center;
@@ -214,7 +215,7 @@
         background-color: #f8d7da;
         color: #721c24;
         padding: 15px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         border: 1px solid #f5c6cb;
         margin-bottom: 20px;
         text-align: center;

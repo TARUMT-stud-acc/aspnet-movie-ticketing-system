@@ -366,7 +366,7 @@
     /* Location Header */
     .location-header {
         background-color: var(--card-bg, #2d3748);
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         padding: 15px 20px;
         margin-bottom: 20px;
         border: 1px solid var(--border-color, #4a5568);
@@ -387,7 +387,7 @@
     /* Show Details Card */
     .show-details-card {
         background-color: var(--card-bg, #2d3748);
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         padding: 20px;
         margin-bottom: 20px;
         border: 1px solid var(--border-color, #4a5568);
@@ -423,7 +423,7 @@
     
     .show-poster img {
         width: 100%;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
     }
     
     .show-info {
@@ -445,7 +445,7 @@
     
     .movie-tags .tag {
         padding: 5px 10px;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         font-size: 14px;
         background-color: rgba(255, 255, 255, 0.1);
     }
@@ -475,7 +475,7 @@
     .seat-container {
         flex: 1;
         background-color: var(--card-bg, #2d3748);
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         padding: 20px;
         border: 1px solid var(--border-color, #4a5568);
         color: white;
@@ -487,7 +487,7 @@
         text-align: center;
         padding: 10px;
         margin-bottom: 30px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         font-weight: bold;
         letter-spacing: 2px;
     }
@@ -501,7 +501,7 @@
     
     .seat-price-controls {
         background-color: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         padding: 20px;
         display: inline-block;
     }
@@ -515,7 +515,7 @@
         margin-bottom: 30px;
         padding: 20px;
         background-color: var(--card-bg, #2d3748);
-        border-radius: 8px;
+        border-radius: var(--border-radius);
     }
     
     .seat-row {
@@ -534,11 +534,10 @@
         margin-right: 10px;
     }
     
-    /* Enhanced Seat Styles */
     .seat {
         width: 70px;
         height: 60px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         transition: all 0.2s ease;
         border: 2px solid transparent;
         font-size: 16px;
@@ -633,7 +632,7 @@
         padding: 8px 12px;
         background-color: #1a202c;
         border: 1px solid #4a5568;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         color: white;
         font-size: 14px;
     }
@@ -641,7 +640,7 @@
     .save-price-btn, .cancel-price-btn {
         padding: 8px 15px;
         border: 1px solid #4a5568;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         cursor: pointer;
         font-size: 12px;
         font-weight: 500;
@@ -678,7 +677,7 @@
     
     .control-btn {
         padding: 12px 25px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         border: none;
         cursor: pointer;
         font-weight: bold;
@@ -736,7 +735,7 @@
         align-items: center;
         padding: 15px 20px;
         background-color: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         min-width: 120px;
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
@@ -767,7 +766,7 @@
         color: white;
         border: none;
         padding: 12px 25px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         cursor: pointer;
         font-weight: bold;
         font-size: 14px;
@@ -778,8 +777,7 @@
         background-color: #c53030;
         transform: translateY(-1px);
     }
-    
-    /* Enhanced Legend */
+
     .seat-legend {
         display: flex;
         gap: 30px;
@@ -787,10 +785,11 @@
         flex-wrap: wrap;
     }
     
+    /* Seat status section    */
     .legend-section {
         background-color: rgba(255, 255, 255, 0.05);
         padding: 20px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
     
@@ -819,7 +818,7 @@
     .seat-sample {
         width: 50px;
         height: 45px;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         border: 2px solid transparent;
     }
     
@@ -859,7 +858,7 @@
     .modal-content {
         background-color: var(--card-bg, #2d3748);
         margin: 5% auto;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         width: 50%;
         max-width: 600px;
         border: 1px solid var(--border-color, #4a5568);
@@ -924,7 +923,7 @@
         padding: 8px 12px;
         background-color: #1a202c;
         border: 1px solid #4a5568;
-        border-radius: 4px;
+        border-radius: var(--border-radius);
         color: white;
         box-sizing: border-box;
     }
@@ -940,7 +939,7 @@
     
     .modal-btn {
         padding: 8px 20px;
-        border-radius: 8px;
+        border-radius: var(--border-radius);
         border: none;
         cursor: pointer;
         font-weight: 500;
@@ -979,7 +978,7 @@
     .edit-seat-btn {
         width: 70px;
         height: 60px;
-        border-radius: 6px;
+        border-radius: var(--border-radius);
         border: 2px solid #e2e8f0;
         font-size: 16px;
         font-weight: bold;
