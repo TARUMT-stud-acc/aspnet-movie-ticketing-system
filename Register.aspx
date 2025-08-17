@@ -21,7 +21,7 @@
      }
 
      .register-title {
-         color: white;
+         color: var(--text-color);
          font-size: 40px;
          font-weight: bold;
          text-align: center;
@@ -31,7 +31,7 @@
      }
 
      .register-container {
-         background-color: white;
+         background-color: var(--text-color);
          border-radius: var(--border-radius);
          box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
          padding: 50px;
@@ -116,7 +116,7 @@
          width: 100%;
          padding: 12px;
          background: var(--primary-gradient);
-         color: white;
+         color: var(--text-color);
          border: none;
          border-radius: var(--border-radius);
          font-size: 15px;
@@ -127,6 +127,7 @@
          margin-bottom: 15px;
          text-transform: uppercase;
          letter-spacing: 0.5px;
+         font-family: "Poppins", sans-serif;
      }
 
      .btn-register:hover {
@@ -149,7 +150,7 @@
      }
 
      .form-links a:hover {
-         color: var(--primary-red);
+         color: #b91c3c;
          text-decoration: underline;
      }
 

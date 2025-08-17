@@ -25,7 +25,7 @@
         }
 
         .login-title {
-            color: white;
+            color: var(--text-color);
             font-size: 40px;
             font-weight: bold;
             text-align: center;
@@ -35,7 +35,7 @@
         }
 
         .login-container {
-            background-color: white;
+            background-color: var(--text-color);
             border-radius: var(--border-radius);
             box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
             padding: 50px;
@@ -121,7 +121,7 @@
             width: 100%;
             padding: 12px;
             background: var(--primary-gradient);
-            color: white;
+            color: var(--text-color);
             border: none;
             border-radius: var(--border-radius);
             font-size: 15px;
@@ -131,10 +131,11 @@
             margin-bottom: 15px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            font-family: 'Poppins', sans-serif;
         }
 
             .btn-login:hover {
-                background-color: var(--primary-red);
+                background-color: #b91c3c;
                 transform: translateY(-1px);
                 box-shadow: 0 4px 12px rgba(220, 20, 60, 0.4);
             }
@@ -157,7 +158,7 @@
             }
 
                 .form-links a:hover {
-                    color: var(--primary-red);
+                    color: #b91c3c;
                     text-decoration: underline;
                 }
 
@@ -197,19 +198,19 @@
 
             .user-type-option input[type="radio"]:checked + label {
                 background: var(--primary-gradient);
-                color: white;
+                color: var(--text-color);
                 border-color: var(--primary-gradient);
                 transform: scale(1.05);
             }
 
             .user-type-option label:hover {
-                border-color: var(--primary-red);
-                color: var(--primary-red);
+                border-color: #dc143c;
+                color: #dc143c;
             }
 
             .user-type-option input[type="radio"]:checked + label:hover {
-                background-color: var(--primary-red);
-                color: white;
+                background-color: #b91c3c;
+                color: var(--text-color);
             }
 
         .admin-badge {

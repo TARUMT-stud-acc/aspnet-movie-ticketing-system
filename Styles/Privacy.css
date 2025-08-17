@@ -22,7 +22,7 @@ body .card-header {
 }
 
 body .card-title {
-    color: var(--primary-red);
+    color: var(--text-color);
     font-size: 1.25rem !important;
     font-weight: 600 !important;
     margin: 0 !important;
@@ -59,7 +59,7 @@ body .card-content {
     body .card-content h3 {
         margin-top: 1.5rem !important;
         margin-bottom: 0.75rem !important;
-        color: #ffffff !important;
+        color: var(--text-color) !important;
         font-size: 1.2rem !important;
         font-weight: 500 !important;
     }

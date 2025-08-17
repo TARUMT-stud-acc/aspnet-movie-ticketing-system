@@ -1,5 +1,4 @@
-﻿
-.forum-container {
+﻿.forum-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
@@ -18,7 +17,7 @@
 }
 
 .hashtag-section h3 {
-    color: var(--primary-red);
+    color: var(--text-color);
     margin-bottom: 15px;
     font-size: 18px;
 }
@@ -39,7 +38,7 @@
     padding: 8px 12px;
     background: rgba(255, 255, 255, 0.1);
     border-radius: var(--border-radius);
-    color: #fff;
+    color: var(--text-color);
     text-decoration: none;
     transition: all 0.3s ease;
 }
@@ -51,7 +50,7 @@
 
 .hashtag-count {
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-color);
     padding: 2px 8px;
     border-radius: 50%;
     font-size: 12px;
@@ -81,7 +80,7 @@
     border: 2px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--border-radius);
     background: rgba(255, 255, 255, 0.1);
-    color: white;
+    color: var(--text-color);
     font-size: 14px;
     min-width: 200px;
 }
@@ -98,7 +97,7 @@
 .search-btn {
     padding: 10px 20px;
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-color);
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
@@ -115,7 +114,7 @@
 .submit-btn {
     padding: 12px 24px;
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-color);
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
@@ -149,11 +148,12 @@
     border: 2px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--border-radius);
     background: rgba(255, 255, 255, 0.1);
-    color: white;
+    color: var(--text-color);
     font-size: 14px;
     min-width: 150px;
     cursor: pointer;
     transition: border-color 0.3s ease;
+    font-family: 'Poppins', sans-serif;
 }
 
     .filter-dropdown:focus {
@@ -163,13 +163,13 @@
 
     .filter-dropdown option {
         background: #2c3e50;
-        color: white;
+        color: var(--text-color);
     }
 
 .filter-btn {
     padding: 10px 20px;
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-color);
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
@@ -185,7 +185,7 @@
 .clear-filter-btn {
     padding: 10px 20px;
     background: rgba(255, 255, 255, 0.1);
-    color: white;
+    color: var(--text-color);
     border: 2px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--border-radius);
     cursor: pointer;
@@ -213,7 +213,7 @@
     height: 16px;
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 50%;
-    border-top-color: white;
+    border-top-color: var(--text-color);
     animation: spin 1s ease-in-out infinite;
     margin-right: 8px;
 }
@@ -225,7 +225,7 @@
 }
 
 .posts-section h3 {
-    color: var(--primary-red);
+    color: var(--text-color);
     margin-bottom: 20px;
 }
 
@@ -258,12 +258,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--text-color);
     font-weight: 600;
 }
 
 .author-info h4 {
-    color: #fff;
+    color: var(--text-color);
     margin: 0;
     font-size: 16px;
 }
@@ -283,7 +283,7 @@
     background: rgba(255, 255, 255, 0.1);
     border: none;
     border-radius: 4px;
-    color: white;
+    color: var(--text-color);
     cursor: pointer;
     font-size: 12px;
     transition: background 0.3s ease;
@@ -306,7 +306,7 @@
 }
 
 .post-text {
-    color: #fff;
+    color: var(--text-color);
     line-height: 1.6;
     margin-bottom: 10px;
 }
@@ -403,7 +403,7 @@
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--border-radius);
     background: rgba(255, 255, 255, 0.1);
-    color: white;
+    color: var(--text-color);
     font-size: 14px;
 }
 
@@ -420,7 +420,7 @@
 .comment-submit {
     padding: 8px 16px;
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-color);
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
@@ -465,7 +465,7 @@
 }
 
 .comment-text {
-    color: #fff;
+    color: var(--text-color);
     font-size: 14px;
     line-height: 1.4;
 }
@@ -565,6 +565,7 @@
     .filter-dropdown {
         min-width: auto;
         width: 100%;
+        
     }
 
     .filter-btn, .clear-filter-btn, .search-btn {

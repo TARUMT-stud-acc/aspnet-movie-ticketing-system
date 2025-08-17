@@ -11,339 +11,124 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             backdrop-filter: blur(10px);
         }
-        .form-group { 
-            margin-bottom: 25px; 
+        .form-group {
+            margin-bottom: 25px;
             position: relative;
         }
-        .form-group label { 
-            color: #fff; 
-            font-weight: 600; 
+        .form-group label {
+            color: var(--text-color);
+            font-weight: 600;
             font-size: 14px;
             margin-bottom: 8px;
             display: block;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .form-control { 
-            width: 100%; 
-            padding: 14px 16px; 
-            border-radius: var(--border-radius); 
-            background: rgba(255,255,255,0.08); 
-            color: #fff; 
-            border: 2px solid rgba(255,255,255,0.15); 
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: var(--border-radius);
+            background-color: rgba(255,255,255,0.1);
+            color: var(--text-color);
             font-size: 14px;
             transition: all 0.3s ease;
-            box-sizing: border-box;
         }
-        .form-control:focus { 
-            border-color: #ff6b6b; 
-            outline: none; 
-            background: rgba(255,255,255,0.12);
-            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 10px rgba(255,107,107,0.3);
         }
-        .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.5);
+        .form-title {
+            color: var(--text-color);
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
         }
-        .hashtag-suggestions { 
-            margin-top: 8px; 
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .hashtag-suggestion { 
-            display: inline-block; 
-            background: linear-gradient(135deg, #ff6b6b, #ee5a52); 
-            color: #fff; 
-            border-radius: 20px; 
-            padding: 6px 12px; 
-            margin: 2px; 
-            cursor: pointer; 
-            font-size: 12px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            border: none;
-            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
-        }
-        .hashtag-suggestion:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
-            background: linear-gradient(135deg, #ff5252, #d32f2f);
-        }
-        .relevant-movies { 
-            margin-top: 12px; 
-            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)); 
-            border-radius: var(--border-radius); 
-            padding: 12px 16px; 
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .movie-title { 
-            color: #ff6b6b; 
-            font-weight: 600; 
-            margin-right: 10px; 
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .success-message { 
-            color: #4caf50; 
-            background: linear-gradient(135deg, rgba(76,175,80,0.15), rgba(76,175,80,0.05)); 
-            padding: 16px 20px; 
-            border-radius: var(--border-radius); 
-            margin-bottom: 25px; 
-            text-align: center; 
-            border: 1px solid rgba(76,175,80,0.2);
-            font-weight: 500;
-            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.1);
-        }
-        
-        /* Button Styles */
-        .submit-btn {
-            background: var(--primary-gradient);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: var(--border-radius);
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            background: linear-gradient(135deg, #ff5252, #d32f2f);
-        }
-        
-        .submit-btn:active {
-            transform: translateY(0);
-            box-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
-        }
-        
-        .submit-btn:disabled {
-            background: rgba(255, 255, 255, 0.2);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-        
-        /* back to forum button */
-        .btn-secondary {
-            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
-            border: 2px solid rgba(255,255,255,0.3);
-            color: #fff;
-        }
-        
-        .btn-secondary:hover {
-            background: var(--primary-gradient);
-            transform: translateY(-2px);
-            border-color: var(--primary-gradient);
-        }
-        
-        /* File Upload Button */
-        .file-upload-btn {
-            background: linear-gradient(135deg, #4CAF50, #45a049);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: var(--border-radius);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-right: 10px;
-        }
-        
-        .file-upload-btn:hover {
-            background: linear-gradient(135deg, #45a049, #3d8b40);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
-        }
-        
-        /* Button Container */
         .button-container {
             display: flex;
+            justify-content: center;
             gap: 15px;
             margin-top: 30px;
-            justify-content: flex-start;
+        }
+        .submit-btn {
+            padding: 12px 24px;
+            background: var(--primary-gradient);
+            color: var(--text-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-red);
+            color: var(--primary-red);
+        }
+        .btn-secondary:hover {
+            background: var(--primary-red);
+            color: var(--text-color);
+        }
+        .hashtag-suggestions, .relevant-movies {
+            position: absolute;
+            width: 100%;
+            background-color: #2c3e50;
+            border: 1px solid #34495e;
+            border-radius: var(--border-radius);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 5px;
+        }
+        .suggestion-item, .movie-item {
+            padding: 10px;
+            cursor: pointer;
+            color: #ecf0f1;
+            transition: background-color 0.2s;
+        }
+        .suggestion-item:hover, .movie-item:hover {
+            background-color: #34495e;
+        }
+        .movie-item {
+            display: flex;
             align-items: center;
         }
-        
-        /* Loading State */
-        .submit-btn.loading {
-            background: linear-gradient(135deg, #ccc, #999);
-            cursor: wait;
-            position: relative;
+        .movie-poster-small {
+            width: 40px;
+            height: 60px;
+            margin-right: 10px;
+            border-radius: 4px;
         }
-        
-        .submit-btn.loading::after {
-            content: '';
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            top: 50%;
-            left: 50%;
-            margin-left: -8px;
-            margin-top: -8px;
-            border: 2px solid transparent;
-            border-top: 2px solid white;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+        .file-upload-btn {
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: var(--text-color);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
         }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        /* Ripple Effect */
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: scale(0);
-            animation: ripple-animation 0.6s linear;
-            pointer-events: none;
-        }
-        
-        @keyframes ripple-animation {
-            to {
-                transform: scale(4);
-                opacity: 0;
-            }
-        }
-        
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .button-container {
-                flex-direction: column;
-                gap: 10px;
-            }
-            
-            .submit-btn {
-                width: 100%;
-                padding: 14px 20px;
-            }
+        .file-upload-btn:hover {
+            background-color: #218838;
         }
     </style>
-    <script>
-        // Hashtag suggestions
-        const hashtagList = ['#action', '#marvel', '#cinema', '#classic', '#tips', '#spiderman', '#batman', '#oppenheimer', '#barbie'];
-        const movieHashtags = ['#spiderman', '#batman', '#oppenheimer', '#barbie'];
-        const movieMap = {
-            '#spiderman': ['Spider-Man: No Way Home', 'Spider-Man: Into the Spider-Verse'],
-            '#batman': ['The Batman (2022)', 'The Dark Knight'],
-            '#oppenheimer': ['Oppenheimer'],
-            '#barbie': ['Barbie (2023)']
-        };
-        function showSuggestions() {
-            const input = document.getElementById('HashtagsTextBox');
-            const val = input.value.toLowerCase();
-            const sugg = document.getElementById('HashtagSuggestions');
-            sugg.innerHTML = '';
-            if (val.length > 0) {
-                hashtagList.filter(h => h.startsWith(val) && h !== val).forEach(h => {
-                    const span = document.createElement('span');
-                    span.className = 'hashtag-suggestion';
-                    span.innerText = h;
-                    span.onclick = function () {
-                        input.value = h + ' ';
-                        showSuggestions();
-                        showRelevantMovies();
-                    };
-                    sugg.appendChild(span);
-                });
-            }
-        }
-        function showRelevantMovies() {
-            const input = document.getElementById('HashtagsTextBox');
-            const val = input.value.toLowerCase();
-            const rel = document.getElementById('RelevantMovies');
-            rel.innerHTML = '';
-            movieHashtags.forEach(tag => {
-                if (val.includes(tag)) {
-                    rel.innerHTML += '<div class="movie-title">Relevant Movie(s):</div>' + movieMap[tag].map(m => '<span>' + m + '</span>').join(', ');
-                }
-            });
-        }
-        function setupImageUpload() {
-            document.getElementById('ChooseImageBtn').onclick = function () {
-                document.getElementById('ImageFileUpload').click();
-            };
-            document.getElementById('ImageFileUpload').onchange = function () {
-                const file = this.files[0];
-                if (file) {
-                    document.getElementById('SelectedImageName').innerText = file.name;
-                }
-            };
-        }
-        window.onload = function () {
-            showSuggestions();
-            showRelevantMovies();
-            setupImageUpload();
-            setupButtonInteractions();
-        };
-
-        function setupButtonInteractions() {
-            // Add loading state to submit button
-            const submitBtn = document.getElementById('SubmitPostButton');
-            if (submitBtn) {
-                submitBtn.addEventListener('click', function () {
-                    // Add loading class
-                    this.classList.add('loading');
-                    this.disabled = true;
-                    this.innerHTML = 'Submitting...';
-
-                    // Remove loading state after 3 seconds (in case of error)
-                    setTimeout(() => {
-                        this.classList.remove('loading');
-                        this.disabled = false;
-                        this.innerHTML = '📝 Submit Post';
-                    }, 3000);
-                });
-            }
-
-            // Add ripple effect to buttons
-            const buttons = document.querySelectorAll('.submit-btn, .file-upload-btn');
-            buttons.forEach(button => {
-                button.addEventListener('click', function (e) {
-                    const ripple = document.createElement('span');
-                    const rect = this.getBoundingClientRect();
-                    const size = Math.max(rect.width, rect.height);
-                    const x = e.clientX - rect.left - size / 2;
-                    const y = e.clientY - rect.top - size / 2;
-
-                    ripple.style.width = ripple.style.height = size + 'px';
-                    ripple.style.left = x + 'px';
-                    ripple.style.top = y + 'px';
-                    ripple.classList.add('ripple');
-
-                    this.appendChild(ripple);
-
-                    setTimeout(() => {
-                        ripple.remove();
-                    }, 600);
-                });
-            });
-        }
-    </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <asp:ScriptManager ID="ScriptManager1" runat="server" />
     <div class="create-discussion-container">
-        <asp:Panel ID="SuccessPanel" runat="server" Visible="false" CssClass="success-message">
-            <asp:Label ID="SuccessLabel" runat="server" Text="Your post has been submitted! Redirecting back to forum..." />
-        </asp:Panel>
-        <asp:Panel ID="FormPanel" runat="server" Visible="true">
-            <h2 style="color: var(--primary-red);">Create New Discussion</h2>
-            
+        <h2 class="form-title">Create a New Post</h2>
+        <asp:Panel ID="CreatePostPanel" runat="server">
             <div class="form-group">
                 <label for="PostTitleTextBox">Title</label>
-                <asp:TextBox ID="PostTitleTextBox" runat="server" CssClass="form-control" placeholder="Enter your post title..." />
+                <asp:TextBox ID="PostTitleTextBox" runat="server" CssClass="form-control" placeholder="Enter post title..." />
             </div>
             <div class="form-group">
                 <label for="PostContentTextBox">Content</label>
@@ -356,10 +141,10 @@
                 <div id="RelevantMovies" class="relevant-movies"></div>
             </div>
             <div class="form-group">
-                <label>Attach Image (Optional)</label><br />
+                <label>Attach Image (Optional)</label>
                 <asp:FileUpload ID="ImageFileUpload" runat="server" CssClass="file-upload-input" style="display:none;" />
                 <button type="button" id="ChooseImageBtn" class="file-upload-btn">📁 Choose Image</button>
-                <span id="SelectedImageName" style="color:#fff;margin-left:10px;font-size:13px;opacity:0.8;"></span>
+                <span id="SelectedImageName" style="color:var(--text-color);margin-left:10px;font-size:13px;opacity:0.8;"></span>
             </div>
             <div class="button-container">
                 <asp:Button ID="SubmitPostButton" runat="server" Text="📝 Submit Post" CssClass="submit-btn" OnClick="SubmitPostButton_Click" />

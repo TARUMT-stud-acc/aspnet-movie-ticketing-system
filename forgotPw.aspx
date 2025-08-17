@@ -21,7 +21,7 @@
     }
 
     .forgot-password-title {
-        color: white;
+        color: var(--text-color);
         font-size: 40px;
         font-weight: bold;
         text-align: center;
@@ -31,7 +31,7 @@
     }
 
     .forgot-password-container {
-        background-color: white;
+        background-color: var(--text-color);
         border-radius: 15px;
         box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
         padding: 50px;
@@ -113,7 +113,7 @@
     }
 
     .validation-message {
-        color: #e74c3c;
+        color: var(--primary-red);
         font-size: 12px;
         margin-top: 4px;
         display: block;
@@ -124,7 +124,7 @@
         width: 100%;
         padding: 12px;
         background: var(--primary-gradient);
-        color: white;
+        color: var(--text-color);
         border: none;
         border-radius: var(--border-radius);
         font-size: 15px;
@@ -163,7 +163,7 @@
 
     .btn-secondary:hover {
         border-color: var(--primary-red);
-        color: white;
+        color: var(--text-color);
         transform: translateY(-1px);
     }
 
@@ -244,7 +244,7 @@
         height: 30px;
         border-radius: 50%;
         background-color: #ddd;
-        color: white;
+        color: var(--text-color);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -281,17 +281,14 @@
          <p>Recover Your Account Access</p>
      </div>
 
-     <!-- Step Indicator -->
      <div class="step-indicator">
          <div class="step active" id="step1">1</div>
          <div class="step" id="step2">2</div>
          <div class="step" id="step3">3</div>
      </div>
 
-     <!-- MultiView Control for Step Management -->
      <asp:MultiView ID="mvPasswordRecovery" runat="server" ActiveViewIndex="0">
          
-         <!-- View 1: Email Verification -->
          <asp:View ID="vwEmailVerification" runat="server">
              <div class="form-group">
                  <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: var(--primary-red);">*</span></label>
@@ -314,7 +311,6 @@
                      Enabled="true" />
              </div>
              
-             <!-- Display error message if email not found -->
              <asp:Label ID="lblEmailError" runat="server" CssClass="validation-message" 
                         Text="Email address not found in our records." Visible="false"></asp:Label>
              
@@ -322,14 +318,13 @@
                        OnClick="btnVerifyEmail_Click" CausesValidation="false" />
          </asp:View>
 
-         <!-- View 2: Security Question -->
          <asp:View ID="vwSecurityQuestion" runat="server">
              <div class="security-section">
                  <h4>Security Verification</h4>
                  <div class="form-group">
                      <label for="<%= txtSecurityQuestionDisplay.ClientID %>" id="lblQuestion">Your Security Question</label>
                      <asp:TextBox ID="txtSecurityQuestionDisplay" runat="server" CssClass="form-control" 
-                                ReadOnly="true" Enabled="false" Text="What was the name of your first pet?"></asp:TextBox>
+                                  ReadOnly="true" Enabled="false" Text="What was the name of your first pet?"></asp:TextBox>
                  </div>
                  <div class="form-group">
                      <label for="<%= txtSecurityAnswer.ClientID %>" id="lblQuestAns">Your Answer <span style="color: var(--primary-red);">*</span></label>
@@ -344,7 +339,6 @@
                          Enabled="true" />
                  </div>
                  
-                 <!-- Display error message if answer is wrong -->
                  <asp:Label ID="lblSecurityError" runat="server" CssClass="validation-message" 
                             Text="Incorrect security answer. Please try again." Visible="false"></asp:Label>
                  
@@ -355,7 +349,6 @@
              </div>
          </asp:View>
 
-         <!-- View 3: New Password -->
          <asp:View ID="vwNewPassword" runat="server">
              <div class="new-password-section">
                  <h4>Set New Password</h4>
@@ -370,7 +363,7 @@
                          Display="Dynamic"
                          ValidationGroup="DesignOnly" 
                          Enabled="true" />
-                     <asp:RegularExpressionValidator ID="revNewPassword" runat="server" 
+                      <asp:RegularExpressionValidator ID="revNewPassword" runat="server" 
                          ControlToValidate="txtNewPassword" 
                          ErrorMessage="Password must be at least 6 characters long" 
                          ValidationExpression="^.{6,}$" 
@@ -382,7 +375,7 @@
                  <div class="form-group">
                      <label for="<%= txtConfirmNewPassword.ClientID %>" id="lblConfirmNewPw">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
                      <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="form-control" 
-                                TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
+                                  TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
                      <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" 
                          ControlToValidate="txtConfirmNewPassword" 
                          ErrorMessage="Please confirm your new password" 
@@ -406,7 +399,6 @@
              </div>
          </asp:View>
 
-         <!-- View 4: Success Message -->
          <asp:View ID="vwSuccess" runat="server">
              <div class="success-message">
                  <strong>Success!</strong> Your password has been reset successfully. You can now <a href="login.aspx">sign in</a> with your new password.
@@ -421,7 +413,6 @@
      </div>
  </div>
 
- <!-- Hidden field to track current step for styling -->
  <asp:HiddenField ID="hfCurrentStep" runat="server" Value="1" />
  
  <script type="text/javascript">
