@@ -16,7 +16,7 @@
         background-color: #1c1c1c;
         border-radius: var(--border-radius);
         padding: 40px;
-        box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        border-color: var(--border-color);
     }
 
     h2 {
@@ -89,6 +89,7 @@
         color: var(--text-color);
         font-weight: bold;
         cursor: pointer;
+        font-family: 'Poppins', sans-serif;
     }
 
     .btn-large:hover {

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -86,7 +86,7 @@
         .form-control {
             width: 100%;
             padding: 14px 16px;
-            border: 2px solid #dddddd;
+            border: 2px solid var(--border-color);
             border-radius: var(--border-radius);
             font-size: 15px;
             transition: all 0.3s ease;
@@ -163,7 +163,7 @@
                 }
 
             .form-links p {
-                color: #666666;
+                color: var(--text-muted);
                 margin: 8px 0;
                 font-size: 14px;
             }
@@ -186,7 +186,7 @@
             .user-type-option label {
                 display: inline-block;
                 padding: 8px 20px;
-                border: 2px solid #dddddd;
+                border: 2px solid var(--border-color);
                 border-radius: 20px;
                 cursor: pointer;
                 transition: all 0.3s ease;

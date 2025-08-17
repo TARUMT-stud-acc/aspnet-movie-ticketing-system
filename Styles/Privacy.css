@@ -8,7 +8,7 @@ body .container {
 
 body .card {
     background-color: #1a1a1a !important;
-    border: 1px solid #333333 !important;
+    border: 1px solid var(--border-color) !important;
     border-radius: var(--border-radius) !important;
     padding: 1.5rem !important;
     margin-bottom: 1rem !important;
@@ -16,13 +16,13 @@ body .card {
 }
 
 body .card-header {
-    border-bottom: 1px solid #333333 !important;
+    border-bottom: 1px solid var(--border-color) !important;
     padding-bottom: 1rem !important;
     margin-bottom: 1rem !important;
 }
 
 body .card-title {
-    color: var(--text-color);
+    color: var(--text-color) !important;
     font-size: 1.25rem !important;
     font-weight: 600 !important;
     margin: 0 !important;
