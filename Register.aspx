@@ -31,9 +31,10 @@
      }
 
      .register-container {
-         background-color: var(--text-color);
+         background-color: var(--card-bg);
          border-radius: var(--border-radius);
-         box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+         border: 2px solid var(--border-color);
+         box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
          padding: 50px;
          width: 35vw;
          max-width: none;
@@ -47,7 +48,7 @@
      }
 
      .cinema-logo h1 {
-         color: var(--primary-red);
+         color: var(--text-color);
          font-size: 2em;
          margin-bottom: 5px;
          font-weight: bold;
@@ -73,7 +74,7 @@
      .form-group label {
          display: block;
          margin-bottom: 6px;
-         color: #333333;
+         color: var(--text-color);
          font-weight: 600;
          font-size: 14px;
      }
@@ -85,8 +86,8 @@
          border-radius: var(--border-radius);
          font-size: 14px;
          transition: all 0.3s ease;
-         background-color: #ffffff;
-         color: #333333;
+         background-color: var(--darker-bg);
+         color: var(--text-color);
      }
 
      .form-control:focus {
@@ -101,7 +102,7 @@
 
      .form-control.error {
          border-color: #e74c3c;
-         background-color: #fdf2f2;
+         background-color: rgba(231, 76, 60, 0.1);
      }
 
      .validation-message {
@@ -161,7 +162,7 @@
      }
 
      .security-questions-section {
-         background-color: #f8f9fa;
+         background-color: var(--card-bg);
          padding: 20px;
          border-radius: var(--border-radius);
          border: 1px solid var(--border-color);
@@ -169,7 +170,7 @@
      }
 
      .security-questions-section h4 {
-         color: #333333;
+         color: var(--text-color);
          font-size: 16px;
          margin-bottom: 15px;
          font-weight: 600;
@@ -177,7 +178,7 @@
 
      .password-requirements {
          font-size: 12px;
-         color: #666;
+         color: var(--text-muted);
          margin-top: 5px;
          padding-left: 5px;
      }

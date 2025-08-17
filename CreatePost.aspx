@@ -5,7 +5,7 @@
             max-width: 700px;
             margin: 0 auto;
             padding: 40px;
-            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+            background: var(--card-bg);
             border-radius: var(--border-radius);
             border: 1px solid var(--border-color);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
@@ -64,6 +64,7 @@
             transition: all 0.3s ease;
             text-decoration: none;
             display: inline-block;
+            font-family: 'Poppins', sans-serif;
         }
         .submit-btn:hover {
             transform: translateY(-2px);
@@ -116,6 +117,7 @@
             border-radius: var(--border-radius);
             cursor: pointer;
             transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
         }
         .file-upload-btn:hover {
             background-color: #218838;

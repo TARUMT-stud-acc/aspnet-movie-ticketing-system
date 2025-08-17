@@ -7,7 +7,7 @@ body .container {
 }
 
 body .card {
-    background-color: #1a1a1a !important;
+    background-color: var(--card-bg) !important;
     border: 1px solid var(--border-color) !important;
     border-radius: var(--border-radius) !important;
     padding: 1.5rem !important;
