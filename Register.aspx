@@ -54,7 +54,7 @@
      }
 
      .cinema-logo p {
-         color: #666666;
+         color: var(--text-muted);
          font-size: 0.9em;
      }
 
@@ -81,7 +81,7 @@
      .form-control {
          width: 100%;
          padding: 12px 14px;
-         border: 2px solid #dddddd;
+         border: 2px solid var(--border-color);
          border-radius: var(--border-radius);
          font-size: 14px;
          transition: all 0.3s ease;
@@ -127,7 +127,7 @@
          margin-bottom: 15px;
          text-transform: uppercase;
          letter-spacing: 0.5px;
-         font-family: "Poppins", sans-serif;
+         font-family: 'Poppins', sans-serif;
      }
 
      .btn-register:hover {
@@ -155,7 +155,7 @@
      }
 
      .form-links p {
-         color: #666666;
+         color: var(--text-muted);
          margin: 8px 0;
          font-size: 14px;
      }
@@ -164,7 +164,7 @@
          background-color: #f8f9fa;
          padding: 20px;
          border-radius: var(--border-radius);
-         border: 1px solid #e9ecef;
+         border: 1px solid var(--border-color);
          margin-top: 25px;
      }
 

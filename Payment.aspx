@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasterPages/UserMaster.Master" AutoEventWireup="true" CodeBehind="Payment.aspx.cs" Inherits="MovieTicketingSystem.Payment" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <title>Payment - Cinema Booking</title>
-<link href="/Styles/Payment.css" rel="stylesheet" type="text/css" />
+    <link href="/Styles/Payment.css" rel="stylesheet" type="text/css" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div id="divMainContent" runat="server" class="container">
@@ -60,11 +60,11 @@
             </div>
 
             <!-- Cancel Booking Button -->
-            <div class="cancel-booking-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+            <div class="cancel-booking-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color);">
                 <asp:Button ID="btnCancelBooking" runat="server" Text="Cancel Booking"
                     CssClass="btn btn-cancel" OnClick="BtnCancelBooking_Click"
                     CausesValidation="false"
-                    Style="background-color: var(--primary-red); color: var(--text-color); border: none; padding: 8px 16px; border-radius: var(--border-radius); cursor: pointer; font-size: 14px;" />
+                    Style="background-color: transparent; color: var(--text-color); border: 2px solid var(--primary-red); padding: 8px 16px; border-radius: var(--border-radius); cursor: pointer; font-size: 14px;" />
             </div>
 
             <div style="margin-top: 20px;">

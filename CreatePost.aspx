@@ -7,7 +7,7 @@
             padding: 40px;
             background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
             border-radius: var(--border-radius);
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid var(--border-color);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             backdrop-filter: blur(10px);
         }
@@ -27,7 +27,7 @@
         .form-control {
             width: 100%;
             padding: 12px 15px;
-            border: 2px solid rgba(255,255,255,0.2);
+            border: 2px solid var(--border-color);
             border-radius: var(--border-radius);
             background-color: rgba(255,255,255,0.1);
             color: var(--text-color);
@@ -82,7 +82,7 @@
             position: absolute;
             width: 100%;
             background-color: #2c3e50;
-            border: 1px solid #34495e;
+            border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
             z-index: 1000;
             max-height: 200px;
@@ -112,7 +112,7 @@
             padding: 10px 15px;
             background-color: #28a745;
             color: var(--text-color);
-            border: 1px solid rgba(255,255,255,0.3);
+            border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
             cursor: pointer;
             transition: all 0.3s ease;

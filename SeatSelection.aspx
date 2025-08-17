@@ -38,7 +38,7 @@
         <!-- Legend -->
         <div class="legend">
             <div class="legend-item">
-                <div class="legend-seat available" style="background-color: #2d2d2d; border: 2px solid #555;"></div>
+                <div class="legend-seat available" style="background-color: #2d2d2d; border: 2px solid var(--border-color);"></div>
                 <span>Available</span>
             </div>
             <div class="legend-item">
@@ -46,7 +46,7 @@
                 <span>Occupied</span>
             </div>
             <div class="legend-item">
-                <div class="legend-seat selected" style="background-color: #dc3545; border: 2px solid #dc3545;"></div>
+                <div class="legend-seat selected" style="background-color: #dc3545; border: 2px solid var(--primary-gradient);"></div>
                 <span>Selected</span>
             </div>
         </div>

@@ -83,7 +83,7 @@
     .form-control {
         width: 100%;
         padding: 14px 16px;
-        border: 2px solid #dddddd;
+        border: 2px solid var(--border-color);
         border-radius: var(--border-radius);
         font-size: 15px;
         transition: all 0.3s ease;
@@ -190,7 +190,7 @@
         background-color: #f8f9fa;
         padding: 20px;
         border-radius: var(--border-radius);
-        border: 1px solid #e9ecef;
+        border: 1px solid var(--border-color);
         margin-bottom: 25px;
     }
 
