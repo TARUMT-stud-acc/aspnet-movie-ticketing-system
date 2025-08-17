@@ -22,7 +22,7 @@
     h2 {
         text-align: center;
         margin-bottom: 50px;
-        color: #ffffff;
+        color: var(--text-color);
         font-size: 35px;
     }
 
@@ -34,6 +34,7 @@
         display: block;
         font-weight: bold;
         margin-bottom: 5px;
+        color: var(--text-color);
     }
 
     .input-field {
@@ -42,13 +43,19 @@
         border: none;
         border-radius: var(--border-radius);
         background-color: #333;
-        color: white;
+        color: var(--text-color);
+        cursor: default; /* Prevent text cursor */
+        user-select: none; /* Prevent text selection */
+    }
+
+    .input-field[readonly] {
+        pointer-events: none; /* Disable all pointer interactions */
     }
 
     .button-group {
         display: flex;
-        justify-content: center; /* Center horizontally */
-        gap: 20px; /* Space between buttons */
+        justify-content: center;
+        gap: 20px;
         flex-wrap: wrap; 
         margin-top: 30px;
     }
@@ -56,10 +63,10 @@
     .btn {
         padding: 12px 24px;
         background-color: transparent;
-        border:solid 1px;
+        border: solid 1px;
         border-color: var(--primary-red);
         border-radius: var(--border-radius);
-        color: white;
+        color: var(--text-color);
         font-weight: bold;
         cursor: pointer;
         flex: 1;
@@ -70,17 +77,16 @@
         background: var(--primary-gradient);
     }
 
-    /* logout button */
     .btn-large {
         display: block;
         width: 100%;
         margin-top: 40px;
         padding: 16px;
         font-size: 18px;
-       background: var(--primary-gradient);
+        background: var(--primary-gradient);
         border: none;
         border-radius: var(--border-radius);
-        color: white;
+        color: var(--text-color);
         font-weight: bold;
         cursor: pointer;
     }
@@ -164,7 +170,6 @@
             <asp:Button ID="btnCancelEdit" runat="server" CssClass="btn" Text="Cancel" OnClick="btnCancelEdit_Click" />
         </asp:Panel>
     </div>
-
 
     <!-- Logout -->
     <asp:Button ID="btnLogout" runat="server" CssClass="btn-large" Text="LOGOUT" PostBackUrl="~/login.aspx" />

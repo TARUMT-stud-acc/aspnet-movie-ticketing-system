@@ -352,7 +352,7 @@ function showNotification(message, type = 'info') {
         right: 20px;
         padding: 12px 20px;
         border-radius: 6px;
-        color: white;
+        color: var(--text-color);
         font-weight: 500;
         z-index: 1000;
         animation: slideIn 0.3s ease;

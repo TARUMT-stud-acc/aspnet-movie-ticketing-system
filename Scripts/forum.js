@@ -509,7 +509,7 @@ function showNotification(message, type = 'info') {
         right: 20px;
         padding: 12px 20px;
         border-radius: var(--border-radius);
-        color: white;
+        color: var(--text-color);
         font-weight: 500;
         z-index: 1000;
         animation: slideIn 0.3s ease;
@@ -556,7 +556,7 @@ style.textContent = `
             opacity: 1;
         }
     }
-    
+
     @keyframes slideOut {
         from {
             transform: translateX(0);
@@ -567,17 +567,17 @@ style.textContent = `
             opacity: 0;
         }
     }
-    
+
     .like-animation {
         animation: likePulse 0.3s ease;
     }
-    
+
     @keyframes likePulse {
         0% { transform: scale(1); }
         50% { transform: scale(1.2); }
         100% { transform: scale(1); }
     }
-    
+
     .image-preview {
         margin-top: 10px;
         padding: 10px;

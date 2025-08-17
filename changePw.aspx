@@ -21,7 +21,7 @@
     }
 
     .change-password-title {
-        color: white;
+        color: var(--text-color);
         font-size: 40px;
         font-weight: bold;
         text-align: center;
@@ -47,14 +47,14 @@
     }
 
     .cinema-logo h1 {
-        color: #dc143c;
+        color: var(--primary-red);
         font-size: 1.8em;
         margin-bottom: 5px;
         font-weight: bold;
     }
 
     .cinema-logo p {
-        color: #666666;
+        color: var(--text-muted);
         font-size: 0.9em;
         margin-bottom: 8px;
     }
@@ -74,11 +74,12 @@
     .form-group label {
         display: block;
         margin-bottom: 6px;
-        color: #333333;
+        color: #333333; /* black */
         font-weight: 600;
         font-size: 14px;
     }
 
+    /* input field */
     .form-control {
         width: 100%;
         padding: 14px 16px;
@@ -87,7 +88,7 @@
         font-size: 15px;
         transition: all 0.3s ease;
         background-color: #ffffff;
-        color: #333333;
+        color: #333333; /* black */
     }
 
     .form-control:focus {
@@ -106,7 +107,7 @@
     }
 
     .validation-message {
-        color: #e74c3c;
+        color: var(--primary-red);
         font-size: 12px;
         margin-top: 4px;
         display: block;
@@ -118,7 +119,7 @@
         width: 100%;
         padding: 12px;
         background: var(--primary-gradient);
-        color: white;
+        color: var(--text-color);
         border: none;
         border-radius: var(--border-radius);
         font-size: 15px;
@@ -141,7 +142,7 @@
         width: 100%;
         padding: 12px;
         background-color: transparent;
-        color: #666666;
+        color: var(--text-muted);
         border: 2px solid #dddddd;
         border-radius: var(--border-radius);
         font-size: 15px;
@@ -157,7 +158,7 @@
 
     .btn-secondary:hover {
        background: var(--primary-gradient);
-        color: #dc143c;
+        color: var(--text-color);
         transform: translateY(-1px);
     }
 
@@ -166,8 +167,9 @@
         margin-top: 15px;
     }
 
+    /* reset password and back to login link */
     .form-links a {
-        color: #dc143c;
+        color: var(--primary-red);
         text-decoration: none;
         font-weight: 500;
         transition: all 0.3s ease;
@@ -175,12 +177,11 @@
     }
 
     .form-links a:hover {
-        color: #b91c3c;
         text-decoration: underline;
     }
 
     .form-links p {
-        color: #666666;
+        color: var(--text-muted);
         margin: 8px 0;
         font-size: 14px;
     }
@@ -194,15 +195,15 @@
     }
 
     .password-section h4 {
-        color: #333333;
+        color: #333333; /* black */
         font-size: 16px;
         margin-bottom: 15px;
         font-weight: 600;
     }
 
     .success-message {
-        background-color: #d4edda;
-        color: #155724;
+        background-color: #d4edda; /* light green */
+        color: #155724; /* green */
         padding: 15px;
         border-radius: var(--border-radius);
         border: 1px solid #c3e6cb;
@@ -252,7 +253,7 @@
                 <h4>Change Your Password</h4>
                 
                 <div class="form-group">
-                    <label for="<%= txtCurrentPassword.ClientID %>" id="lblCurrentPw">Current Password <span style="color: #dc143c;">*</span></label>
+                    <label for="<%= txtCurrentPassword.ClientID %>" id="lblCurrentPw">Current Password <span style="color: var(--primary-red);">*</span></label>
                     <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control" 
                                TextMode="Password" placeholder="Enter your current password"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvCurrentPassword" runat="server" 
@@ -264,7 +265,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: #dc143c;">*</span></label>
+                    <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: var(--primary-red);">*</span></label>
                     <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" 
                                TextMode="Password" placeholder="Enter your new password"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" 
@@ -283,7 +284,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="<%= txtConfirmNewPassword.ClientID %>">Confirm New Password <span style="color: #dc143c;">*</span></label>
+                    <label for="<%= txtConfirmNewPassword.ClientID %>">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
                     <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="form-control" 
                                TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" 
