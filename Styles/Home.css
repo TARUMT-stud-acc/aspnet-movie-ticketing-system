@@ -126,7 +126,7 @@
 }
 
 .movie-card {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
     overflow: hidden;
     transition: all 0.3s ease;
@@ -171,7 +171,7 @@
 
 .movie-rating {
     background: rgba(255, 193, 7, 0.9);
-    color: #333; /* black */
+    color: #333;
     padding: 5px 10px;
     border-radius: 20px;
     font-size: 12px;
@@ -229,7 +229,7 @@
 }
 
 .upcoming-card {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
     overflow: hidden;
     transition: all 0.3s ease;
@@ -297,7 +297,7 @@
 }
 
 .community-card {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
     padding: 30px;
     text-align: center;
@@ -338,14 +338,13 @@
     margin-bottom: 80px;
 }
 
-
 .stat-card {
-    background: var(--primary-gradient);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
     padding: 30px;
     text-align: center;
     transition: transform 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 2px solid var(--primary-red);
 }
 
     .stat-card:hover {
@@ -366,8 +365,6 @@
     font-weight: 500;
 }
 
-
-
 /* Button Styles */
 .btn {
     padding: 12px 24px;
@@ -382,7 +379,6 @@
     text-align: center;
 }
 
-
 .btn-primary {
     background: var(--primary-gradient);
     color: var(--text-color);
@@ -394,6 +390,7 @@
         box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
     }
 
+/* join forum button */
 .btn-secondary {
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-color);
@@ -403,17 +400,20 @@
     .btn-secondary:hover {
         background: rgba(255, 255, 255, 0.2);
         border-color: rgba(255, 255, 255, 0.3);
+        color: var(--text-color);
         transform: translateY(-2px);
     }
 
+    /* notify me button */
 .btn-outline {
     background: transparent;
     color: var(--primary-red);
-    border: 2px solid #ff6b6b;
+    border: 2px solid var(--primary-red);
 }
 
     .btn-outline:hover {
-        background: #ff6b6b;
+        background: var(--primary-gradient);
+        border:none;
         color: var(--text-color);
         transform: translateY(-2px);
     }
@@ -463,8 +463,6 @@
         gap: 15px;
     }
 
-
-
     .section-header h2 {
         font-size: 2rem;
     }
@@ -506,5 +504,4 @@
     .stats-section {
         grid-template-columns: 1fr;
     }
-
 }

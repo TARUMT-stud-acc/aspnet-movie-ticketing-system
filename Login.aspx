@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -35,9 +35,10 @@
         }
 
         .login-container {
-            background-color: var(--text-color);
+            background-color: var(--card-bg);
             border-radius: var(--border-radius);
-            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
             padding: 50px;
             width: 30vw;
             max-width: none;
@@ -51,14 +52,14 @@
         }
 
             .cinema-logo h1 {
-                color: var(--primary-red);
+                color: var(--text-color);
                 font-size: 2em;
                 margin-bottom: 5px;
                 font-weight: bold;
             }
 
             .cinema-logo p {
-                color: #666666;
+                color: var(--text-muted);
                 font-size: 0.9em;
                 margin-bottom: 8px;
             }
@@ -78,7 +79,7 @@
             .form-group label {
                 display: block;
                 margin-bottom: 6px;
-                color: #333333;
+                color: var(--text-color);
                 font-weight: 600;
                 font-size: 14px;
             }
@@ -90,8 +91,8 @@
             border-radius: var(--border-radius);
             font-size: 15px;
             transition: all 0.3s ease;
-            background-color: #ffffff;
-            color: #333333;
+            background-color: var(--darker-bg);
+            color: var(--text-color);
         }
 
             .form-control:focus {
@@ -106,7 +107,7 @@
 
             .form-control.error {
                 border-color: var(--primary-red);
-                background-color: #fdf2f2;
+                background-color: rgba(220, 20, 60, 0.1);
             }
 
         .validation-message {
@@ -190,8 +191,8 @@
                 border-radius: 20px;
                 cursor: pointer;
                 transition: all 0.3s ease;
-                background-color: #ffffff;
-                color: #666666;
+                background-color: var(--darker-bg);
+                color: var(--text-muted);
                 font-weight: 600;
                 font-size: 13px;
             }
@@ -199,13 +200,13 @@
             .user-type-option input[type="radio"]:checked + label {
                 background: var(--primary-gradient);
                 color: var(--text-color);
-                border-color: var(--primary-gradient);
+                border-color: var(--primary-red);
                 transform: scale(1.05);
             }
 
             .user-type-option label:hover {
-                border-color: #dc143c;
-                color: #dc143c;
+                border-color: var(--primary-red);
+                color: var(--primary-red);
             }
 
             .user-type-option input[type="radio"]:checked + label:hover {

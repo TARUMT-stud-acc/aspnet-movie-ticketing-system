@@ -13,7 +13,7 @@
     .profile-container {
         width: 600px;
         margin: 50px auto;
-        background-color: #1c1c1c;
+        background-color: var(--card-bg);
         border-radius: var(--border-radius);
         padding: 40px;
         border-color: var(--border-color);

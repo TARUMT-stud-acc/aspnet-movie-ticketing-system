@@ -31,14 +31,15 @@
     }
 
     .forgot-password-container {
-        background-color: var(--text-color);
+        background-color: var(--card-bg);
         border-radius: 15px;
-        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
         padding: 50px;
         width: 35vw;
         max-width: none;
         position: relative;
         margin: 0 auto;
+        border: 1px solid var(--border-color);
     }
 
     .cinema-logo {
@@ -47,14 +48,14 @@
     }
 
     .cinema-logo h1 {
-        color: var(--primary-red);
+        color: var(--text-color);
         font-size: 1.8em;
         margin-bottom: 5px;
         font-weight: bold;
     }
 
     .cinema-logo p {
-        color: #666666; /* grey */
+        color: var(--text-muted);
         font-size: 0.9em;
         margin-bottom: 8px;
     }
@@ -74,7 +75,7 @@
     .form-group label {
         display: block;
         margin-bottom: 6px;
-        color: #333333; /* black */
+        color: var(--text-color);
         font-weight: 600;
         font-size: 14px;
     }
@@ -86,8 +87,8 @@
         border-radius: var(--border-radius);
         font-size: 15px;
         transition: all 0.3s ease;
-        background-color: #ffffff;
-        color: #333333; /* black */
+        background-color: var(--darker-bg);
+        color: var(--text-color);
     }
 
     .form-control:focus {
@@ -96,19 +97,18 @@
         box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.15);
     }
 
-    /* security question field */
     .form-control::placeholder {
         color: #999999;
     }
 
     .form-control.error {
         border-color: #e74c3c;
-        background-color: #fdf2f2;
+        background-color: rgba(231, 76, 60, 0.1);
     }
 
     .form-control:disabled {
-        background-color: #f5f5f5;
-        color: #999999;
+        background-color: #2a2a2a;
+        color: #777;
         cursor: not-allowed;
     }
 
@@ -134,6 +134,7 @@
         margin-bottom: 10px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        font-family: 'Poppins', sans-serif;
     }
 
     .btn-primary:hover {
@@ -147,8 +148,7 @@
         padding: 12px;
         background-color: transparent;
         color: var(--primary-red);
-        border-color: var(--primary-red);
-        border: 2px solid;
+        border: 2px solid var(--primary-red);
         border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
@@ -159,10 +159,11 @@
         text-decoration: none;
         display: inline-block;
         text-align: center;
+        font-family: 'Poppins', sans-serif;
     }
 
     .btn-secondary:hover {
-        border-color: var(--primary-red);
+        background: var(--primary-gradient);
         color: var(--text-color);
         transform: translateY(-1px);
     }
@@ -180,54 +181,40 @@
         font-size: 14px;
     }
 
-    /* register link */
     .form-links a:hover {
         color: #b91c3c;
         text-decoration: underline;
     }
 
     .form-links p {
-        color: #666666; /* grey */
+        color: var(--text-muted);
         margin: 8px 0;
         font-size: 14px;
     }
 
-    .security-section {
-        background-color: #f8f9fa;
+    .security-section,
+    .new-password-section {
+        background-color: var(--card-bg);
         padding: 20px;
         border-radius: var(--border-radius);
         border: 1px solid var(--border-color);
         margin-bottom: 25px;
     }
 
-    .security-section h4 {
-        color: #333333; /* black */
-        font-size: 16px;
-        margin-bottom: 15px;
-        font-weight: 600;
-    }
-
-    .new-password-section {
-        background-color: #f0f8ff;
-        padding: 20px;
-        border-radius: var(--border-radius);
-        border: 1px solid #4a90e2;
-        margin-bottom: 25px;
-    }
-
+    .security-section h4,
     .new-password-section h4 {
-        color: #333333; /* black */
+        color: var(--text-color);
         font-size: 16px;
         margin-bottom: 15px;
         font-weight: 600;
     }
 
     .success-message {
-        background-color: #d4edda;
-        color: #155724; /* green */
+        background-color: rgba(40, 167, 69, 0.2);
+        color: #28a745;
         padding: 15px;
         border-radius: var(--border-radius);
-        border: 1px solid #c3e6cb;
+        border: 1px solid #28a745;
         margin-bottom: 20px;
         text-align: center;
         font-weight: 500;
@@ -243,8 +230,8 @@
         width: 30px;
         height: 30px;
         border-radius: 50%;
-        background-color: #ddd;
-        color: var(--text-color);
+        background-color: #444;
+        color: var(--text-muted);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -254,11 +241,13 @@
     }
 
     .step.active {
-        background-color: #dc143c;
+        background-color: var(--primary-red);
+        color: var(--text-color);
     }
 
     .step.completed {
-        background-color: #27ae60;
+        background-color: #28a745;
+        color: var(--text-color);
     }
 
     @media (max-width: 768px) {

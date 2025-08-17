@@ -8,7 +8,7 @@
 }
 
 .sidebar {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
     padding: 20px;
     height: fit-content;
@@ -58,7 +58,7 @@
 }
 
 .main-content {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--dark-bg);
     border-radius: var(--border-radius);
     padding: 30px;
 }
@@ -112,7 +112,6 @@
         background: #ff5252;
     }
 
-/* create new discussion button */
 .submit-btn {
     padding: 12px 24px;
     background: var(--primary-gradient);
@@ -134,9 +133,9 @@
 .filter-section {
     margin-bottom: 30px;
     padding: 20px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
-    border-left: 4px solid #ff6b6b;
+    border-left: 4px solid var(--primary-red);
 }
 
 .filter-controls {
@@ -160,7 +159,7 @@
 
     .filter-dropdown:focus {
         outline: none;
-        border-color: #ff6b6b;
+        border-color: var(--primary-red);
     }
 
     .filter-dropdown option {
@@ -229,16 +228,16 @@
 }
 
 .posts-section h3 {
-    color: var(--text-color);
+    color: var(--primary-red);
     margin-bottom: 20px;
 }
 
 .post-item {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
     border-radius: var(--border-radius);
     padding: 20px;
     margin-bottom: 20px;
-    border-left: 4px solid #ff6b6b;
+    border-left: 4px solid var(--primary-red);
 }
 
 .post-header {
@@ -258,7 +257,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #ff6b6b;
+    background: var(--primary-gradient);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -377,6 +376,7 @@
     align-items: center;
     gap: 5px;
     transition: color 0.3s ease;
+    font-family: 'Poppins', sans-serif;
 }
 
     .like-btn:hover, .comment-btn:hover {
@@ -489,6 +489,7 @@
     cursor: pointer;
     font-size: 12px;
     transition: color 0.3s ease;
+    font-family: 'Poppins', sans-serif;
 }
 
     .comment-action:hover {
@@ -504,6 +505,7 @@
     transition: all 0.3s ease;
     padding: 2px 6px;
     border-radius: var(--border-radius);
+    font-family: 'Poppins', sans-serif;
 }
 
     .comment-like-btn:hover {
@@ -525,6 +527,7 @@
     transition: color 0.3s ease;
     padding: 2px 6px;
     border-radius: var(--border-radius);
+    font-family: 'Poppins', sans-serif;
 }
 
     .comment-reply-btn:hover {
@@ -575,7 +578,6 @@
 
     .filter-btn, .clear-filter-btn, .search-btn {
         width: 100%;
-        
     }
 
     .post-header {
