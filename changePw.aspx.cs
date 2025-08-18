@@ -17,7 +17,7 @@ namespace MovieTicketingSystem
         {
             lblPasswordError.Visible = false;
             ClearPasswordFields();
-            mvPasswordChange.ActiveViewIndex = 1;
+            
         }
 
         protected void btnCancel_Click(object sender, EventArgs e)
