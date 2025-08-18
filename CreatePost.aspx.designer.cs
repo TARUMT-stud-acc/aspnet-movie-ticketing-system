@@ -15,13 +15,13 @@ namespace MovieTicketingSystem
     {
 
         /// <summary>
-        /// CreatePostPanel control.
+        /// FormPanel control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel CreatePostPanel;
+        protected global::System.Web.UI.WebControls.Panel FormPanel;
 
         /// <summary>
         /// PostTitleTextBox control.
@@ -76,5 +76,14 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button BackToForumButton;
+
+        /// <summary>
+        /// SuccessPanel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel SuccessPanel;
     }
 }

@@ -5,9 +5,9 @@
             max-width: 700px;
             margin: 0 auto;
             padding: 40px;
-            background: var(--card-bg);
+            background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
             border-radius: var(--border-radius);
-            border: 1px solid var(--border-color);
+            border: 1px solid rgba(255,255,255,0.1);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
             backdrop-filter: blur(10px);
         }
@@ -27,7 +27,7 @@
         .form-control {
             width: 100%;
             padding: 12px 15px;
-            border: 2px solid var(--border-color);
+            border: 2px solid rgba(255,255,255,0.2);
             border-radius: var(--border-radius);
             background-color: rgba(255,255,255,0.1);
             color: var(--text-color);
@@ -40,7 +40,7 @@
             box-shadow: 0 0 10px rgba(255,107,107,0.3);
         }
         .form-title {
-            color: var(--text-color);
+            color: var(--primary-red);
             font-size: 28px;
             font-weight: 700;
             text-align: center;
@@ -64,7 +64,6 @@
             transition: all 0.3s ease;
             text-decoration: none;
             display: inline-block;
-            font-family: 'Poppins', sans-serif;
         }
         .submit-btn:hover {
             transform: translateY(-2px);
@@ -83,7 +82,7 @@
             position: absolute;
             width: 100%;
             background-color: #2c3e50;
-            border: 1px solid var(--border-color);
+            border: 1px solid #34495e;
             border-radius: var(--border-radius);
             z-index: 1000;
             max-height: 200px;
@@ -111,23 +110,31 @@
         }
         .file-upload-btn {
             padding: 10px 15px;
-            background-color: #28a745;
+            background-color: rgba(255,255,255,0.2);
             color: var(--text-color);
-            border: 1px solid var(--border-color);
+            border: 1px solid rgba(255,255,255,0.3);
             border-radius: var(--border-radius);
             cursor: pointer;
             transition: all 0.3s ease;
-            font-family: 'Poppins', sans-serif;
         }
         .file-upload-btn:hover {
-            background-color: #218838;
+            background-color: rgba(255,255,255,0.3);
+        }
+        .success-message {
+            text-align: center;
+            color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(40, 167, 69, 0.3);
         }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <div class="create-discussion-container">
         <h2 class="form-title">Create a New Post</h2>
-        <asp:Panel ID="CreatePostPanel" runat="server">
+        
+        <asp:Panel ID="FormPanel" runat="server">
             <div class="form-group">
                 <label for="PostTitleTextBox">Title</label>
                 <asp:TextBox ID="PostTitleTextBox" runat="server" CssClass="form-control" placeholder="Enter post title..." />
@@ -143,7 +150,7 @@
                 <div id="RelevantMovies" class="relevant-movies"></div>
             </div>
             <div class="form-group">
-                <label>Attach Image (Optional)</label>
+                <label>Attach Image (Optional)</label><br />
                 <asp:FileUpload ID="ImageFileUpload" runat="server" CssClass="file-upload-input" style="display:none;" />
                 <button type="button" id="ChooseImageBtn" class="file-upload-btn">📁 Choose Image</button>
                 <span id="SelectedImageName" style="color:var(--text-color);margin-left:10px;font-size:13px;opacity:0.8;"></span>
@@ -152,6 +159,11 @@
                 <asp:Button ID="SubmitPostButton" runat="server" Text="📝 Submit Post" CssClass="submit-btn" OnClick="SubmitPostButton_Click" />
                 <asp:Button ID="BackToForumButton" runat="server" Text="← Back to Forum" CssClass="submit-btn btn-secondary" OnClick="BackToForumButton_Click" />
             </div>
+        </asp:Panel>
+
+        <asp:Panel ID="SuccessPanel" runat="server" Visible="false" CssClass="success-message">
+            <h3>Post Created Successfully!</h3>
+            <p>Your post is now live in the forum.</p>
         </asp:Panel>
     </div>
 </asp:Content>

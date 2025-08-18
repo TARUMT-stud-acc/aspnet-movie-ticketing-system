@@ -146,11 +146,11 @@
 }
 
 .filter-dropdown {
-    padding: 10px 15px;
-    border: 2px solid var(--border-color);
     border-radius: var(--border-radius);
-    background: rgba(255, 255, 255, 0.1);
+    background-color: var(--darker-bg);
     color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 8px 35px 8px 12px;
     font-size: 14px;
     min-width: 150px;
     cursor: pointer;
