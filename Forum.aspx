@@ -10,16 +10,22 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" />
     <div class="forum-container">
-        <!-- Sidebar with Hardcoded Hashtags -->
+        <!-- Sidebar with Dynamic Hashtags -->
         <div class="sidebar">
             <div class="hashtag-section">
                 <h3>Popular Topics</h3>
                 <ul class="hashtag-list">
-                    <li class="hashtag-item"><a class="hashtag-link" href="#">#action <span class="hashtag-count">12</span></a></li>
-                    <li class="hashtag-item"><a class="hashtag-link" href="#">#marvel <span class="hashtag-count">8</span></a></li>
-                    <li class="hashtag-item"><a class="hashtag-link" href="#">#cinema <span class="hashtag-count">6</span></a></li>
-                    <li class="hashtag-item"><a class="hashtag-link" href="#">#classic <span class="hashtag-count">5</span></a></li>
-                    <li class="hashtag-item"><a class="hashtag-link" href="#">#tips <span class="hashtag-count">3</span></a></li>
+                    <asp:Repeater ID="HashtagRepeater" runat="server" OnItemCommand="HashtagRepeater_ItemCommand">
+                        <ItemTemplate>
+                            <li class="hashtag-item">
+                                <asp:LinkButton ID="HashtagLink" runat="server" 
+                                    CssClass="hashtag-link" 
+                                    CommandName="FilterByHashtag" 
+                                    CommandArgument='<%# Eval("Hashtag") %>'
+                                    Text='<%# "#" + Eval("Hashtag") + " " + Eval("PostCount") %>' />
+                            </li>
+                        </ItemTemplate>
+                    </asp:Repeater>
                 </ul>
             </div>
         </div>
@@ -61,152 +67,74 @@
             <!-- Posts Section -->
             <div class="posts-section">
                 <h3>Recent Discussions</h3>
-                <!-- Hardcoded posts for demo -->
-                <div class="post-item" data-post-id="1">
+                <asp:Repeater ID="PostsRepeater" runat="server" OnItemCommand="PostsRepeater_ItemCommand">
+                    <ItemTemplate>
+                        <div class="post-item" data-post-id='<%# Eval("PostID") %>'>
                     <div class="post-header">
                         <div class="post-author">
-                            <div class="author-avatar">MF</div>
+                            <div class="author-avatar"><%# GetInitials(Eval("AuthorName")) %></div>
                             <div class="author-info">
-                                <h4>MovieFan</h4>
-                                <div class="post-date">2h ago</div>
+                                <h4><%# Eval("AuthorName") %></h4>
+                                <div class="post-date"><%# FormatDate(Eval("CreatedDate")) %></div>
                             </div>
                         </div>
                     </div>
                     <div class="post-content">
-                        <h4>Best Action Movies of 2024</h4>
-                        <div class="post-text">What are your favorite action movies this year? I loved the new Marvel movie!</div>
+                        <h4><%# Eval("Title") %></h4>
+                        <div class="post-text"><%# Eval("Content") %></div>
                         <div class="post-hashtags">
-                            <span class="hashtag clickable" data-hashtag="action">#action</span>
-                            <span class="hashtag clickable" data-hashtag="marvel">#marvel</span>
+                            <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>'>
+                                <ItemTemplate>
+                                    <span class="hashtag clickable" data-hashtag='<%# Eval("Hashtag") %>'>#<%# Eval("Hashtag") %></span>
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
                     <div class="post-stats">
-                        <div class="stat-item"><span class="like-btn liked" data-post-id="1">Likes 8</span></div>
-                        <div class="stat-item"><span class="comment-btn" data-post-id="1"> 3 Comments</span></div>
+                        <div class="stat-item">
+                            <asp:LinkButton ID="LikeButton" runat="server" 
+                                CommandName="ToggleLike" 
+                                CommandArgument='<%# Eval("PostID") %>'
+                                CssClass='<%# GetLikeButtonClass(Eval("PostID")) %>'
+                                Text='<%# GetLikeButtonText(Eval("PostID"), Eval("LikeCount")) %>' />
+                        </div>
+                        <div class="stat-item">
+                            <asp:LinkButton ID="CommentButton" runat="server" 
+                                CommandName="ToggleComments" 
+                                CommandArgument='<%# Eval("PostID") %>'
+                                CssClass="comment-btn" 
+                                Text='<%# Eval("CommentCount") + " Comments" %>' />
+                        </div>
                     </div>
                     <div class="comments-section" style="display:block;">
-                        <div class="comment-item" data-comment-id="1">
-                            <div class="comment-header">
-                                <span class="comment-author">CinemaLover</span>
-                                <span class="comment-date">1h ago</span>
-                            </div>
-                            <div class="comment-text">I agree! The special effects were amazing.</div>
-                            <div class="comment-actions">
-                                <span class="comment-like-btn" data-comment-id="1">Likes 2</span>
-                                <span class="comment-reply-btn">Reply</span>
-                            </div>
-                        </div>
-                        <div class="comment-item" data-comment-id="2">
-                            <div class="comment-header">
-                                <span class="comment-author">FilmCritic</span>
-                                <span class="comment-date">30m ago</span>
-                            </div>
-                            <div class="comment-text">Have you seen the latest DC movie? It was also great!</div>
-                            <div class="comment-actions">
-                                <span class="comment-like-btn liked" data-comment-id="2">Likes 1</span>
-                                <span class="comment-reply-btn">Reply</span>
-                            </div>
-                        </div>
+                        <asp:Repeater ID="CommentsRepeater" runat="server" DataSource='<%# GetPostComments(Eval("PostID")) %>'>
+                            <ItemTemplate>
+                                <div class="comment-item" data-comment-id='<%# Eval("CommentID") %>'>
+                                    <div class="comment-header">
+                                        <span class="comment-author"><%# Eval("AuthorName") %></span>
+                                        <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
+                                    </div>
+                                    <div class="comment-text"><%# Eval("Content") %></div>
+                                    <div class="comment-actions">
+                                        <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
+                                        <span class="comment-reply-btn">Reply</span>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
                         <!-- Comment Form -->
                         <div class="comment-form">
-                            <input type="text" class="comment-input" placeholder="Write a comment..." data-post-id="1" />
-                            <button class="comment-submit" data-post-id="1">Post</button>
+                            <asp:TextBox ID="CommentTextBox" runat="server" CssClass="comment-input" placeholder="Write a comment..." />
+                            <asp:Button ID="CommentSubmitButton" runat="server" 
+                                CommandName="AddComment" 
+                                CommandArgument='<%# Eval("PostID") %>'
+                                CssClass="comment-submit" 
+                                Text="Post" />
                         </div>
                     </div>
-                </div>
-                <div class="post-item" data-post-id="2">
-                    <div class="post-header">
-                        <div class="post-author">
-                            <div class="author-avatar">CL</div>
-                            <div class="author-info">
-                                <h4>CinemaLover</h4>
-                                <div class="post-date">4h ago</div>
-                            </div>
                         </div>
-                    </div>
-                    <div class="post-content">
-                        <h4>Cinema Experience Tips</h4>
-                        <div class="post-text">Share your tips for the best movie theater experience. I always bring my own snacks!</div>
-                        <div class="post-hashtags">
-                            <span class="hashtag clickable" data-hashtag="cinema">#cinema</span>
-                            <span class="hashtag clickable" data-hashtag="tips">#tips</span>
-                        </div>
-                    </div>
-                    <div class="post-stats">
-                        <div class="stat-item"><span class="like-btn" data-post-id="2">Likes 3</span></div>
-                        <div class="stat-item"><span class="comment-btn" data-post-id="2"> 1 Comment</span></div>
-                    </div>
-                    <div class="comments-section" style="display:block;">
-                        <div class="comment-item" data-comment-id="3">
-                            <div class="comment-header">
-                                <span class="comment-author">MovieFan</span>
-                                <span class="comment-date">2h ago</span>
-                            </div>
-                            <div class="comment-text">Great tips! I also recommend arriving early for the best seats.</div>
-                            <div class="comment-actions">
-                                <span class="comment-like-btn" data-comment-id="3">Likes 0</span>
-                                <span class="comment-reply-btn">Reply</span>
-                            </div>
-                        </div>
-                        <!-- Comment Form -->
-                        <div class="comment-form">
-                            <input type="text" class="comment-input" placeholder="Write a comment..." data-post-id="2" />
-                            <button class="comment-submit" data-post-id="2">Post</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="post-item" data-post-id="3">
-                    <div class="post-header">
-                        <div class="post-author">
-                            <div class="author-avatar">FC</div>
-                            <div class="author-info">
-                                <h4>FilmCritic</h4>
-                                <div class="post-date">6h ago</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="post-content">
-                        <h4>Classic Movies That Still Hold Up</h4>
-                        <div class="post-text">Which classic movies do you think still hold up today? I recently rewatched some old films and was surprised by how well they aged.</div>
-                        <div class="post-hashtags">
-                            <span class="hashtag clickable" data-hashtag="classic">#classic</span>
-                            <span class="hashtag clickable" data-hashtag="cinema">#cinema</span>
-                        </div>
-                    </div>
-                    <div class="post-stats">
-                        <div class="stat-item"><span class="like-btn" data-post-id="3">Likes 12</span></div>
-                        <div class="stat-item"><span class="comment-btn" data-post-id="3"> 5 Comments</span></div>
-                    </div>
-                    <div class="comments-section" style="display:block;">
-                        <div class="comment-item" data-comment-id="4">
-                            <div class="comment-header">
-                                <span class="comment-author">MovieFan</span>
-                                <span class="comment-date">5h ago</span>
-                            </div>
-                            <div class="comment-text">Citizen Kane is still amazing!</div>
-                            <div class="comment-actions">
-                                <span class="comment-like-btn" data-comment-id="4">Likes 3</span>
-                                <span class="comment-reply-btn">Reply</span>
-                            </div>
-                        </div>
-                        <div class="comment-item" data-comment-id="5">
-                            <div class="comment-header">
-                                <span class="comment-author">CinemaLover</span>
-                                <span class="comment-date">4h ago</span>
-                            </div>
-                            <div class="comment-text">The Godfather trilogy never gets old.</div>
-                            <div class="comment-actions">
-                                <span class="comment-like-btn" data-comment-id="5">Likes 2</span>
-                                <span class="comment-reply-btn">Reply</span>
-                            </div>
-                        </div>
-                        <!-- Comment Form -->
-                        <div class="comment-form">
-                            <input type="text" class="comment-input" placeholder="Write a comment..." data-post-id="3" />
-                            <button class="comment-submit" data-post-id="3">Post</button>
-                        </div>
-                    </div>
-                </div>
+                    </ItemTemplate>
+                </asp:Repeater>
             </div>
         </div>
     </div>

@@ -9,7 +9,7 @@ namespace MovieTicketingSystem
 {
     public partial class CreatePost : System.Web.UI.Page
     {
-        private string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\CinemaHub.mdf;Integrated Security=True";
+        private string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\MovieTicketingDB.mdf;Integrated Security=True";
 
         protected void Page_Load(object sender, EventArgs e)
         {
