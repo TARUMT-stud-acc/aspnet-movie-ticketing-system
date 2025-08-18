@@ -19,7 +19,6 @@
             background-color: var(--dark-bg);
             min-height: 100vh;
             display: flex;
-            align-items: center;
             justify-content: center;
             padding: 20px;
         }
