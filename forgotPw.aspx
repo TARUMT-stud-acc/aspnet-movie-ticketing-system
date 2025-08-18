@@ -15,7 +15,6 @@
         background-color: var(--dark-bg);
         min-height: 100vh;
         display: flex;
-        align-items: center;
         justify-content: center;
         padding: 20px;
     }
@@ -219,6 +218,10 @@
         text-align: center;
         font-weight: 500;
     }
+
+    .success-message a {
+    color: var(--primary-red);
+}
 
     .step-indicator {
         display: flex;
