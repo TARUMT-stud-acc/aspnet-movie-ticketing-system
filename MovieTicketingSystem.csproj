@@ -80,6 +80,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="App_Data\MovieTicketingDB.mdf" />
+    <Content Include="App_Data\MovieTicketingDB_log.ldf">
+      <DependentUpon>MovieTicketingDB.mdf</DependentUpon>
+    </Content>
     <Content Include="BookingHistory.aspx" />
     <Content Include="changePw.aspx" />
     <Content Include="CreatePost.aspx" />
@@ -87,7 +91,6 @@
     <Content Include="Dashboard.aspx" />
     <Content Include="forgotPw.aspx" />
     <Content Include="Forum.aspx" />
-    <Content Include="ForumDatabase.sql" />
     <Content Include="Hall.aspx" />
     <Content Include="Home.aspx" />
     <Content Include="Image\facebook.svg" />

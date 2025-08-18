@@ -730,6 +730,7 @@
 
      .action-btn.add-hall-btn {
          background: var(--primary-mint);
+         color: black;
      }
 
      /* Halls Grid */

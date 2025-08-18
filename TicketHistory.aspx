@@ -1047,7 +1047,7 @@
         padding: 10px 20px;
         background: var(--primary-gradient);
         color: white;
-        border: none;
+        border: 2px solid var(--border-color);
         border-radius: var(--border-radius);
         cursor: pointer;
         font-weight: 500;
@@ -1193,13 +1193,7 @@
         color: var(--primary-red);
     }
 
-    /* Add this to your CSS */
     button, button[type="button"] {
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-        background: none;
-        border: none;
         cursor: pointer;
     }
 
@@ -1384,7 +1378,7 @@
     
     .modal-btn.save-btn {
         background: var(--primary-mint);
-        color: white;
+        color: black;
     }
     
     .modal-btn.delete-btn {
