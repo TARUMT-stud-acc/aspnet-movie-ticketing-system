@@ -40,7 +40,7 @@
             box-shadow: 0 0 10px rgba(255,107,107,0.3);
         }
         .form-title {
-            color: var(--primary-red);
+            color: var(--text-color);
             font-size: 28px;
             font-weight: 700;
             text-align: center;
@@ -64,6 +64,7 @@
             transition: all 0.3s ease;
             text-decoration: none;
             display: inline-block;
+            font-family: "Poppins", sans-serif;
         }
         .submit-btn:hover {
             transform: translateY(-2px);
@@ -73,6 +74,7 @@
             background: transparent;
             border: 2px solid var(--primary-red);
             color: var(--primary-red);
+            font-family: "Poppins", sans-serif;
         }
         .btn-secondary:hover {
             background: var(--primary-red);
@@ -110,15 +112,16 @@
         }
         .file-upload-btn {
             padding: 10px 15px;
-            background-color: rgba(255,255,255,0.2);
-            color: var(--text-color);
+            background-color: var(--primary-mint);
+            color: black;
             border: 1px solid rgba(255,255,255,0.3);
             border-radius: var(--border-radius);
             cursor: pointer;
-            transition: all 0.3s ease;
+            
+            font-family: 'Poppins', sans-serif;
         }
         .file-upload-btn:hover {
-            background-color: rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
         }
         .success-message {
             text-align: center;

@@ -30,9 +30,10 @@
     }
 
     .change-password-container {
-        background-color: white;
+        background-color: var(--card-bg);
         border-radius: var(--border-radius);
-        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
         padding: 50px;
         width: 35vw;
         max-width: none;
@@ -46,7 +47,7 @@
     }
 
     .cinema-logo h1 {
-        color: var(--primary-red);
+        color: var(--text-color);
         font-size: 1.8em;
         margin-bottom: 5px;
         font-weight: bold;
@@ -59,7 +60,7 @@
     }
 
     .cinema-logo::before {
-        content: "🔐";
+        content: "🔑";
         font-size: 2.2em;
         display: block;
         margin-bottom: 8px;
@@ -73,12 +74,11 @@
     .form-group label {
         display: block;
         margin-bottom: 6px;
-        color: #333333; /* black */
+        color: var(--text-color);
         font-weight: 600;
         font-size: 14px;
     }
 
-    /* input field */
     .form-control {
         width: 100%;
         padding: 14px 16px;
@@ -86,8 +86,8 @@
         border-radius: var(--border-radius);
         font-size: 15px;
         transition: all 0.3s ease;
-        background-color: #ffffff;
-        color: #333333; /* black */
+        background-color: var(--darker-bg);
+        color: var(--text-color);
     }
 
     .form-control:focus {
@@ -97,15 +97,10 @@
     }
 
     .form-control::placeholder {
-        color: #999999;
+        color: var(--text-muted);
     }
 
-    .form-control.error {
-        border-color: #e74c3c;
-        background-color: #fdf2f2;
-    }
-
-    .validation-message {
+    .error-message {
         color: var(--primary-red);
         font-size: 12px;
         margin-top: 4px;
@@ -113,7 +108,6 @@
         font-weight: 500;
     }
 
-    /* change password button */
     .btn-primary {
         width: 100%;
         padding: 12px;
@@ -128,21 +122,21 @@
         margin-bottom: 10px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        font-family: 'Poppins', sans-serif;
     }
 
     .btn-primary:hover {
-        background: var(--primary-gradient);
+        background-color: #b91c3c;
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(220, 20, 60, 0.4);
     }
 
-    /* cancel button */
     .btn-secondary {
         width: 100%;
         padding: 12px;
         background-color: transparent;
-        color: var(--text-muted);
-        border: 2px solid #dddddd;
+        color: var(--primary-red);
+        border: 2px solid var(--primary-red);
         border-radius: var(--border-radius);
         font-size: 15px;
         font-weight: 600;
@@ -153,10 +147,11 @@
         text-decoration: none;
         display: inline-block;
         text-align: center;
+        font-family: 'Poppins', sans-serif;
     }
 
     .btn-secondary:hover {
-       background: var(--primary-gradient);
+        background: var(--primary-gradient);
         color: var(--text-color);
         transform: translateY(-1px);
     }
@@ -166,7 +161,6 @@
         margin-top: 15px;
     }
 
-    /* reset password and back to login link */
     .form-links a {
         color: var(--primary-red);
         text-decoration: none;
@@ -176,6 +170,7 @@
     }
 
     .form-links a:hover {
+        color: #b91c3c;
         text-decoration: underline;
     }
 
@@ -185,38 +180,12 @@
         font-size: 14px;
     }
 
-    .password-section {
-        background-color: #f8f9fa;
-        padding: 20px;
-        border-radius: var(--border-radius);
-        border: 1px solid var(--border-color);
-        margin-bottom: 25px;
-    }
-
-    .password-section h4 {
-        color: #333333; /* black */
-        font-size: 16px;
-        margin-bottom: 15px;
-        font-weight: 600;
-    }
-
     .success-message {
-        background-color: #d4edda; /* light green */
-        color: #155724; /* green */
+        background-color: rgba(40, 167, 69, 0.2);
+        color: #28a745;
         padding: 15px;
         border-radius: var(--border-radius);
-        border: 1px solid #c3e6cb;
-        margin-bottom: 20px;
-        text-align: center;
-        font-weight: 500;
-    }
-
-    .error-message {
-        background-color: #f8d7da;
-        color: #721c24;
-        padding: 15px;
-        border-radius: var(--border-radius);
-        border: 1px solid #f5c6cb;
+        border: 1px solid #28a745;
         margin-bottom: 20px;
         text-align: center;
         font-weight: 500;
@@ -238,71 +207,70 @@
     <h2 class="change-password-title">Change Password</h2>
 <div class="change-password-container">
     <div class="cinema-logo">
-        <h1>UPDATE PASSWORD</h1>
-        <p>Secure Your Account</p>
+        <h1>SECURE YOUR ACCOUNT</h1>
+        <p>Update Your Password</p>
     </div>
 
-    <!-- MultiView Control for different states -->
-    <asp:MultiView ID="mvPasswordChange" runat="server" ActiveViewIndex="0">
+    <asp:MultiView ID="mvChangePassword" runat="server" ActiveViewIndex="0">
         
-        <!-- View 1: Password Change Form -->
-        <asp:View ID="vwPasswordForm" runat="server">
+        <asp:View ID="vwChangePasswordForm" runat="server">
+            <div class="form-group">
+                <label for="<%= txtCurrentPassword.ClientID %>" id="lblCurrentPw">Current Password <span style="color: var(--primary-red);">*</span></label>
+                <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control" 
+                           TextMode="Password" placeholder="Enter your current password"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="rfvCurrentPassword" runat="server" 
+                    ControlToValidate="txtCurrentPassword" 
+                    ErrorMessage="Current password is required" 
+                    CssClass="error-message" 
+                    Display="Dynamic"
+                    ValidationGroup="DesignOnly" 
+                    Enabled="true" />
+            </div>
 
-            <div class="password-section">
-                <h4>Change Your Password</h4>
-                
-                <div class="form-group">
-                    <label for="<%= txtCurrentPassword.ClientID %>" id="lblCurrentPw">Current Password <span style="color: var(--primary-red);">*</span></label>
-                    <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control" 
-                               TextMode="Password" placeholder="Enter your current password"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvCurrentPassword" runat="server" 
-                        ControlToValidate="txtCurrentPassword" 
-                        ErrorMessage="Current password is required" 
-                        CssClass="validation-message" 
-                        Display="Dynamic"
-                        ValidationGroup="PasswordChange" />
-                </div>
+            <div class="form-group">
+                <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: var(--primary-red);">*</span></label>
+                <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" 
+                           TextMode="Password" placeholder="Enter your new password"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" 
+                    ControlToValidate="txtNewPassword" 
+                    ErrorMessage="New password is required" 
+                    CssClass="error-message" 
+                    Display="Dynamic"
+                    ValidationGroup="DesignOnly" 
+                    Enabled="true" />
+                 <asp:RegularExpressionValidator ID="revNewPassword" runat="server" 
+                    ControlToValidate="txtNewPassword" 
+                    ErrorMessage="Password must be at least 6 characters long" 
+                    ValidationExpression="^.{6,}$" 
+                    CssClass="error-message" 
+                    Display="Dynamic"
+                    ValidationGroup="DesignOnly" 
+                    Enabled="true" />
+            </div>
 
-                <div class="form-group">
-                    <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: var(--primary-red);">*</span></label>
-                    <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" 
-                               TextMode="Password" placeholder="Enter your new password"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" 
-                        ControlToValidate="txtNewPassword" 
-                        ErrorMessage="New password is required" 
-                        CssClass="validation-message" 
-                        Display="Dynamic"
-                        ValidationGroup="PasswordChange" />
-                    <asp:RegularExpressionValidator ID="revNewPassword" runat="server" 
-                        ControlToValidate="txtNewPassword" 
-                        ErrorMessage="Password must be at least 6 characters and contain at least one number and one special character" 
-                        ValidationExpression="^(?=.*[0-9])(?=.*[!@#$%^&*])[a-zA-Z0-9!@#$%^&*]{6,}$" 
-                        CssClass="validation-message" 
-                        Display="Dynamic"
-                        ValidationGroup="PasswordChange" />
-                </div>
-
-                <div class="form-group">
-                    <label for="<%= txtConfirmNewPassword.ClientID %>">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
-                    <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="form-control" 
-                               TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" 
-                        ControlToValidate="txtConfirmNewPassword" 
-                        ErrorMessage="Please confirm your new password" 
-                        CssClass="validation-message" 
-                        Display="Dynamic"
-                        ValidationGroup="PasswordChange" />
-                    <asp:CompareValidator ID="cvPasswordMatch" runat="server" 
-                        ControlToValidate="txtConfirmNewPassword" 
-                        ControlToCompare="txtNewPassword" 
-                        ErrorMessage="New passwords do not match" 
-                        CssClass="validation-message" 
-                        Display="Dynamic"
-                        ValidationGroup="PasswordChange" />
-                </div>
-
-                <!-- Display error message for wrong current password -->
-                <asp:Label ID="lblPasswordError" runat="server" CssClass="error-message" 
+            <div class="form-group">
+                <label for="<%= txtConfirmNewPassword.ClientID %>" id="lblConfirmPw">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
+                <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="form-control" 
+                             TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
+                <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" 
+                    ControlToValidate="txtConfirmNewPassword" 
+                    ErrorMessage="Please confirm your new password" 
+                    CssClass="error-message" 
+                    Display="Dynamic"
+                    ValidationGroup="DesignOnly" 
+                    Enabled="true" />
+                <asp:CompareValidator ID="cvNewPassword" runat="server" 
+                    ControlToValidate="txtConfirmNewPassword" 
+                    ControlToCompare="txtNewPassword" 
+                    ErrorMessage="Passwords do not match" 
+                    CssClass="error-message" 
+                    Display="Dynamic"
+                    ValidationGroup="DesignOnly" 
+                    Enabled="true" />
+            </div>
+            
+            <div class="button-group">
+                 <asp:Label ID="lblPasswordError" runat="server" CssClass="error-message" 
                            Text="Current password is incorrect. Please try again." Visible="false"></asp:Label>
 
                 <asp:Button ID="btnChangePassword" runat="server" Text="Change Password" CssClass="btn-primary" 
@@ -312,7 +280,6 @@
             </div>
         </asp:View>
 
-        <!-- View 2: Success Message -->
         <asp:View ID="vwSuccess" runat="server">
             <div class="success-message">
                 <strong>Success!</strong> Your password has been changed successfully. Please remember your new password for future logins.

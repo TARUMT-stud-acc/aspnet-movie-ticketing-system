@@ -15,22 +15,22 @@ namespace MovieTicketingSystem
     {
 
         /// <summary>
-        /// mvPasswordChange control.
+        /// mvChangePassword control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.MultiView mvPasswordChange;
+        protected global::System.Web.UI.WebControls.MultiView mvChangePassword;
 
         /// <summary>
-        /// vwPasswordForm control.
+        /// vwChangePasswordForm control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.View vwPasswordForm;
+        protected global::System.Web.UI.WebControls.View vwChangePasswordForm;
 
         /// <summary>
         /// txtCurrentPassword control.
@@ -96,13 +96,13 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvConfirmNewPassword;
 
         /// <summary>
-        /// cvPasswordMatch control.
+        /// cvNewPassword control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.CompareValidator cvPasswordMatch;
+        protected global::System.Web.UI.WebControls.CompareValidator cvNewPassword;
 
         /// <summary>
         /// lblPasswordError control.
