@@ -12,90 +12,84 @@ namespace MovieTicketingSystem
 {
     public partial class Forum : System.Web.UI.Page
     {
-        private string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\CinemaHub.mdf;Integrated Security=True";
+        private string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\MovieTicketingDB.mdf;Integrated Security=True";
 
-        // Hardcoded posts data
-        private List<ForumPost> hardcodedPosts;
+        // Database-driven posts data
 
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                InitializeHardcodedPosts();
-                DisplayPosts(hardcodedPosts);
+                LoadPostsFromDatabase();
+                LoadHashtagsFromDatabase();
             }
         }
 
-        private void InitializeHardcodedPosts()
+
+
+        private void LoadPostsFromDatabase()
         {
-            hardcodedPosts = new List<ForumPost>
+            try
             {
-                new ForumPost
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
-                    ID = 1,
-                    Title = "Best Action Movies of 2024",
-                    Content = "What are your favorite action movies this year? I loved the new Marvel movie!",
-                    AuthorName = "MovieFan",
-                    AuthorInitials = "MF",
-                    CreatedDate = DateTime.Now.AddHours(-2),
-                    LikeCount = 8,
-                    CommentCount = 3,
-                    Hashtags = new List<string> { "action", "marvel" },
-                    ImagePath = "/Image/sample-action.jpg",
-                    Comments = new List<ForumComment>
-                    {
-                        new ForumComment { AuthorName = "CinemaLover", Content = "I agree! The special effects were amazing.", CreatedDate = DateTime.Now.AddHours(-1) },
-                        new ForumComment { AuthorName = "FilmCritic", Content = "Have you seen the latest DC movie? It was also great!", CreatedDate = DateTime.Now.AddMinutes(-30) }
-                    }
-                },
-                new ForumPost
-                {
-                    ID = 2,
-                    Title = "Cinema Experience Tips",
-                    Content = "Share your tips for the best movie theater experience. I always bring my own snacks!",
-                    AuthorName = "CinemaLover",
-                    AuthorInitials = "CL",
-                    CreatedDate = DateTime.Now.AddHours(-4),
-                    LikeCount = 3,
-                    CommentCount = 1,
-                    Hashtags = new List<string> { "cinema", "tips" },
-                    Comments = new List<ForumComment>
-                    {
-                        new ForumComment { AuthorName = "MovieFan", Content = "Great tips! I also recommend arriving early for the best seats.", CreatedDate = DateTime.Now.AddHours(-2) }
-                    }
-                },
-                new ForumPost
-                {
-                    ID = 3,
-                    Title = "Classic Movies That Still Hold Up",
-                    Content = "Which classic movies do you think still hold up today? I recently rewatched some old films and was surprised by how well they aged.",
-                    AuthorName = "FilmCritic",
-                    AuthorInitials = "FC",
-                    CreatedDate = DateTime.Now.AddHours(-6),
-                    LikeCount = 12,
-                    CommentCount = 5,
-                    Hashtags = new List<string> { "classic", "cinema" },
-                    Comments = new List<ForumComment>
-                    {
-                        new ForumComment { AuthorName = "MovieFan", Content = "Citizen Kane is still amazing!", CreatedDate = DateTime.Now.AddHours(-5) },
-                        new ForumComment { AuthorName = "CinemaLover", Content = "The Godfather trilogy never gets old.", CreatedDate = DateTime.Now.AddHours(-4) }
-                    }
+                    string query = @"
+                        SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
+                               u.UserName as AuthorName, u.UserID as AuthorID,
+                               (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
+                               (SELECT COUNT(*) FROM Comments WHERE PostID = p.PostID) as CommentCount
+                        FROM Posts p
+                        INNER JOIN Users u ON p.AuthorID = u.UserID
+                        ORDER BY p.CreatedDate DESC";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+
+                    // Bind data to the Repeater
+                    PostsRepeater.DataSource = dt;
+                    PostsRepeater.DataBind();
                 }
-            };
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading posts: {ex.Message}");
+                // Show error message to user
+                Response.Write($"<script>alert('Error loading posts: {ex.Message}');</script>");
+            }
         }
 
-        private void DisplayPosts(List<ForumPost> posts)
+        private void LoadHashtagsFromDatabase()
         {
-            // Since we're using hardcoded posts in the ASPX, we'll store the filtered results
-            // in ViewState for the JavaScript to access, or we can use a different approach
-            // For now, we'll just ensure the page refreshes to show the filtered results
-            // The actual filtering will be handled by JavaScript for better UX
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        SELECT h.Hashtag, COUNT(ph.PostID) as PostCount
+                        FROM Hashtags h
+                        LEFT JOIN PostHashtags ph ON h.HashtagID = ph.HashtagID
+                        GROUP BY h.Hashtag
+                        ORDER BY PostCount DESC, h.Hashtag ASC";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+
+                    // Bind data to the Hashtag Repeater
+                    HashtagRepeater.DataSource = dt;
+                    HashtagRepeater.DataBind();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading hashtags: {ex.Message}");
+            }
         }
 
-        private List<ForumPost> GetCurrentPosts()
-        {
-            return hardcodedPosts ?? new List<ForumPost>();
-        }
+
 
         #region Navigation
         protected void CreateDiscussionButton_Click(object sender, EventArgs e)
@@ -147,92 +141,12 @@ namespace MovieTicketingSystem
             // The actual like functionality is handled client-side
         }
 
-        private List<ForumPost> ApplySearchAndFilter(string searchTerm, string category, string sortBy)
-        {
-            var posts = hardcodedPosts;
-
-            // Apply search filter
-            if (!string.IsNullOrEmpty(searchTerm))
-            {
-                posts = posts.Where(post =>
-                    post.Title.ToLower().Contains(searchTerm) ||
-                    post.Content.ToLower().Contains(searchTerm) ||
-                    post.AuthorName.ToLower().Contains(searchTerm) ||
-                    post.Hashtags.Any(tag => tag.ToLower().Contains(searchTerm))
-                ).ToList();
-            }
-
-            // Apply category filter
-            if (!string.IsNullOrEmpty(category))
-            {
-                posts = posts.Where(post => 
-                    post.Hashtags.Any(tag => tag.ToLower() == category.ToLower())
-                ).ToList();
-            }
-
-            // Apply sorting
-            switch (sortBy)
-            {
-                case "popular":
-                    posts = posts.OrderByDescending(p => p.LikeCount).ThenByDescending(p => p.CreatedDate).ToList();
-                    break;
-                case "comments":
-                    posts = posts.OrderByDescending(p => p.CommentCount).ThenByDescending(p => p.CreatedDate).ToList();
-                    break;
-                case "recent":
-                default:
-                    posts = posts.OrderByDescending(p => p.CreatedDate).ToList();
-                    break;
-            }
-
-            return posts;
-        }
-
-        private List<ForumPost> SearchPosts(string searchTerm)
-        {
-            if (string.IsNullOrEmpty(searchTerm))
-                return hardcodedPosts;
-
-            return hardcodedPosts.Where(post =>
-                post.Title.ToLower().Contains(searchTerm) ||
-                post.Content.ToLower().Contains(searchTerm) ||
-                post.AuthorName.ToLower().Contains(searchTerm) ||
-                post.Hashtags.Any(tag => tag.ToLower().Contains(searchTerm))
-            ).ToList();
-        }
-
-        private List<ForumPost> FilterAndSortPosts(string category, string sortBy)
-        {
-            var posts = hardcodedPosts;
-
-            // Apply category filter
-            if (!string.IsNullOrEmpty(category))
-            {
-                posts = posts.Where(post => 
-                    post.Hashtags.Any(tag => tag.ToLower() == category.ToLower())
-                ).ToList();
-            }
-
-            // Apply sorting
-            switch (sortBy)
-            {
-                case "popular":
-                    posts = posts.OrderByDescending(p => p.LikeCount).ThenByDescending(p => p.CreatedDate).ToList();
-                    break;
-                case "comments":
-                    posts = posts.OrderByDescending(p => p.CommentCount).ThenByDescending(p => p.CreatedDate).ToList();
-                    break;
-                case "recent":
-                default:
-                    posts = posts.OrderByDescending(p => p.CreatedDate).ToList();
-                    break;
-            }
-
-            return posts;
-        }
+        // Database-driven search and filter methods will be implemented here
+        // These methods will query the database directly instead of using hardcoded data
         #endregion
 
         #region Data Classes
+        // These classes are kept for reference but data now comes from database
         public class ForumPost
         {
             public int ID { get; set; }
@@ -257,34 +171,7 @@ namespace MovieTicketingSystem
         #endregion
 
         #region Hashtag Management
-        private void LoadHashtags()
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    string query = @"
-                        SELECT h.Hashtag, COUNT(ph.PostID) as PostCount
-                        FROM Hashtags h
-                        LEFT JOIN PostHashtags ph ON h.HashtagID = ph.HashtagID
-                        GROUP BY h.Hashtag
-                        ORDER BY PostCount DESC, h.Hashtag ASC";
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable();
-                    adapter.Fill(dt);
-
-                    // HashtagRepeater.DataSource = dt;
-                    // HashtagRepeater.DataBind();
-                }
-            }
-            catch (Exception ex)
-            {
-                // Log error
-                System.Diagnostics.Debug.WriteLine($"Error loading hashtags: {ex.Message}");
-            }
-        }
 
         protected void HashtagRepeater_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
@@ -344,10 +231,9 @@ namespace MovieTicketingSystem
                     DataTable dt = new DataTable();
                     adapter.Fill(dt);
 
-                    // PostsRepeater.DataSource = dt;
-                    // PostsRepeater.DataBind();
-
-                    // NoPostsPanel.Visible = dt.Rows.Count == 0;
+                    // Bind data to the Repeater
+                    PostsRepeater.DataSource = dt;
+                    PostsRepeater.DataBind();
                 }
             }
             catch (Exception ex)
@@ -361,68 +247,7 @@ namespace MovieTicketingSystem
             LoadPosts("", hashtag);
         }
 
-        // protected void SubmitPostButton_Click(object sender, EventArgs e)
-        // {
-        //     if (string.IsNullOrEmpty(PostTitleTextBox.Text.Trim()) ||
-        //         string.IsNullOrEmpty(PostContentTextBox.Text.Trim()))
-        //     {
-        //         // Show error message
-        //         return;
-        //     }
 
-        //     try
-        //     {
-        //         int currentUserID = GetCurrentUserID();
-        //         if (currentUserID == 0)
-        //         {
-        //             Response.Redirect("Login.aspx");
-        //             return;
-        //         }
-
-        //         using (SqlConnection conn = new SqlConnection(connectionString))
-        //         {
-        //             conn.Open();
-
-        //             // Insert post
-        //             string insertPostQuery = @"
-        //                 INSERT INTO Posts (Title, Content, ImagePath, AuthorID, CreatedDate)
-        //                 VALUES (@Title, @Content, @ImagePath, @AuthorID, @CreatedDate);
-        //                 SELECT SCOPE_IDENTITY();";
-
-        //             SqlCommand cmd = new SqlCommand(insertPostQuery, conn);
-        //             cmd.Parameters.AddWithValue("@Title", PostTitleTextBox.Text.Trim());
-        //             cmd.Parameters.AddWithValue("@Content", PostContentTextBox.Text.Trim());
-        //             cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
-        //             cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
-
-        //             // Handle image upload
-        //             string imagePath = "";
-        //             if (ImageFileUpload.HasFile)
-        //             {
-        //                 imagePath = SaveImage(ImageFileUpload.PostedFile);
-        //             }
-        //             cmd.Parameters.AddWithValue("@ImagePath", imagePath);
-
-        //             int postID = Convert.ToInt32(cmd.ExecuteScalar());
-
-        //             // Process hashtags
-        //             ProcessHashtags(postID, HashtagsTextBox.Text.Trim());
-
-        //             // Clear form
-        //             PostTitleTextBox.Text = "";
-        //             PostContentTextBox.Text = "";
-        //             HashtagsTextBox.Text = "";
-
-        //             // Reload posts and hashtags
-        //             LoadPosts();
-        //             LoadHashtags();
-        //         }
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         System.Diagnostics.Debug.WriteLine($"Error creating post: {ex.Message}");
-        //     }
-        // }
 
         private string SaveImage(HttpPostedFile file)
         {
@@ -565,7 +390,7 @@ namespace MovieTicketingSystem
                 }
 
                 // Reload posts to update like counts
-                LoadPosts();
+                LoadPostsFromDatabase();
             }
             catch (Exception ex)
             {
@@ -612,7 +437,7 @@ namespace MovieTicketingSystem
                 commentTextBox.Text = "";
 
                 // Reload posts to update comment counts
-                LoadPosts();
+                LoadPostsFromDatabase();
             }
             catch (Exception ex)
             {
@@ -655,8 +480,8 @@ namespace MovieTicketingSystem
                 }
 
                 // Reload posts and hashtags
-                LoadPosts();
-                LoadHashtags();
+                LoadPostsFromDatabase();
+                LoadHashtagsFromDatabase();
             }
             catch (Exception ex)
             {
