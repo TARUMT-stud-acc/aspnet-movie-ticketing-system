@@ -539,17 +539,21 @@ namespace MovieTicketingSystem
             return 0;
         }
 
-        public string GetInitials(string name)
+        public string GetInitials(object name)
         {
-            if (string.IsNullOrEmpty(name))
+            if (name == null || name == DBNull.Value)
                 return "U";
 
-            string[] parts = name.Split(' ');
+            string nameStr = name.ToString();
+            if (string.IsNullOrEmpty(nameStr))
+                return "U";
+
+            string[] parts = nameStr.Split(' ');
             if (parts.Length >= 2)
             {
                 return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpper();
             }
-            return name[0].ToString().ToUpper();
+            return nameStr[0].ToString().ToUpper();
         }
 
         public string FormatDate(object date)
