@@ -108,6 +108,7 @@
     <Content Include="Styles\Forum.css" />
     <Content Include="Styles\Home.css" />
     <Content Include="Styles\Payment.css" />
+    <Content Include="Styles\PostHistory.css" />
     <Content Include="Styles\Privacy.css" />
     <Content Include="Styles\StyleSheet1.css" />
     <Content Include="Styles\StyleSheet2.css" />
