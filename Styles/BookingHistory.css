@@ -120,18 +120,18 @@ body {
 }
 
 .status-confirmed {
-    background-color: #28a745;
-    color: var(--text-color);
+    background-color: rgba(6, 214, 160, 0.2);
+    color: var(--primary-mint);
 }
 
 .status-completed {
-    background-color: #6c757d;
-    color: var(--text-color);
+    background-color: rgba(58, 134, 255, 0.2);
+    color: var(--primary-blue);
 }
 
 .status-cancelled {
-    background-color: #dc3545;
-    color: var(--text-color);
+    background-color: rgba(255, 77, 77, 0.2);
+    color: var(--primary-red);
 }
 
 .booking-id {

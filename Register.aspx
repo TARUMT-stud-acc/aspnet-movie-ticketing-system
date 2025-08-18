@@ -164,7 +164,7 @@
          background-color: var(--card-bg);
          padding: 20px;
          border-radius: var(--border-radius);
-         border: 1px solid var(--border-color);
+         border: 2px solid var(--border-color);
          margin-top: 25px;
      }
 

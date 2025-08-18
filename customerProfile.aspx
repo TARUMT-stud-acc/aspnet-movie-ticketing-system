@@ -48,6 +48,10 @@
         user-select: none; /* Prevent text selection */
     }
 
+    .input-field:focus {
+        border: 2px solid var(--primary-red);
+    }
+
     .input-field[readonly] {
         pointer-events: none; /* Disable all pointer interactions */
     }
