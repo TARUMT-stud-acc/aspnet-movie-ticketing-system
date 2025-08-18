@@ -33,13 +33,37 @@ namespace MovieTicketingSystem
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
-                    string query = @"
+                    // First, check what columns exist in the Users table
+                    string checkColumnsQuery = @"
+                        SELECT COLUMN_NAME 
+                        FROM INFORMATION_SCHEMA.COLUMNS 
+                        WHERE TABLE_NAME = 'Users'";
+                    
+                    SqlCommand checkCmd = new SqlCommand(checkColumnsQuery, conn);
+                    conn.Open();
+                    SqlDataReader reader = checkCmd.ExecuteReader();
+                    
+                    string userIDColumn = "UserID";
+                    string userNameColumn = "UserName";
+                    
+                    while (reader.Read())
+                    {
+                        string columnName = reader["COLUMN_NAME"].ToString();
+                        if (columnName.ToLower().Contains("id") && columnName.ToLower().Contains("user"))
+                            userIDColumn = columnName;
+                        else if (columnName.ToLower().Contains("name") && columnName.ToLower().Contains("user"))
+                            userNameColumn = columnName;
+                    }
+                    reader.Close();
+                    
+                    // Build the query with the correct column names
+                    string query = $@"
                         SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
-                               u.UserName as AuthorName, u.UserID as AuthorID,
+                               u.{userNameColumn} as AuthorName, u.{userIDColumn} as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
                                (SELECT COUNT(*) FROM Comments WHERE PostID = p.PostID) as CommentCount
                         FROM Posts p
-                        INNER JOIN Users u ON p.AuthorID = u.UserID
+                        INNER JOIN Users u ON p.AuthorID = u.{userIDColumn}
                         ORDER BY p.CreatedDate DESC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -643,11 +667,35 @@ namespace MovieTicketingSystem
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
-                    string query = @"
+                    // First, check what columns exist in the Users table
+                    string checkColumnsQuery = @"
+                        SELECT COLUMN_NAME 
+                        FROM INFORMATION_SCHEMA.COLUMNS 
+                        WHERE TABLE_NAME = 'Users'";
+                    
+                    SqlCommand checkCmd = new SqlCommand(checkColumnsQuery, conn);
+                    conn.Open();
+                    SqlDataReader reader = checkCmd.ExecuteReader();
+                    
+                    string userIDColumn = "UserID";
+                    string userNameColumn = "UserName";
+                    
+                    while (reader.Read())
+                    {
+                        string columnName = reader["COLUMN_NAME"].ToString();
+                        if (columnName.ToLower().Contains("id") && columnName.ToLower().Contains("user"))
+                            userIDColumn = columnName;
+                        else if (columnName.ToLower().Contains("name") && columnName.ToLower().Contains("user"))
+                            userNameColumn = columnName;
+                    }
+                    reader.Close();
+                    
+                    // Build the query with the correct column names
+                    string query = $@"
                         SELECT c.CommentID, c.Content, c.CreatedDate,
-                               u.UserName as AuthorName
+                               u.{userNameColumn} as AuthorName
                         FROM Comments c
-                        INNER JOIN Users u ON c.AuthorID = u.UserID
+                        INNER JOIN Users u ON c.AuthorID = u.{userIDColumn}
                         WHERE c.PostID = @PostID
                         ORDER BY c.CreatedDate ASC";
 
