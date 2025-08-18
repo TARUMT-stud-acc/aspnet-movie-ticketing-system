@@ -348,7 +348,7 @@ function showNotification(message, type = 'info') {
     notification.textContent = message;
     notification.style.cssText = `
         position: fixed;
-        top: 20px;
+        top: 50px;
         right: 20px;
         padding: 12px 20px;
         border-radius: 6px;

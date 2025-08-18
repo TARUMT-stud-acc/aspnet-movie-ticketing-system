@@ -163,7 +163,7 @@
     }
 
     .filter-dropdown option {
-        background: #2c3e50;
+        background: var(--card-bg);
         color: var(--text-color);
     }
 
