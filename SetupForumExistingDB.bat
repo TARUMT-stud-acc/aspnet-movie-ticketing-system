@@ -11,10 +11,10 @@ echo To set up the forum tables, you can:
 echo 1. Open SQL Server Management Studio
 echo 2. Connect to (LocalDB)\MSSQLLocalDB
 echo 3. Attach the MovieTicketingDB.mdf file
-echo 4. Run the ForumDatabaseSetup_ExistingDB.sql script
+echo 4. Run the SimpleForumSetup.sql script
 echo.
 echo Or you can use the sqlcmd utility if available:
-echo sqlcmd -S "(LocalDB)\MSSQLLocalDB" -d "MovieTicketingDB" -i ForumDatabaseSetup_ExistingDB.sql
+echo sqlcmd -S "(LocalDB)\MSSQLLocalDB" -d "MovieTicketingDB" -i SimpleForumSetup.sql
 echo.
 echo This script will:
 echo - Create forum tables (Posts, Comments, Hashtags, PostHashtags, PostLikes)
