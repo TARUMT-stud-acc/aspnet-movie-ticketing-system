@@ -121,14 +121,11 @@ function setupSearch() {
     // Add loading state to search button
     if (searchBtn) {
         searchBtn.addEventListener('click', function () {
-            this.innerHTML = '<span class="loading-spinner"></span> Searching...';
-            this.disabled = true;
-
-            // Re-enable after a short delay
+            // let ASP.NET server handler run; just add quick UX feedback
             setTimeout(() => {
                 this.innerHTML = 'Search';
                 this.disabled = false;
-            }, 1000);
+            }, 0);
         });
     }
 }
@@ -157,14 +154,11 @@ function setupFilter() {
     // Add loading state to filter button
     if (filterBtn) {
         filterBtn.addEventListener('click', function () {
-            this.innerHTML = '<span class="loading-spinner"></span> Applying...';
-            this.disabled = true;
-
-            // Re-enable after a short delay (simulating processing)
+            // allow server postback to handle filter
             setTimeout(() => {
                 this.innerHTML = 'Apply Filter';
                 this.disabled = false;
-            }, 1000);
+            }, 0);
         });
     }
 
@@ -351,13 +345,17 @@ function setupCommentFunctionality() {
     // Comment submission
     document.addEventListener('click', function (e) {
         if (e.target.classList.contains('comment-submit')) {
-            e.preventDefault();
-            const postId = e.target.getAttribute('data-post-id');
-            const commentInput = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
-
-            if (commentInput && commentInput.value.trim()) {
-                addComment(postId, commentInput.value.trim());
-                commentInput.value = '';
+            // If markup provides server CommandName, let ASP.NET handle it.
+            // Only prevent default if using pure client-side attributes.
+            const hasDataPostId = e.target.hasAttribute('data-post-id');
+            if (hasDataPostId) {
+                e.preventDefault();
+                const postId = e.target.getAttribute('data-post-id');
+                const commentInput = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
+                if (commentInput && commentInput.value.trim()) {
+                    addComment(postId, commentInput.value.trim());
+                    commentInput.value = '';
+                }
             }
         }
     });

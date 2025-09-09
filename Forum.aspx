@@ -41,7 +41,7 @@
                 <div class="filter-controls">
                     <div class="search-box">
                         <asp:TextBox ID="SearchTextBox" runat="server" CssClass="search-input" placeholder="Search discussions..." />
-                        <asp:Button ID="SearchButton" runat="server" Text="Search" CssClass="search-btn" OnClientClick="return false;" />
+                        <asp:Button ID="SearchButton" runat="server" Text="Search" CssClass="search-btn" OnClick="SearchButton_Click" />
                     </div>
                     
                     <asp:DropDownList ID="FilterCategory" runat="server" CssClass="filter-dropdown">
@@ -59,8 +59,8 @@
                         <asp:ListItem Text="Most Comments" Value="comments" />
                     </asp:DropDownList>
                     
-                    <asp:Button ID="FilterButton" runat="server" Text="Apply Filter" CssClass="filter-btn" OnClientClick="return false;" />
-                    <asp:Button ID="ClearFilterButton" runat="server" Text="Clear" CssClass="clear-filter-btn" OnClientClick="return false;" />
+                    <asp:Button ID="FilterButton" runat="server" Text="Apply Filter" CssClass="filter-btn" OnClick="FilterButton_Click" />
+                    <asp:Button ID="ClearFilterButton" runat="server" Text="Clear" CssClass="clear-filter-btn" OnClick="ClearFilterButton_Click" />
                 </div>
             </div>
             

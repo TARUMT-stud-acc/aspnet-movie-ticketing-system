@@ -135,20 +135,26 @@ namespace MovieTicketingSystem
         #region Search and Filter Functionality
         protected void SearchButton_Click(object sender, EventArgs e)
         {
-            // This method is now handled by client-side JavaScript for better UX
-            // The actual filtering is done in the browser to avoid page postbacks
+            string searchTerm = SearchTextBox.Text.Trim();
+            string hashtag = FilterCategory.SelectedValue;
+            string sortBy = FilterSort.SelectedValue;
+            LoadPosts(searchTerm, hashtag, sortBy);
         }
 
         protected void FilterButton_Click(object sender, EventArgs e)
         {
-            // This method is now handled by client-side JavaScript for better UX
-            // The actual filtering is done in the browser to avoid page postbacks
+            string searchTerm = SearchTextBox.Text.Trim();
+            string hashtag = FilterCategory.SelectedValue;
+            string sortBy = FilterSort.SelectedValue;
+            LoadPosts(searchTerm, hashtag, sortBy);
         }
 
         protected void ClearFilterButton_Click(object sender, EventArgs e)
         {
-            // This method is now handled by client-side JavaScript for better UX
-            // The actual clearing is done in the browser to avoid page postbacks
+            SearchTextBox.Text = string.Empty;
+            if (FilterCategory.Items.Count > 0) FilterCategory.SelectedIndex = 0;
+            if (FilterSort.Items.Count > 0) FilterSort.SelectedIndex = 0;
+            LoadPostsFromDatabase();
         }
 
         // Handle hashtag clicks
@@ -216,7 +222,7 @@ namespace MovieTicketingSystem
         #endregion
 
         #region Post Management
-        private void LoadPosts(string searchTerm = "", string hashtagFilter = "")
+        private void LoadPosts(string searchTerm = "", string hashtagFilter = "", string sortBy = "recent")
         {
             try
             {
@@ -245,7 +251,19 @@ namespace MovieTicketingSystem
                             WHERE h.Hashtag = @HashtagFilter)";
                     }
 
-                    query += " ORDER BY p.CreatedDate DESC";
+                    switch ((sortBy ?? "recent").ToLower())
+                    {
+                        case "popular":
+                            query += " ORDER BY (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) DESC, p.CreatedDate DESC";
+                            break;
+                        case "comments":
+                            query += " ORDER BY (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) DESC, p.CreatedDate DESC";
+                            break;
+                        case "recent":
+                        default:
+                            query += " ORDER BY p.CreatedDate DESC";
+                            break;
+                    }
 
                     SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -276,7 +294,8 @@ namespace MovieTicketingSystem
 
         private void LoadPostsByHashtag(string hashtag)
         {
-            LoadPosts("", hashtag);
+            string sortBy = FilterSort != null ? FilterSort.SelectedValue : "recent";
+            LoadPosts("", hashtag, sortBy);
         }
 
 
