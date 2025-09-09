@@ -30,6 +30,9 @@ function initializeForum() {
 
     // Comment functionality
     setupCommentFunctionality();
+
+    // Image click-to-zoom
+    setupImageZoom();
 }
 
 // File upload functionality
@@ -346,6 +349,24 @@ function setupCommentFunctionality() {
             if (submitBtn) {
                 submitBtn.click();
             }
+        }
+    });
+}
+
+function setupImageZoom(){
+    document.addEventListener('click', function(e){
+        if (e.target && e.target.classList && e.target.classList.contains('post-image')){
+            const src = e.target.getAttribute('src');
+            if(!src) return;
+            const backdrop = document.createElement('div');
+            backdrop.className = 'image-modal-backdrop';
+            const img = document.createElement('img');
+            img.src = src;
+            backdrop.appendChild(img);
+            backdrop.addEventListener('click', function(){
+                if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+            });
+            document.body.appendChild(backdrop);
         }
     });
 }

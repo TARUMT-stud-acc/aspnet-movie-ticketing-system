@@ -2,7 +2,16 @@
 	max-width:100%;
 	border-radius:8px;
 	margin-top:10px;
+	height:auto;
+	max-height:240px;
+	object-fit:cover;
+	cursor:pointer;
 }
+
+.image-modal-backdrop{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center}
+.image-modal-backdrop img{max-width:90%;max-height:90%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.reply-form{margin-top:8px}
+.comment-item.reply{margin-left:28px;opacity:0.95}
 .forum-container {
     max-width: 1200px;
     margin: 0 auto;

@@ -118,8 +118,23 @@
                                     <div class="comment-text"><%# Eval("Content") %></div>
                                     <div class="comment-actions">
                                         <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
-                                        <span class="comment-reply-btn">Reply</span>
+                                        <asp:LinkButton ID="ReplyBtn" runat="server" CommandName="ReplyComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-reply-btn">Reply</asp:LinkButton>
                                     </div>
+                                    <asp:Panel ID="ReplyFormPanel" runat="server" Visible="false" CssClass="reply-form">
+                                        <asp:TextBox ID="ReplyTextBox" runat="server" CssClass="comment-input" placeholder="Write a reply..." />
+                                        <asp:Button ID="ReplySubmitButton" runat="server" CommandName="SubmitReply" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-submit" Text="Reply" />
+                                    </asp:Panel>
+                                    <asp:Repeater ID="RepliesRepeater" runat="server">
+                                        <ItemTemplate>
+                                            <div class="comment-item reply" data-comment-id='<%# Eval("CommentID") %>'>
+                                                <div class="comment-header">
+                                                    <span class="comment-author"><%# Eval("AuthorName") %></span>
+                                                    <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
+                                                </div>
+                                                <div class="comment-text"><%# Eval("Content") %></div>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
                                 </div>
                             </ItemTemplate>
                         </asp:Repeater>

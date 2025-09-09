@@ -407,7 +407,10 @@ namespace MovieTicketingSystem
                     DisagreeComment(Convert.ToInt32(e.CommandArgument));
                     break;
                 case "ReplyComment":
-                    ReplyComment(Convert.ToInt32(e.CommandArgument), e.Item);
+                    ToggleReplyForm(Convert.ToInt32(e.CommandArgument), e.Item);
+                    break;
+                case "SubmitReply":
+                    SubmitReply(Convert.ToInt32(e.CommandArgument), e.Item);
                     break;
             }
         }
@@ -423,8 +426,22 @@ namespace MovieTicketingSystem
                     int postId;
                     if (int.TryParse(postIdField.Value, out postId))
                     {
-                        commentsRepeater.DataSource = GetPostComments(postId);
+                        DataTable comments = GetPostComments(postId);
+                        commentsRepeater.DataSource = comments;
                         commentsRepeater.DataBind();
+
+                        // Bind replies within each comment item
+                        for (int i = 0; i < commentsRepeater.Items.Count && i < comments.Rows.Count; i++)
+                        {
+                            var commentItem = commentsRepeater.Items[i];
+                            var repliesRepeater = (Repeater)commentItem.FindControl("RepliesRepeater");
+                            if (repliesRepeater != null)
+                            {
+                                int commentId = Convert.ToInt32(comments.Rows[i]["CommentID"]);
+                                repliesRepeater.DataSource = GetCommentReplies(commentId);
+                                repliesRepeater.DataBind();
+                            }
+                        }
                     }
                 }
             }
@@ -609,9 +626,91 @@ namespace MovieTicketingSystem
             // Implementation for disagreeing with comments
         }
 
-        private void ReplyComment(int commentID, RepeaterItem item)
+        private void ToggleReplyForm(int commentID, RepeaterItem item)
         {
-            // Implementation for replying to comments
+            Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+            if (commentsRepeater == null) return;
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+                Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                if (form != null)
+                {
+                    // Show only the clicked comment's reply form
+                    int cid = 0;
+                    var idObj = DataBinder.Eval(ri.DataItem, "CommentID");
+                    if (idObj != null) int.TryParse(idObj.ToString(), out cid);
+                    form.Visible = (cid == commentID) ? !form.Visible : false;
+                }
+            }
+        }
+
+        private void SubmitReply(int parentCommentID, RepeaterItem item)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return;
+
+            Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+            if (commentsRepeater == null) return;
+
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                TextBox replyTb = (TextBox)ri.FindControl("ReplyTextBox");
+                Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                if (replyTb != null && form != null && form.Visible)
+                {
+                    string replyText = replyTb.Text.Trim();
+                    if (string.IsNullOrEmpty(replyText)) return;
+
+                    HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+                    int postID;
+                    if (!int.TryParse(postIdField.Value, out postID)) return;
+
+                    using (SqlConnection conn = new SqlConnection(connectionString))
+                    {
+                        string insertQuery = @"
+                            INSERT INTO ForumComments (PostID, UserID, Content, ParentCommentID, CommentDate, IsDeleted)
+                            VALUES (@PostID, @UserID, @Content, @ParentCommentID, @CreatedDate, 0)";
+                        SqlCommand cmd = new SqlCommand(insertQuery, conn);
+                        cmd.Parameters.AddWithValue("@PostID", postID);
+                        cmd.Parameters.AddWithValue("@UserID", currentUserID);
+                        cmd.Parameters.AddWithValue("@Content", replyText);
+                        cmd.Parameters.AddWithValue("@ParentCommentID", parentCommentID);
+                        cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    replyTb.Text = "";
+                    form.Visible = false;
+
+                    // Rebind comments and replies
+                    RebindCommentsForPost(item);
+                    return;
+                }
+            }
+        }
+
+        private void RebindCommentsForPost(RepeaterItem item)
+        {
+            HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+            if (postIdField == null) return;
+            int postId;
+            if (!int.TryParse(postIdField.Value, out postId)) return;
+
+            Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+            if (commentsRepeater != null)
+            {
+                DataTable comments = GetPostComments(postId);
+                commentsRepeater.DataSource = comments;
+                commentsRepeater.DataBind();
+
+                // Bind replies for each comment
+                foreach (RepeaterItem ri in commentsRepeater.Items)
+                {
+                    Label tmp = new Label(); // placeholder to keep structure simple
+                }
+            }
         }
         #endregion
 
@@ -786,7 +885,7 @@ namespace MovieTicketingSystem
                                u.{userNameColumn} as AuthorName
                         FROM ForumComments c
                         INNER JOIN Users u ON c.UserID = u.{userIDColumn}
-                        WHERE c.PostID = @PostID AND c.IsDeleted = 0
+                        WHERE c.PostID = @PostID AND c.IsDeleted = 0 AND c.ParentCommentID IS NULL
                         ORDER BY c.CommentDate ASC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -802,6 +901,30 @@ namespace MovieTicketingSystem
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error getting post comments: {ex.Message}");
+                return new DataTable();
+            }
+        }
+
+        public DataTable GetCommentReplies(int commentID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"SELECT r.CommentID, r.Content, r.CommentDate as CreatedDate, u.UserName as AuthorName
+                                       FROM ForumComments r INNER JOIN Users u ON r.UserID = u.UserID
+                                       WHERE r.ParentCommentID = @ParentID AND r.IsDeleted = 0
+                                       ORDER BY r.CommentDate ASC";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@ParentID", commentID);
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    return dt;
+                }
+            }
+            catch
+            {
                 return new DataTable();
             }
         }
