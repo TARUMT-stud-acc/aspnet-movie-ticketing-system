@@ -100,6 +100,7 @@
                                 Text='<%# Eval("CommentCount") + " Comments" %>' />
                         </div>
                     </div>
+                    <asp:Panel ID="CommentsPanel" runat="server">
                     <div class="comments-section" style="display:block;">
                         <asp:Repeater ID="CommentsRepeater" runat="server" DataSource='<%# GetPostComments(Eval("PostID")) %>'>
                             <ItemTemplate>
@@ -125,6 +126,7 @@
                                 CssClass="comment-submit" 
                                 Text="Post" UseSubmitBehavior="true" CausesValidation="false" />
                         </div>
+                    </asp:Panel>
                     </div>
                         </div>
                     </ItemTemplate>

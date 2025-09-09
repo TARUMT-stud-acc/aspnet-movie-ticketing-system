@@ -458,7 +458,10 @@ namespace MovieTicketingSystem
         private void ToggleCommentsPanel(RepeaterItem item)
         {
             Panel commentsPanel = (Panel)item.FindControl("CommentsPanel");
-            commentsPanel.Visible = !commentsPanel.Visible;
+            if (commentsPanel != null)
+            {
+                commentsPanel.Visible = !commentsPanel.Visible;
+            }
         }
 
         private void AddComment(int postID, RepeaterItem item)
@@ -494,6 +497,14 @@ namespace MovieTicketingSystem
                 commentTextBox.Text = "";
 
                 // Reload posts to update comment counts
+                // Rebind just the CommentsRepeater for this post to show the new comment
+                Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+                if (commentsRepeater != null)
+                {
+                    commentsRepeater.DataSource = GetPostComments(postID);
+                    commentsRepeater.DataBind();
+                }
+                // Also update the entire posts list to refresh counts
                 LoadPostsFromDatabase();
             }
             catch (Exception ex)
