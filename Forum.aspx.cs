@@ -415,6 +415,18 @@ namespace MovieTicketingSystem
             switch (e.CommandName)
             {
                 case "ReplyComment":
+                    // Toggle the reply form visibility
+                    object currentVisible = ViewState["VisibleReplyForm"];
+                    if (currentVisible != null && (int)currentVisible == commentID)
+                    {
+                        // Hide the form if it's already visible
+                        ViewState["VisibleReplyForm"] = null;
+                    }
+                    else
+                    {
+                        // Show the form
+                        ViewState["VisibleReplyForm"] = commentID;
+                    }
                     ToggleReplyFormBySource(e.CommandSource, e.Item);
                     break;
                 case "SubmitReply":
@@ -448,6 +460,8 @@ namespace MovieTicketingSystem
             {
                 HiddenField commentIdHidden = (HiddenField)e.Item.FindControl("CommentIdHidden");
                 Repeater repliesRepeater = (Repeater)e.Item.FindControl("RepliesRepeater");
+                Panel replyFormPanel = (Panel)e.Item.FindControl("ReplyFormPanel");
+                
                 if (commentIdHidden != null && repliesRepeater != null)
                 {
                     int commentId;
@@ -455,6 +469,20 @@ namespace MovieTicketingSystem
                     {
                         repliesRepeater.DataSource = GetCommentReplies(commentId);
                         repliesRepeater.DataBind();
+                    }
+                }
+                
+                // Check if this comment's reply form should be visible
+                if (commentIdHidden != null && replyFormPanel != null)
+                {
+                    int commentId;
+                    if (int.TryParse(commentIdHidden.Value, out commentId))
+                    {
+                        object visibleReplyForm = ViewState["VisibleReplyForm"];
+                        if (visibleReplyForm != null && (int)visibleReplyForm == commentId)
+                        {
+                            replyFormPanel.Visible = true;
+                        }
                     }
                 }
             }
@@ -734,6 +762,9 @@ namespace MovieTicketingSystem
 
                     replyTb.Text = "";
                     form.Visible = false;
+                    
+                    // Clear the ViewState so the form stays hidden after postback
+                    ViewState["VisibleReplyForm"] = null;
 
                     // Rebind comments and replies
                     RebindCommentsForPost(item);
