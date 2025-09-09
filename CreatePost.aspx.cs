@@ -4,6 +4,7 @@ using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Web;
+using MovieTicketingSystem.Utilities;
 
 namespace MovieTicketingSystem
 {
@@ -13,12 +14,12 @@ namespace MovieTicketingSystem
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // For demo purposes, we'll skip the login check
-            // In a real application, you would check if user is logged in
-            // if (Session["UserID"] == null)
-            // {
-            //     Response.Redirect("Login.aspx");
-            // }
+            // Check if user is logged in
+            if (!SessionManager.IsLoggedIn)
+            {
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
         }
 
         protected void SubmitPostButton_Click(object sender, EventArgs e)
@@ -33,12 +34,11 @@ namespace MovieTicketingSystem
             try
             {
                 int currentUserID = GetCurrentUserID();
-                // For demo purposes, we'll skip the user ID check
-                // if (currentUserID == 0)
-                // {
-                //     Response.Redirect("Login.aspx");
-                //     return;
-                // }
+                if (currentUserID == 0)
+                {
+                    Response.Redirect("~/Login.aspx");
+                    return;
+                }
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
@@ -160,13 +160,12 @@ namespace MovieTicketingSystem
 
         private int GetCurrentUserID()
         {
-            // For demo purposes, return a default user ID
-            // In a real application, you would get this from Session
-            if (Session["UserID"] != null)
+            // Get user ID from session manager
+            if (!string.IsNullOrEmpty(SessionManager.UserID))
             {
-                return Convert.ToInt32(Session["UserID"]);
+                return Convert.ToInt32(SessionManager.UserID);
             }
-            return 1; // Demo user ID
+            return 0; // No user logged in
         }
 
         protected void BackToForumButton_Click(object sender, EventArgs e)

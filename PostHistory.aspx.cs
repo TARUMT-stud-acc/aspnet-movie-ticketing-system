@@ -1,87 +1,128 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Web.UI;
+using MovieTicketingSystem.Utilities;
 
 namespace MovieTicketingSystem
 {
     public partial class PostHistory : System.Web.UI.Page
     {
+        private string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\MovieTicketingDB.mdf;Integrated Security=True";
         private List<UserPost> userPosts;
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user is logged in
+            if (!SessionManager.IsLoggedIn)
+            {
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
-                InitializeUserPosts();
+                LoadUserPostsFromDatabase();
             }
         }
 
-        private void InitializeUserPosts()
+        private void LoadUserPostsFromDatabase()
         {
-            userPosts = new List<UserPost>
+            try
             {
-                new UserPost
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0)
                 {
-                    ID = 1,
-                    Title = "Best Action Movies of 2024",
-                    Content = "What are your favorite action movies this year? I loved the new Marvel movie! The special effects were absolutely incredible and the storyline was engaging from start to finish.",
-                    Status = "published",
-                    CreatedDate = DateTime.Now.AddDays(-2),
-                    LikeCount = 24,
-                    CommentCount = 8,
-                    ViewCount = 156,
-                    Hashtags = new List<string> { "action", "marvel" }
-                },
-                new UserPost
-                {
-                    ID = 2,
-                    Title = "Cinema Experience Tips",
-                    Content = "Share your tips for the best movie theater experience. I always bring my own snacks and arrive early for the best seats. What are your go-to strategies?",
-                    Status = "published",
-                    CreatedDate = DateTime.Now.AddDays(-7),
-                    LikeCount = 12,
-                    CommentCount = 5,
-                    ViewCount = 89,
-                    Hashtags = new List<string> { "cinema", "tips" }
-                },
-                new UserPost
-                {
-                    ID = 3,
-                    Title = "Classic Movies That Still Hold Up",
-                    Content = "Which classic movies do you think still hold up today? I recently rewatched some old films and was surprised by how well they aged. The storytelling and cinematography are timeless.",
-                    Status = "draft",
-                    CreatedDate = DateTime.Now.AddDays(-3),
-                    LikeCount = 0,
-                    CommentCount = 0,
-                    ViewCount = 0,
-                    Hashtags = new List<string> { "classic", "cinema" }
-                },
-                new UserPost
-                {
-                    ID = 4,
-                    Title = "Movie Soundtrack Recommendations",
-                    Content = "What are some of your favorite movie soundtracks? I'm always looking for new music to add to my playlist. The right soundtrack can make or break a film.",
-                    Status = "published",
-                    CreatedDate = DateTime.Now.AddDays(-14),
-                    LikeCount = 18,
-                    CommentCount = 6,
-                    ViewCount = 124,
-                    Hashtags = new List<string> { "soundtrack", "music" }
-                },
-                new UserPost
-                {
-                    ID = 5,
-                    Title = "Indie Film Discoveries",
-                    Content = "Recently discovered some amazing indie films that deserve more attention. Here are my top recommendations for hidden gems that flew under the radar.",
-                    Status = "archived",
-                    CreatedDate = DateTime.Now.AddDays(-30),
-                    LikeCount = 31,
-                    CommentCount = 12,
-                    ViewCount = 203,
-                    Hashtags = new List<string> { "indie", "discovery" }
+                    Response.Redirect("~/Login.aspx");
+                    return;
                 }
-            };
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
+                               (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
+                               (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
+                        FROM Posts p
+                        WHERE p.AuthorID = @AuthorID
+                        ORDER BY p.CreatedDate DESC";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+
+                    userPosts = new List<UserPost>();
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        var post = new UserPost
+                        {
+                            ID = Convert.ToInt32(row["PostID"]),
+                            Title = row["Title"].ToString(),
+                            Content = row["Content"].ToString(),
+                            Status = "published", // All posts in database are published
+                            CreatedDate = Convert.ToDateTime(row["CreatedDate"]),
+                            LikeCount = Convert.ToInt32(row["LikeCount"]),
+                            CommentCount = Convert.ToInt32(row["CommentCount"]),
+                            ViewCount = 0, // Not tracked in current schema
+                            Hashtags = GetPostHashtags(Convert.ToInt32(row["PostID"]))
+                        };
+                        userPosts.Add(post);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading user posts: {ex.Message}");
+                userPosts = new List<UserPost>();
+            }
+        }
+
+        private List<string> GetPostHashtags(int postID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        SELECT h.Hashtag
+                        FROM Hashtags h
+                        INNER JOIN PostHashtags ph ON h.HashtagID = ph.HashtagID
+                        WHERE ph.PostID = @PostID";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PostID", postID);
+
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+
+                    List<string> hashtags = new List<string>();
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        hashtags.Add(row["Hashtag"].ToString());
+                    }
+                    return hashtags;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error getting post hashtags: {ex.Message}");
+                return new List<string>();
+            }
+        }
+
+        private int GetCurrentUserID()
+        {
+            if (!string.IsNullOrEmpty(SessionManager.UserID))
+            {
+                return Convert.ToInt32(SessionManager.UserID);
+            }
+            return 0;
         }
 
         #region Search and Filter Functionality

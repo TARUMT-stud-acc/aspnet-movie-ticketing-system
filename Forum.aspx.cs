@@ -7,6 +7,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using MovieTicketingSystem.Utilities;
 
 namespace MovieTicketingSystem
 {
@@ -18,6 +19,13 @@ namespace MovieTicketingSystem
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user is logged in
+            if (!SessionManager.IsLoggedIn)
+            {
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 LoadPostsFromDatabase();
@@ -61,7 +69,7 @@ namespace MovieTicketingSystem
                         SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
                                u.{userNameColumn} as AuthorName, u.{userIDColumn} as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
-                               (SELECT COUNT(*) FROM Comments WHERE PostID = p.PostID) as CommentCount
+                               (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
                         FROM Posts p
                         INNER JOIN Users u ON p.AuthorID = u.{userIDColumn}
                         ORDER BY p.CreatedDate DESC";
@@ -218,7 +226,7 @@ namespace MovieTicketingSystem
                         SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
                                u.UserName as AuthorName, u.UserID as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
-                               (SELECT COUNT(*) FROM Comments WHERE PostID = p.PostID) as CommentCount
+                               (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
                         FROM Posts p
                         INNER JOIN Users u ON p.AuthorID = u.UserID
                         WHERE 1=1";
@@ -444,8 +452,8 @@ namespace MovieTicketingSystem
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     string insertQuery = @"
-                        INSERT INTO Comments (PostID, AuthorID, Content, CreatedDate)
-                        VALUES (@PostID, @AuthorID, @Content, @CreatedDate)";
+                        INSERT INTO ForumComments (PostID, UserID, Content, CommentDate, IsDeleted)
+                        VALUES (@PostID, @AuthorID, @Content, @CreatedDate, 0)";
 
                     SqlCommand cmd = new SqlCommand(insertQuery, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
@@ -532,9 +540,9 @@ namespace MovieTicketingSystem
         #region Helper Methods
         private int GetCurrentUserID()
         {
-            if (Session["UserID"] != null)
+            if (!string.IsNullOrEmpty(SessionManager.UserID))
             {
-                return Convert.ToInt32(Session["UserID"]);
+                return Convert.ToInt32(SessionManager.UserID);
             }
             return 0;
         }
@@ -696,12 +704,12 @@ namespace MovieTicketingSystem
                     
                     // Build the query with the correct column names
                     string query = $@"
-                        SELECT c.CommentID, c.Content, c.CreatedDate,
+                        SELECT c.CommentID, c.Content, c.CommentDate as CreatedDate,
                                u.{userNameColumn} as AuthorName
-                        FROM Comments c
-                        INNER JOIN Users u ON c.AuthorID = u.{userIDColumn}
-                        WHERE c.PostID = @PostID
-                        ORDER BY c.CreatedDate ASC";
+                        FROM ForumComments c
+                        INNER JOIN Users u ON c.UserID = u.{userIDColumn}
+                        WHERE c.PostID = @PostID AND c.IsDeleted = 0
+                        ORDER BY c.CommentDate ASC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
