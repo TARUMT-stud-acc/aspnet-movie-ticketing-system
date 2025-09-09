@@ -29,6 +29,17 @@ namespace MovieTicketingSystem
             {
                 // Initial bind happens in OnInit as well to ensure controls exist for events
             }
+            
+            // Handle scroll position restoration
+            if (IsPostBack && Request.Form["__SCROLLPOSITION"] != null)
+            {
+                string scrollPosition = Request.Form["__SCROLLPOSITION"];
+                if (!string.IsNullOrEmpty(scrollPosition))
+                {
+                    ClientScript.RegisterStartupScript(this.GetType(), "RestoreScroll", 
+                        $"window.scrollTo(0, {scrollPosition});", true);
+                }
+            }
         }
 
         protected override void OnInit(EventArgs e)

@@ -580,9 +580,107 @@ document.addEventListener('DOMContentLoaded', function () {
     setupHashtagInput();
 });
 
+// Reply form toggle functionality
+function toggleReplyForm(replyButton) {
+    // Find the comment item that contains this reply button
+    const commentItem = replyButton.closest('.comment-item');
+    if (!commentItem) return false;
+    
+    // Find the reply form panel within this comment
+    const replyFormPanel = commentItem.querySelector('.reply-form');
+    if (!replyFormPanel) return false;
+    
+    // Hide all other reply forms first
+    const allReplyForms = document.querySelectorAll('.reply-form');
+    allReplyForms.forEach(form => {
+        if (form !== replyFormPanel) {
+            form.style.display = 'none';
+        }
+    });
+    
+    // Toggle the current reply form
+    if (replyFormPanel.style.display === 'none' || replyFormPanel.style.display === '') {
+        replyFormPanel.style.display = 'flex';
+        // Focus the textbox
+        const textbox = replyFormPanel.querySelector('.comment-input');
+        if (textbox) {
+            setTimeout(() => textbox.focus(), 100);
+        }
+    } else {
+        replyFormPanel.style.display = 'none';
+    }
+    
+    // Prevent the postback
+    return false;
+}
+
+// Reply submission functionality
+function submitReply(submitButton) {
+    // Find the reply form panel
+    const replyFormPanel = submitButton.closest('.reply-form');
+    if (!replyFormPanel) return false;
+    
+    // Get the textbox and comment ID
+    const textbox = replyFormPanel.querySelector('.comment-input');
+    const commentId = submitButton.getAttribute('CommandArgument') || submitButton.getAttribute('data-comment-id');
+    
+    if (!textbox || !commentId) return false;
+    
+    const replyText = textbox.value.trim();
+    if (!replyText) {
+        alert('Please enter a reply.');
+        textbox.focus();
+        return false;
+    }
+    
+    // Show loading state
+    const originalText = submitButton.textContent;
+    submitButton.textContent = 'Submitting...';
+    submitButton.disabled = true;
+    
+    // Submit via AJAX
+    const formData = new FormData();
+    formData.append('commentId', commentId);
+    formData.append('replyText', replyText);
+    
+    fetch(window.location.href, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(data => {
+        // Clear the form and hide it
+        textbox.value = '';
+        replyFormPanel.style.display = 'none';
+        
+        // Show success message
+        showNotification('Reply submitted successfully!', 'success');
+        
+        // Refresh the page to show the new reply
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    })
+    .catch(error => {
+        console.error('Error submitting reply:', error);
+        showNotification('Error submitting reply. Please try again.', 'error');
+        
+        // Restore button state
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    });
+    
+    // Prevent the default postback
+    return false;
+}
+
 // Export functions for use in other scripts
 window.ForumUtils = {
     showNotification,
     formatDate,
-    validateImageFile
+    validateImageFile,
+    toggleReplyForm
 };

@@ -5,6 +5,39 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="Scripts/forum.js"></script>
+    <script type="text/javascript">
+        // Maintain scroll position after postbacks
+        var scrollPosition = 0;
+        
+        function maintainScrollPosition() {
+            // Store scroll position before postback
+            scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+            document.getElementById('__SCROLLPOSITION').value = scrollPosition;
+        }
+        
+        function restoreScrollPosition() {
+            // Restore scroll position after postback
+            var savedPosition = document.getElementById('__SCROLLPOSITION').value;
+            if (savedPosition) {
+                window.scrollTo(0, savedPosition);
+            }
+        }
+        
+        // Add scroll position hidden field
+        document.addEventListener('DOMContentLoaded', function() {
+            var scrollField = document.createElement('input');
+            scrollField.type = 'hidden';
+            scrollField.id = '__SCROLLPOSITION';
+            scrollField.name = '__SCROLLPOSITION';
+            document.forms[0].appendChild(scrollField);
+            
+            // Restore scroll position on page load
+            restoreScrollPosition();
+        });
+        
+        // Store scroll position before any form submission
+        document.addEventListener('submit', maintainScrollPosition);
+    </script>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
