@@ -45,7 +45,7 @@ namespace MovieTicketingSystem
                         SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
                                (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
-                        FROM Posts p
+                        FROM ForumPosts p
                         WHERE p.AuthorID = @AuthorID
                         ORDER BY p.CreatedDate DESC";
 
