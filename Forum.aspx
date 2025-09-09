@@ -123,7 +123,7 @@
                                 CommandName="AddComment" 
                                 CommandArgument='<%# Eval("PostID") %>'
                                 CssClass="comment-submit" 
-                                Text="Post" />
+                                Text="Post" UseSubmitBehavior="true" CausesValidation="false" />
                         </div>
                     </div>
                         </div>

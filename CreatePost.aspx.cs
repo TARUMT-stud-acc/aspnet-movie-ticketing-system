@@ -20,6 +20,25 @@ namespace MovieTicketingSystem
                 Response.Redirect("~/Login.aspx");
                 return;
             }
+
+            // Attach client script to enable the Choose Image button
+            if (!Page.ClientScript.IsClientScriptBlockRegistered("ChooseImageScript"))
+            {
+                string script = @"document.addEventListener('DOMContentLoaded', function(){
+                    var btn = document.getElementById('ChooseImageBtn');
+                    var fu = document.getElementById('ImageFileUpload');
+                    var nameSpan = document.getElementById('SelectedImageName');
+                    if(btn && fu){
+                        btn.addEventListener('click', function(){ fu.click(); });
+                        fu.addEventListener('change', function(){
+                            if(this.files && this.files.length>0){
+                                if(nameSpan){ nameSpan.textContent = this.files[0].name; }
+                            }
+                        });
+                    }
+                });";
+                Page.ClientScript.RegisterClientScriptBlock(this.GetType(), "ChooseImageScript", script, true);
+            }
         }
 
         protected void SubmitPostButton_Click(object sender, EventArgs e)
