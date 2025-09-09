@@ -25,7 +25,16 @@ namespace MovieTicketingSystem
                 Response.Redirect("~/Login.aspx");
                 return;
             }
-            // Do not rely on IsPostBack: data-bound templates must be recreated on every request
+            if (!IsPostBack)
+            {
+                // Initial bind happens in OnInit as well to ensure controls exist for events
+            }
+        }
+
+        protected override void OnInit(EventArgs e)
+        {
+            base.OnInit(e);
+            // Recreate data-bound controls on every request so command events have instantiated templates
             LoadPostsFromDatabase();
             LoadHashtagsFromDatabase();
         }
