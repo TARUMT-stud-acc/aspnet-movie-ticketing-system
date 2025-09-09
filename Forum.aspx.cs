@@ -481,16 +481,21 @@ namespace MovieTicketingSystem
                 {
                     string insertQuery = @"
                         INSERT INTO ForumComments (PostID, UserID, Content, CommentDate, IsDeleted)
+                        OUTPUT INSERTED.CommentID
                         VALUES (@PostID, @UserID, @Content, @CreatedDate, 0)";
 
                     SqlCommand cmd = new SqlCommand(insertQuery, conn);
-                    cmd.Parameters.AddWithValue("@PostID", postID);
-                    cmd.Parameters.AddWithValue("@UserID", currentUserID);
-                    cmd.Parameters.AddWithValue("@Content", commentText);
-                    cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                    cmd.Parameters.Add("@PostID", SqlDbType.Int).Value = postID;
+                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = currentUserID;
+                    cmd.Parameters.Add("@Content", SqlDbType.NVarChar).Value = commentText;
+                    cmd.Parameters.Add("@CreatedDate", SqlDbType.DateTime).Value = DateTime.Now;
 
                     conn.Open();
-                    cmd.ExecuteNonQuery();
+                    var newIdObj = cmd.ExecuteScalar();
+                    if (newIdObj == null || newIdObj == DBNull.Value)
+                    {
+                        throw new Exception("Failed to create comment (no ID returned).");
+                    }
                 }
 
                 // Clear comment text
