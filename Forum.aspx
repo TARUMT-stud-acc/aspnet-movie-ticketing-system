@@ -108,7 +108,7 @@
                     </div>
                     <asp:Panel ID="CommentsPanel" runat="server">
                     <div class="comments-section" style="display:block;">
-                        <asp:Repeater ID="CommentsRepeater" runat="server" OnItemDataBound="CommentsRepeater_ItemDataBound">
+                        <asp:Repeater ID="CommentsRepeater" runat="server" OnItemDataBound="CommentsRepeater_ItemDataBound" OnItemCommand="CommentsRepeater_ItemCommand">
                             <ItemTemplate>
                                 <div class="comment-item" data-comment-id='<%# Eval("CommentID") %>'>
                                     <asp:HiddenField ID="CommentIdHidden" runat="server" Value='<%# Eval("CommentID") %>' />
