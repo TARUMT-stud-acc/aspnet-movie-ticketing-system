@@ -407,7 +407,7 @@ namespace MovieTicketingSystem
                     DisagreeComment(Convert.ToInt32(e.CommandArgument));
                     break;
                 case "ReplyComment":
-                    ToggleReplyForm(Convert.ToInt32(e.CommandArgument), e.Item);
+                    ToggleReplyFormBySource(e.CommandSource, e.Item);
                     break;
                 case "SubmitReply":
                     SubmitReply(Convert.ToInt32(e.CommandArgument), e.Item);
@@ -644,6 +644,24 @@ namespace MovieTicketingSystem
                 int cidVal;
                 if (!int.TryParse(cidHidden.Value, out cidVal)) cidVal = 0;
                 form.Visible = (cidVal == commentID) ? !form.Visible : false;
+            }
+        }
+
+        private void ToggleReplyFormBySource(object commandSource, RepeaterItem postItem)
+        {
+            // Find the comment item that contains the clicked ReplyBtn and show its form
+            LinkButton src = commandSource as LinkButton;
+            if (src == null) { ToggleReplyForm(0, postItem); return; }
+
+            Repeater commentsRepeater = (Repeater)postItem.FindControl("CommentsRepeater");
+            if (commentsRepeater == null) return;
+
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                if (form == null) continue;
+                bool isClickedItem = ri.FindControl("ReplyBtn") == src;
+                form.Visible = isClickedItem ? !form.Visible : false;
             }
         }
 
