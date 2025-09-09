@@ -24,9 +24,10 @@ namespace MovieTicketingSystem
             // Attach client script to enable the Choose Image button
             if (!Page.ClientScript.IsClientScriptBlockRegistered("ChooseImageScript"))
             {
+                string fuId = ImageFileUpload.ClientID;
                 string script = @"document.addEventListener('DOMContentLoaded', function(){
                     var btn = document.getElementById('ChooseImageBtn');
-                    var fu = document.getElementById('ImageFileUpload');
+                    var fu = document.getElementById('" + fuId + @"');
                     var nameSpan = document.getElementById('SelectedImageName');
                     if(btn && fu){
                         btn.addEventListener('click', function(){ fu.click(); });

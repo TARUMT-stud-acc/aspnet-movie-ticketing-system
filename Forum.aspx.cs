@@ -478,11 +478,11 @@ namespace MovieTicketingSystem
                 {
                     string insertQuery = @"
                         INSERT INTO ForumComments (PostID, UserID, Content, CommentDate, IsDeleted)
-                        VALUES (@PostID, @AuthorID, @Content, @CreatedDate, 0)";
+                        VALUES (@PostID, @UserID, @Content, @CreatedDate, 0)";
 
                     SqlCommand cmd = new SqlCommand(insertQuery, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
-                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+                    cmd.Parameters.AddWithValue("@UserID", currentUserID);
                     cmd.Parameters.AddWithValue("@Content", commentText);
                     cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
 
@@ -499,6 +499,7 @@ namespace MovieTicketingSystem
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error adding comment: {ex.Message}");
+                Response.Write($"<script>alert('Failed to add comment: {ex.Message.Replace("'","\\'")}');</script>");
             }
         }
 
