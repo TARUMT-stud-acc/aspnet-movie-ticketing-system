@@ -429,19 +429,24 @@ namespace MovieTicketingSystem
                         DataTable comments = GetPostComments(postId);
                         commentsRepeater.DataSource = comments;
                         commentsRepeater.DataBind();
+                    }
+                }
+            }
+        }
 
-                        // Bind replies within each comment item
-                        for (int i = 0; i < commentsRepeater.Items.Count && i < comments.Rows.Count; i++)
-                        {
-                            var commentItem = commentsRepeater.Items[i];
-                            var repliesRepeater = (Repeater)commentItem.FindControl("RepliesRepeater");
-                            if (repliesRepeater != null)
-                            {
-                                int commentId = Convert.ToInt32(comments.Rows[i]["CommentID"]);
-                                repliesRepeater.DataSource = GetCommentReplies(commentId);
-                                repliesRepeater.DataBind();
-                            }
-                        }
+        protected void CommentsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
+        {
+            if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+            {
+                HiddenField commentIdHidden = (HiddenField)e.Item.FindControl("CommentIdHidden");
+                Repeater repliesRepeater = (Repeater)e.Item.FindControl("RepliesRepeater");
+                if (commentIdHidden != null && repliesRepeater != null)
+                {
+                    int commentId;
+                    if (int.TryParse(commentIdHidden.Value, out commentId))
+                    {
+                        repliesRepeater.DataSource = GetCommentReplies(commentId);
+                        repliesRepeater.DataBind();
                     }
                 }
             }

@@ -108,9 +108,10 @@
                     </div>
                     <asp:Panel ID="CommentsPanel" runat="server">
                     <div class="comments-section" style="display:block;">
-                        <asp:Repeater ID="CommentsRepeater" runat="server">
+                        <asp:Repeater ID="CommentsRepeater" runat="server" OnItemDataBound="CommentsRepeater_ItemDataBound">
                             <ItemTemplate>
                                 <div class="comment-item" data-comment-id='<%# Eval("CommentID") %>'>
+                                    <asp:HiddenField ID="CommentIdHidden" runat="server" Value='<%# Eval("CommentID") %>' />
                                     <div class="comment-header">
                                         <span class="comment-author"><%# Eval("AuthorName") %></span>
                                         <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
