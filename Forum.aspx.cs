@@ -890,7 +890,7 @@ namespace MovieTicketingSystem
                                u.{userNameColumn} as AuthorName
                         FROM ForumComments c
                         INNER JOIN Users u ON c.UserID = u.{userIDColumn}
-                        WHERE c.PostID = @PostID AND c.IsDeleted = 0 AND c.ParentCommentID IS NULL
+                        WHERE c.PostID = @PostID AND (c.IsDeleted = 0 OR c.IsDeleted IS NULL) AND c.ParentCommentID IS NULL
                         ORDER BY c.CommentDate ASC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -918,7 +918,7 @@ namespace MovieTicketingSystem
                 {
                     string query = @"SELECT r.CommentID, r.Content, r.CommentDate as CreatedDate, u.UserName as AuthorName
                                        FROM ForumComments r INNER JOIN Users u ON r.UserID = u.UserID
-                                       WHERE r.ParentCommentID = @ParentID AND r.IsDeleted = 0
+                                       WHERE r.ParentCommentID = @ParentID AND (r.IsDeleted = 0 OR r.IsDeleted IS NULL)
                                        ORDER BY r.CommentDate ASC";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@ParentID", commentID);
