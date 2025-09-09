@@ -75,7 +75,7 @@
                     <div class="post-content">
                         <h4><%# Eval("Title") %></h4>
                         <div class="post-text"><%# Eval("Content") %></div>
-                        <asp:Repeater ID="ImagesRepeater" runat="server" DataSource='<%# (Eval("ImagePath") ?? "").ToString().Split(new[]{';'}, System.StringSplitOptions.RemoveEmptyEntries) %>'>
+                        <asp:Repeater ID="ImagesRepeater" runat="server" DataSource='<%# GetPostImages(Eval("ImagePath")) %>'>
                             <ItemTemplate>
                                 <asp:Image ID="PostImage" runat="server" ImageUrl='<%# Container.DataItem %>' CssClass="post-image" />
                             </ItemTemplate>

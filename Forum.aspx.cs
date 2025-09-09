@@ -778,6 +778,25 @@ namespace MovieTicketingSystem
                 return new DataTable();
             }
         }
+        
+        public IEnumerable<string> GetPostImages(object imagePath)
+        {
+            try
+            {
+                if (imagePath == null || imagePath == DBNull.Value)
+                    return new List<string>();
+
+                string paths = Convert.ToString(imagePath) ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(paths)) return new List<string>();
+
+                return paths.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+                            .Select(p => p.Trim());
+            }
+            catch
+            {
+                return new List<string>();
+            }
+        }
         #endregion
     }
 }
