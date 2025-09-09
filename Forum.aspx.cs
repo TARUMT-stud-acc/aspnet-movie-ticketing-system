@@ -406,11 +406,19 @@ namespace MovieTicketingSystem
                 case "DisagreeComment":
                     DisagreeComment(Convert.ToInt32(e.CommandArgument));
                     break;
+            }
+        }
+
+        protected void CommentsRepeater_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int commentID = Convert.ToInt32(e.CommandArgument);
+            switch (e.CommandName)
+            {
                 case "ReplyComment":
                     ToggleReplyFormBySource(e.CommandSource, e.Item);
                     break;
                 case "SubmitReply":
-                    SubmitReply(Convert.ToInt32(e.CommandArgument), e.Item);
+                    SubmitReply(commentID, e.Item);
                     break;
             }
         }
