@@ -242,32 +242,8 @@ function setupLikeAnimations() {
 function setupCommentToggles() {
     document.addEventListener('click', function (e) {
         if (e.target.classList.contains('comment-btn') || e.target.closest('.comment-btn')) {
-            const commentBtn = e.target.classList.contains('comment-btn') ? e.target : e.target.closest('.comment-btn');
-            const postItem = commentBtn.closest('.post-item');
-            const commentsPanel = postItem.querySelector('.comments-section');
-
-            if (commentsPanel) {
-                // Smooth toggle animation
-                if (commentsPanel.style.display === 'none' || commentsPanel.style.display === '') {
-                    commentsPanel.style.display = 'block';
-                    commentsPanel.style.opacity = '0';
-                    commentsPanel.style.transform = 'translateY(-10px)';
-
-                    setTimeout(() => {
-                        commentsPanel.style.transition = 'all 0.3s ease';
-                        commentsPanel.style.opacity = '1';
-                        commentsPanel.style.transform = 'translateY(0)';
-                    }, 10);
-                } else {
-                    commentsPanel.style.transition = 'all 0.3s ease';
-                    commentsPanel.style.opacity = '0';
-                    commentsPanel.style.transform = 'translateY(-10px)';
-
-                    setTimeout(() => {
-                        commentsPanel.style.display = 'none';
-                    }, 300);
-                }
-            }
+            // Let ASP.NET server postback handle toggling; avoid client-side DOM toggles that fight server rendering
+            return;
         }
     });
 }

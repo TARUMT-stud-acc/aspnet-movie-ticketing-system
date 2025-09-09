@@ -75,7 +75,11 @@
                     <div class="post-content">
                         <h4><%# Eval("Title") %></h4>
                         <div class="post-text"><%# Eval("Content") %></div>
-                        <asp:Image ID="PostImage" runat="server" ImageUrl='<%# Eval("ImagePath") %>' Visible='<%# !string.IsNullOrEmpty(Eval("ImagePath") as string) %>' CssClass="post-image" />
+                        <asp:Repeater ID="ImagesRepeater" runat="server" DataSource='<%# (Eval("ImagePath") ?? "").ToString().Split(new[]{';'}, System.StringSplitOptions.RemoveEmptyEntries) %>'>
+                            <ItemTemplate>
+                                <asp:Image ID="PostImage" runat="server" ImageUrl='<%# Container.DataItem %>' CssClass="post-image" />
+                            </ItemTemplate>
+                        </asp:Repeater>
                         <div class="post-hashtags">
                             <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>' OnItemCommand="PostHashtags_ItemCommand">
                                 <ItemTemplate>

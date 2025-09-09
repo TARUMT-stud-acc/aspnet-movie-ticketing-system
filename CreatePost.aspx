@@ -153,9 +153,9 @@
                 <div id="RelevantMovies" class="relevant-movies"></div>
             </div>
             <div class="form-group">
-                <label>Attach Image (Optional)</label><br />
-                <asp:FileUpload ID="ImageFileUpload" runat="server" CssClass="file-upload-input" style="display:none;" ClientIDMode="Static" />
-                <button type="button" id="ChooseImageBtn" class="file-upload-btn">📁 Choose Image</button>
+                <label>Attach Images (Optional)</label><br />
+                <asp:FileUpload ID="ImageFileUpload" runat="server" CssClass="file-upload-input" style="display:none;" ClientIDMode="Static" AllowMultiple="true" />
+                <button type="button" id="ChooseImageBtn" class="file-upload-btn">📁 Choose Images</button>
                 <span id="SelectedImageName" style="color:var(--text-color);margin-left:10px;font-size:13px;opacity:0.8;"></span>
             </div>
             <div class="button-container">

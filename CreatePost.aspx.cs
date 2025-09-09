@@ -76,11 +76,17 @@ namespace MovieTicketingSystem
                     cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
                     cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
 
-                    // Handle image upload
+                    // Handle image upload (multiple)
                     string imagePath = "";
-                    if (ImageFileUpload.HasFile)
+                    if (ImageFileUpload.HasFiles)
                     {
-                        imagePath = SaveImage(ImageFileUpload.PostedFile);
+                        var paths = new System.Collections.Generic.List<string>();
+                        foreach (HttpPostedFile file in ImageFileUpload.PostedFiles)
+                        {
+                            string p = SaveImage(file);
+                            if (!string.IsNullOrEmpty(p)) paths.Add(p);
+                        }
+                        imagePath = string.Join(";", paths);
                     }
                     cmd.Parameters.AddWithValue("@ImagePath", imagePath);
 
