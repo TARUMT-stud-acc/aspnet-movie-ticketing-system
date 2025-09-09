@@ -637,16 +637,13 @@ namespace MovieTicketingSystem
             if (commentsRepeater == null) return;
             foreach (RepeaterItem ri in commentsRepeater.Items)
             {
-                HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
                 Panel form = (Panel)ri.FindControl("ReplyFormPanel");
-                if (form != null)
-                {
-                    // Show only the clicked comment's reply form
-                    int cid = 0;
-                    var idObj = DataBinder.Eval(ri.DataItem, "CommentID");
-                    if (idObj != null) int.TryParse(idObj.ToString(), out cid);
-                    form.Visible = (cid == commentID) ? !form.Visible : false;
-                }
+                HiddenField cidHidden = (HiddenField)ri.FindControl("CommentIdHidden");
+                if (form == null || cidHidden == null) continue;
+
+                int cidVal;
+                if (!int.TryParse(cidHidden.Value, out cidVal)) cidVal = 0;
+                form.Visible = (cidVal == commentID) ? !form.Visible : false;
             }
         }
 
