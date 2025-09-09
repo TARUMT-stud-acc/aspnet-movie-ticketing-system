@@ -25,12 +25,9 @@ namespace MovieTicketingSystem
                 Response.Redirect("~/Login.aspx");
                 return;
             }
-
-            if (!IsPostBack)
-            {
-                LoadPostsFromDatabase();
-                LoadHashtagsFromDatabase();
-            }
+            // Do not rely on IsPostBack: data-bound templates must be recreated on every request
+            LoadPostsFromDatabase();
+            LoadHashtagsFromDatabase();
         }
 
 
