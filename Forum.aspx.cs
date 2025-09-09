@@ -651,12 +651,12 @@ namespace MovieTicketingSystem
                     conn.Open();
                     int userLiked = Convert.ToInt32(cmd.ExecuteScalar());
 
-                    return userLiked > 0 ? $"❤️ {likeCount}" : $"👍 {likeCount}";
+                    return userLiked > 0 ? $"❤️ {likeCount}" : $"❤️ {likeCount}";
                 }
             }
             catch
             {
-                return $"👍 {likeCount}";
+                return $"❤️ {likeCount}";
             }
         }
 
