@@ -46,8 +46,8 @@ namespace MovieTicketingSystem
         {
             base.OnInit(e);
             // Recreate data-bound controls on every request so command events have instantiated templates
-            LoadPostsFromDatabase();
-            LoadHashtagsFromDatabase();
+                LoadPostsFromDatabase();
+                LoadHashtagsFromDatabase();
         }
 
 
@@ -284,7 +284,7 @@ namespace MovieTicketingSystem
                             break;
                         case "recent":
                         default:
-                            query += " ORDER BY p.CreatedDate DESC";
+                    query += " ORDER BY p.CreatedDate DESC";
                             break;
                     }
 
@@ -438,7 +438,7 @@ namespace MovieTicketingSystem
                         // Show the form
                         ViewState["VisibleReplyForm"] = commentID;
                     }
-                    ToggleReplyFormBySource(e.CommandSource, e.Item);
+                    // Don't call ToggleReplyFormBySource - let ItemDataBound handle it
                     break;
                 case "SubmitReply":
                     SubmitReply(commentID, e.Item);
@@ -565,7 +565,7 @@ namespace MovieTicketingSystem
                         commentsRepeater.DataBind();
                     }
                 }
-                commentsPanel.Visible = !commentsPanel.Visible;
+            commentsPanel.Visible = !commentsPanel.Visible;
             }
         }
 
@@ -743,43 +743,50 @@ namespace MovieTicketingSystem
             Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
             if (commentsRepeater == null) return;
 
+            // Find the comment item that matches the parentCommentID
             foreach (RepeaterItem ri in commentsRepeater.Items)
             {
-                TextBox replyTb = (TextBox)ri.FindControl("ReplyTextBox");
-                Panel form = (Panel)ri.FindControl("ReplyFormPanel");
-                if (replyTb != null && form != null && form.Visible)
+                HiddenField commentIdHidden = (HiddenField)ri.FindControl("CommentIdHidden");
+                if (commentIdHidden != null)
                 {
-                    string replyText = replyTb.Text.Trim();
-                    if (string.IsNullOrEmpty(replyText)) return;
-
-                    HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
-                    int postID;
-                    if (!int.TryParse(postIdField.Value, out postID)) return;
-
-                    using (SqlConnection conn = new SqlConnection(connectionString))
+                    int commentId;
+                    if (int.TryParse(commentIdHidden.Value, out commentId) && commentId == parentCommentID)
                     {
-                        string insertQuery = @"
-                            INSERT INTO ForumComments (PostID, UserID, Content, ParentCommentID, CommentDate, IsDeleted)
-                            VALUES (@PostID, @UserID, @Content, @ParentCommentID, @CreatedDate, 0)";
-                        SqlCommand cmd = new SqlCommand(insertQuery, conn);
-                        cmd.Parameters.AddWithValue("@PostID", postID);
-                        cmd.Parameters.AddWithValue("@UserID", currentUserID);
-                        cmd.Parameters.AddWithValue("@Content", replyText);
-                        cmd.Parameters.AddWithValue("@ParentCommentID", parentCommentID);
-                        cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
-                        conn.Open();
-                        cmd.ExecuteNonQuery();
+                        TextBox replyTb = (TextBox)ri.FindControl("ReplyTextBox");
+                        if (replyTb != null)
+                        {
+                            string replyText = replyTb.Text.Trim();
+                            if (string.IsNullOrEmpty(replyText)) return;
+
+                            HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+                            int postID;
+                            if (!int.TryParse(postIdField.Value, out postID)) return;
+
+                            using (SqlConnection conn = new SqlConnection(connectionString))
+                            {
+                                string insertQuery = @"
+                                    INSERT INTO ForumComments (PostID, UserID, Content, ParentCommentID, CommentDate, IsDeleted)
+                                    VALUES (@PostID, @UserID, @Content, @ParentCommentID, @CreatedDate, 0)";
+                                SqlCommand cmd = new SqlCommand(insertQuery, conn);
+                                cmd.Parameters.AddWithValue("@PostID", postID);
+                                cmd.Parameters.AddWithValue("@UserID", currentUserID);
+                                cmd.Parameters.AddWithValue("@Content", replyText);
+                                cmd.Parameters.AddWithValue("@ParentCommentID", parentCommentID);
+                                cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                                conn.Open();
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            replyTb.Text = "";
+                            
+                            // Clear the ViewState so the form stays hidden after postback
+                            ViewState["VisibleReplyForm"] = null;
+
+                            // Rebind comments and replies
+                            RebindCommentsForPost(item);
+                            return;
+                        }
                     }
-
-                    replyTb.Text = "";
-                    form.Visible = false;
-                    
-                    // Clear the ViewState so the form stays hidden after postback
-                    ViewState["VisibleReplyForm"] = null;
-
-                    // Rebind comments and replies
-                    RebindCommentsForPost(item);
-                    return;
                 }
             }
         }

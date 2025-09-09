@@ -12,24 +12,32 @@
         function maintainScrollPosition() {
             // Store scroll position before postback
             scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
-            document.getElementById('__SCROLLPOSITION').value = scrollPosition;
+            var scrollField = document.getElementById('__SCROLLPOSITION');
+            if (scrollField) {
+                scrollField.value = scrollPosition;
+            }
         }
         
         function restoreScrollPosition() {
             // Restore scroll position after postback
-            var savedPosition = document.getElementById('__SCROLLPOSITION').value;
-            if (savedPosition) {
-                window.scrollTo(0, savedPosition);
+            var savedPosition = document.getElementById('__SCROLLPOSITION');
+            if (savedPosition && savedPosition.value) {
+                setTimeout(function() {
+                    window.scrollTo(0, parseInt(savedPosition.value));
+                }, 100);
             }
         }
         
-        // Add scroll position hidden field
-        document.addEventListener('DOMContentLoaded', function() {
-            var scrollField = document.createElement('input');
-            scrollField.type = 'hidden';
-            scrollField.id = '__SCROLLPOSITION';
-            scrollField.name = '__SCROLLPOSITION';
-            document.forms[0].appendChild(scrollField);
+        // Add scroll position hidden field and restore position
+        window.addEventListener('load', function() {
+            var scrollField = document.getElementById('__SCROLLPOSITION');
+            if (!scrollField) {
+                scrollField = document.createElement('input');
+                scrollField.type = 'hidden';
+                scrollField.id = '__SCROLLPOSITION';
+                scrollField.name = '__SCROLLPOSITION';
+                document.forms[0].appendChild(scrollField);
+            }
             
             // Restore scroll position on page load
             restoreScrollPosition();
@@ -37,6 +45,13 @@
         
         // Store scroll position before any form submission
         document.addEventListener('submit', maintainScrollPosition);
+        
+        // Also store scroll position before any postback
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.type === 'submit') {
+                maintainScrollPosition();
+            }
+        });
     </script>
 </asp:Content>
 
@@ -154,7 +169,7 @@
                                         <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
                                         <asp:LinkButton ID="ReplyBtn" runat="server" CommandName="ReplyComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-reply-btn" CausesValidation="false" UseSubmitBehavior="true">Reply</asp:LinkButton>
                                     </div>
-                                    <asp:Panel ID="ReplyFormPanel" runat="server" Visible="false" CssClass="reply-form">
+                                    <asp:Panel ID="ReplyFormPanel" runat="server" Visible="true" CssClass="reply-form">
                                         <asp:TextBox ID="ReplyTextBox" runat="server" CssClass="comment-input" placeholder="Write a reply..." />
                                         <asp:Button ID="ReplySubmitButton" runat="server" CommandName="SubmitReply" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-submit" Text="Reply" />
                                     </asp:Panel>
