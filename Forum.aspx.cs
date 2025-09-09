@@ -70,7 +70,7 @@ namespace MovieTicketingSystem
                                u.{userNameColumn} as AuthorName, u.{userIDColumn} as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
                                (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
-                        FROM ForumPosts p
+                        FROM Posts p
                         INNER JOIN Users u ON p.AuthorID = u.{userIDColumn}
                         ORDER BY p.CreatedDate DESC";
 
@@ -239,7 +239,7 @@ namespace MovieTicketingSystem
                                u.UserName as AuthorName, u.UserID as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
                                (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
-                        FROM ForumPosts p
+                        FROM Posts p
                         INNER JOIN Users u ON p.AuthorID = u.UserID
                         WHERE 1=1";
 
@@ -537,7 +537,7 @@ namespace MovieTicketingSystem
                     conn.Open();
 
                     // Check if user owns the post
-                    string checkQuery = "SELECT AuthorID FROM ForumPosts WHERE PostID = @PostID";
+                    string checkQuery = "SELECT AuthorID FROM Posts WHERE PostID = @PostID";
                     SqlCommand cmd = new SqlCommand(checkQuery, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
 
@@ -547,7 +547,7 @@ namespace MovieTicketingSystem
                         return;
 
                     // Delete post (cascade will handle related records)
-                    string deleteQuery = "DELETE FROM ForumPosts WHERE PostID = @PostID";
+                    string deleteQuery = "DELETE FROM Posts WHERE PostID = @PostID";
                     cmd = new SqlCommand(deleteQuery, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
                     cmd.ExecuteNonQuery();

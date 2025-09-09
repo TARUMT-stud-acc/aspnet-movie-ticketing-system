@@ -66,7 +66,7 @@ namespace MovieTicketingSystem
 
                     // Insert post
                     string insertPostQuery = @"
-                        INSERT INTO ForumPosts (Title, Content, ImagePath, AuthorID, CreatedDate)
+                        INSERT INTO Posts (Title, Content, ImagePath, AuthorID, CreatedDate)
                         VALUES (@Title, @Content, @ImagePath, @AuthorID, @CreatedDate);
                         SELECT SCOPE_IDENTITY();";
 
