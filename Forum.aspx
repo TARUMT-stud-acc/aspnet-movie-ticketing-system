@@ -44,14 +44,6 @@
                         <asp:Button ID="SearchButton" runat="server" Text="Search" CssClass="search-btn" OnClick="SearchButton_Click" />
                     </div>
                     
-                    <asp:DropDownList ID="FilterCategory" runat="server" CssClass="filter-dropdown">
-                        <asp:ListItem Text="All Categories" Value="" />
-                        <asp:ListItem Text="Action" Value="action" />
-                        <asp:ListItem Text="Marvel" Value="marvel" />
-                        <asp:ListItem Text="Cinema" Value="cinema" />
-                        <asp:ListItem Text="Classic" Value="classic" />
-                        <asp:ListItem Text="Tips" Value="tips" />
-                    </asp:DropDownList>
                     
                     <asp:DropDownList ID="FilterSort" runat="server" CssClass="filter-dropdown">
                         <asp:ListItem Text="Most Recent" Value="recent" />
@@ -83,9 +75,11 @@
                         <h4><%# Eval("Title") %></h4>
                         <div class="post-text"><%# Eval("Content") %></div>
                         <div class="post-hashtags">
-                            <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>'>
+                            <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>' OnItemCommand="PostHashtags_ItemCommand">
                                 <ItemTemplate>
-                                    <span class="hashtag clickable" data-hashtag='<%# Eval("Hashtag") %>'>#<%# Eval("Hashtag") %></span>
+                                    <asp:LinkButton ID="PostHashtagLink" runat="server" CssClass="hashtag clickable"
+                                        CommandName="FilterByHashtag" CommandArgument='<%# Eval("Hashtag") %>'
+                                        Text='<%# "#" + Eval("Hashtag") %>' />
                                 </ItemTemplate>
                             </asp:Repeater>
                         </div>

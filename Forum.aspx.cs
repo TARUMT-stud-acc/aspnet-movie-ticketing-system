@@ -136,23 +136,20 @@ namespace MovieTicketingSystem
         protected void SearchButton_Click(object sender, EventArgs e)
         {
             string searchTerm = SearchTextBox.Text.Trim();
-            string hashtag = FilterCategory.SelectedValue;
             string sortBy = FilterSort.SelectedValue;
-            LoadPosts(searchTerm, hashtag, sortBy);
+            LoadPosts(searchTerm, "", sortBy);
         }
 
         protected void FilterButton_Click(object sender, EventArgs e)
         {
             string searchTerm = SearchTextBox.Text.Trim();
-            string hashtag = FilterCategory.SelectedValue;
             string sortBy = FilterSort.SelectedValue;
-            LoadPosts(searchTerm, hashtag, sortBy);
+            LoadPosts(searchTerm, "", sortBy);
         }
 
         protected void ClearFilterButton_Click(object sender, EventArgs e)
         {
             SearchTextBox.Text = string.Empty;
-            if (FilterCategory.Items.Count > 0) FilterCategory.SelectedIndex = 0;
             if (FilterSort.Items.Count > 0) FilterSort.SelectedIndex = 0;
             LoadPostsFromDatabase();
         }
@@ -161,8 +158,8 @@ namespace MovieTicketingSystem
         protected void HashtagClick(object sender, EventArgs e)
         {
             string hashtag = ((System.Web.UI.WebControls.LinkButton)sender).CommandArgument;
-            FilterCategory.SelectedValue = hashtag;
-            FilterButton_Click(sender, e);
+            string sortBy = FilterSort.SelectedValue;
+            LoadPosts("", hashtag, sortBy);
         }
 
         // Handle comment submission
@@ -212,6 +209,15 @@ namespace MovieTicketingSystem
 
 
         protected void HashtagRepeater_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "FilterByHashtag")
+            {
+                string hashtag = e.CommandArgument.ToString();
+                LoadPostsByHashtag(hashtag);
+            }
+        }
+
+        protected void PostHashtags_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             if (e.CommandName == "FilterByHashtag")
             {

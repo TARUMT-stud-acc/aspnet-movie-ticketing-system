@@ -132,19 +132,12 @@ function setupSearch() {
 
 // Filter enhancement
 function setupFilter() {
-    const filterCategory = document.getElementById('FilterCategory');
     const filterSort = document.getElementById('FilterSort');
     const filterBtn = document.getElementById('FilterButton');
     const clearFilterBtn = document.getElementById('ClearFilterButton');
     const searchInput = document.getElementById('SearchTextBox');
 
     // Add visual feedback for filter changes
-    if (filterCategory) {
-        filterCategory.addEventListener('change', function () {
-            highlightActiveFilter();
-        });
-    }
-
     if (filterSort) {
         filterSort.addEventListener('change', function () {
             highlightActiveFilter();
@@ -165,8 +158,7 @@ function setupFilter() {
     // Add confirmation for clear filter
     if (clearFilterBtn) {
         clearFilterBtn.addEventListener('click', function (e) {
-            const hasActiveFilter = (filterCategory && filterCategory.selectedIndex > 0) ||
-                (filterSort && filterSort.selectedIndex > 0) ||
+            const hasActiveFilter = (filterSort && filterSort.selectedIndex > 0) ||
                 (searchInput && searchInput.value.trim() !== '');
 
             if (hasActiveFilter) {
