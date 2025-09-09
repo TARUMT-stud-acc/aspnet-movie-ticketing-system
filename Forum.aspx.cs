@@ -669,7 +669,24 @@ namespace MovieTicketingSystem
                 Panel form = (Panel)ri.FindControl("ReplyFormPanel");
                 if (form == null) continue;
                 bool isClickedItem = ri.FindControl("ReplyBtn") == src;
-                form.Visible = isClickedItem ? !form.Visible : false;
+                if (isClickedItem)
+                {
+                    form.Visible = !form.Visible;
+                    // Force a postback to update the UI
+                    if (form.Visible)
+                    {
+                        // Focus the textbox when showing
+                        TextBox replyTextBox = (TextBox)ri.FindControl("ReplyTextBox");
+                        if (replyTextBox != null)
+                        {
+                            replyTextBox.Focus();
+                        }
+                    }
+                }
+                else
+                {
+                    form.Visible = false;
+                }
             }
         }
 

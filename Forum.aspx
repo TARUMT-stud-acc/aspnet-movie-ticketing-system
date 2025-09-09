@@ -121,7 +121,7 @@
                                         <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
                                         <asp:LinkButton ID="ReplyBtn" runat="server" CommandName="ReplyComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-reply-btn" CausesValidation="false" UseSubmitBehavior="true">Reply</asp:LinkButton>
                                     </div>
-                                    <asp:Panel ID="ReplyFormPanel" runat="server" Visible="false" CssClass="reply-form">
+                                    <asp:Panel ID="ReplyFormPanel" runat="server" Visible="true" CssClass="reply-form">
                                         <asp:TextBox ID="ReplyTextBox" runat="server" CssClass="comment-input" placeholder="Write a reply..." />
                                         <asp:Button ID="ReplySubmitButton" runat="server" CommandName="SubmitReply" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-submit" Text="Reply" />
                                     </asp:Panel>
