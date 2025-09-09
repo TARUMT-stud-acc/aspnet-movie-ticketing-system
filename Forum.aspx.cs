@@ -659,22 +659,31 @@ namespace MovieTicketingSystem
         {
             // Find the comment item that contains the clicked ReplyBtn and show its form
             LinkButton src = commandSource as LinkButton;
-            if (src == null) { ToggleReplyForm(0, postItem); return; }
+            if (src == null) return;
 
             Repeater commentsRepeater = (Repeater)postItem.FindControl("CommentsRepeater");
             if (commentsRepeater == null) return;
 
+            // First, hide all reply forms
             foreach (RepeaterItem ri in commentsRepeater.Items)
             {
                 Panel form = (Panel)ri.FindControl("ReplyFormPanel");
-                if (form == null) continue;
-                bool isClickedItem = ri.FindControl("ReplyBtn") == src;
-                if (isClickedItem)
+                if (form != null)
                 {
-                    form.Visible = !form.Visible;
-                    // Force a postback to update the UI
-                    if (form.Visible)
+                    form.Visible = false;
+                }
+            }
+
+            // Then, find and show the clicked one
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                LinkButton replyBtn = (LinkButton)ri.FindControl("ReplyBtn");
+                if (replyBtn == src)
+                {
+                    Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                    if (form != null)
                     {
+                        form.Visible = true;
                         // Focus the textbox when showing
                         TextBox replyTextBox = (TextBox)ri.FindControl("ReplyTextBox");
                         if (replyTextBox != null)
@@ -682,10 +691,7 @@ namespace MovieTicketingSystem
                             replyTextBox.Focus();
                         }
                     }
-                }
-                else
-                {
-                    form.Visible = false;
+                    break;
                 }
             }
         }
