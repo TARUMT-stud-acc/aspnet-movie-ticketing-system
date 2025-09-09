@@ -93,8 +93,18 @@
     <Content Include="Forum.aspx" />
     <Content Include="Hall.aspx" />
     <Content Include="Home.aspx" />
+    <Content Include="Image\banner1.jpg" />
+    <Content Include="Image\banner2.jpg" />
+    <Content Include="Image\banner3.jpg" />
+    <Content Include="Image\banner4.jpg" />
+    <Content Include="Image\banner5.jpg" />
     <Content Include="Image\facebook.svg" />
     <Content Include="Image\instagram.svg" />
+    <Content Include="Image\poster1.jpg" />
+    <Content Include="Image\poster2.jpg" />
+    <Content Include="Image\poster3.jpg" />
+    <Content Include="Image\poster4.jpg" />
+    <Content Include="Image\poster5.jpg" />
     <Content Include="Image\tiktok.svg" />
     <Content Include="Login.aspx" />
     <Content Include="MovieList.aspx" />
@@ -104,6 +114,7 @@
     <Content Include="Privacy.aspx" />
     <Content Include="Register.aspx" />
     <Content Include="Scripts\forum.js" />
+    <Content Include="Scripts\Home.js" />
     <Content Include="Scripts\PostHistory.js" />
     <Content Include="SeatManagement.aspx" />
     <Content Include="SeatSelection.aspx" />
@@ -285,6 +296,9 @@
     <Compile Include="MovieDetails.aspx.designer.cs">
       <DependentUpon>MovieDetails.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Utilities\ErrorHandler.cs" />
+    <Compile Include="Utilities\SecurityHelper.cs" />
+    <Compile Include="Utilities\SessionManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="MasterPages\UserMaster.Master" />

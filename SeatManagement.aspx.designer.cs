@@ -15,40 +15,274 @@ namespace MovieTicketingSystem
     {
 
         /// <summary>
-        /// lblRegularPrice control.
+        /// ddlCinema control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRegularPrice;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCinema;
 
         /// <summary>
-        /// txtRegularPrice control.
+        /// txtDate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtRegularPrice;
+        protected global::System.Web.UI.WebControls.TextBox txtDate;
 
         /// <summary>
-        /// btnSaveRegular control.
+        /// ddlShowtime control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSaveRegular;
+        protected global::System.Web.UI.WebControls.DropDownList ddlShowtime;
 
         /// <summary>
-        /// btnCancelRegular control.
+        /// pnlNoShowtimes control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCancelRegular;
+        protected global::System.Web.UI.WebControls.Panel pnlNoShowtimes;
+
+        /// <summary>
+        /// pnlContextBanner control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlContextBanner;
+
+        /// <summary>
+        /// contextBanner control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl contextBanner;
+
+        /// <summary>
+        /// contextIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl contextIcon;
+
+        /// <summary>
+        /// lblContextTitle control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblContextTitle;
+
+        /// <summary>
+        /// lblContextSubtitle control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblContextSubtitle;
+
+        /// <summary>
+        /// pnlContextActions control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlContextActions;
+
+        /// <summary>
+        /// lblQuickAvailable control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblQuickAvailable;
+
+        /// <summary>
+        /// lblQuickReserved control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblQuickReserved;
+
+        /// <summary>
+        /// pnlQuickInProgress control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlQuickInProgress;
+
+        /// <summary>
+        /// lblQuickInProgress control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblQuickInProgress;
+
+        /// <summary>
+        /// pnlMovieShowcase control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlMovieShowcase;
+
+        /// <summary>
+        /// imgBackdrop control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Image imgBackdrop;
+
+        /// <summary>
+        /// imgMoviePoster control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Image imgMoviePoster;
+
+        /// <summary>
+        /// lblMovieTitle control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblMovieTitle;
+
+        /// <summary>
+        /// lblShowTime control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblShowTime;
+
+        /// <summary>
+        /// lblHallName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblHallName;
+
+        /// <summary>
+        /// lblShowDate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblShowDate;
+
+        /// <summary>
+        /// lblGenre control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblGenre;
+
+        /// <summary>
+        /// lblDuration control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblDuration;
+
+        /// <summary>
+        /// lblRating control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRating;
+
+        /// <summary>
+        /// lblSynopsis control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblSynopsis;
+
+        /// <summary>
+        /// capacityFill control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl capacityFill;
+
+        /// <summary>
+        /// lblCapacityText control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblCapacityText;
+
+        /// <summary>
+        /// pnlSeatInterface control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSeatInterface;
+
+        /// <summary>
+        /// pnlInterfaceControls control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlInterfaceControls;
+
+        /// <summary>
+        /// pnlSeatGrid control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSeatGrid;
 
         /// <summary>
         /// phSeatGrid control.
@@ -60,31 +294,13 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.PlaceHolder phSeatGrid;
 
         /// <summary>
-        /// btnAddSeat control.
+        /// pnlEmptySeatGrid control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnAddSeat;
-
-        /// <summary>
-        /// btnEditSeat control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnEditSeat;
-
-        /// <summary>
-        /// btnDeleteSeat control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnDeleteSeat;
+        protected global::System.Web.UI.WebControls.Panel pnlEmptySeatGrid;
 
         /// <summary>
         /// lblTotalSeats control.
@@ -114,6 +330,15 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Label lblReservedSeats;
 
         /// <summary>
+        /// pnlInProgressStat control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlInProgressStat;
+
+        /// <summary>
         /// lblInProgressSeats control.
         /// </summary>
         /// <remarks>
@@ -121,6 +346,15 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblInProgressSeats;
+
+        /// <summary>
+        /// pnlDisabledStat control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlDisabledStat;
 
         /// <summary>
         /// lblDisabledSeats control.
@@ -132,40 +366,67 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Label lblDisabledSeats;
 
         /// <summary>
-        /// lblRegularPriceDisplay control.
+        /// pnlLegendInProgress control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRegularPriceDisplay;
+        protected global::System.Web.UI.WebControls.Panel pnlLegendInProgress;
 
         /// <summary>
-        /// btnBack control.
+        /// pnlLegendDisabled control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnBack;
+        protected global::System.Web.UI.WebControls.Panel pnlLegendDisabled;
 
         /// <summary>
-        /// addSeatsModal control.
+        /// pnlNoSelection control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl addSeatsModal;
+        protected global::System.Web.UI.WebControls.Panel pnlNoSelection;
 
         /// <summary>
-        /// lblCurrentSeats control.
+        /// hdnSelectedSeatId control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblCurrentSeats;
+        protected global::System.Web.UI.WebControls.HiddenField hdnSelectedSeatId;
+
+        /// <summary>
+        /// hdnSelectedSeatNo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hdnSelectedSeatNo;
+
+        /// <summary>
+        /// hdnCurrentShowtimeId control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hdnCurrentShowtimeId;
+
+        /// <summary>
+        /// lblCurrentSeatCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblCurrentSeatCount;
 
         /// <summary>
         /// lblAvailableSlots control.
@@ -195,31 +456,31 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Button btnConfirmAdd;
 
         /// <summary>
-        /// btnCancelAdd control.
+        /// seatVisualPreview control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCancelAdd;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl seatVisualPreview;
 
         /// <summary>
-        /// editSeatModal control.
+        /// lblSelectedSeatDisplay control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl editSeatModal;
+        protected global::System.Web.UI.WebControls.Label lblSelectedSeatDisplay;
 
         /// <summary>
-        /// phEditSeatGrid control.
+        /// lblCurrentSeatStatus control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.PlaceHolder phEditSeatGrid;
+        protected global::System.Web.UI.WebControls.Label lblCurrentSeatStatus;
 
         /// <summary>
         /// ddlEditStatus control.
@@ -240,15 +501,6 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.TextBox txtEditReason;
 
         /// <summary>
-        /// hdnSelectedSeatToEdit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hdnSelectedSeatToEdit;
-
-        /// <summary>
         /// btnConfirmEdit control.
         /// </summary>
         /// <remarks>
@@ -258,31 +510,13 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Button btnConfirmEdit;
 
         /// <summary>
-        /// btnCancelEdit control.
+        /// lblCurrentSeatCountDelete control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCancelEdit;
-
-        /// <summary>
-        /// deleteSeatsModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl deleteSeatsModal;
-
-        /// <summary>
-        /// lblCurrentSeatsCount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblCurrentSeatsCount;
+        protected global::System.Web.UI.WebControls.Label lblCurrentSeatCountDelete;
 
         /// <summary>
         /// txtSeatsToDelete control.
@@ -303,15 +537,6 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.DropDownList ddlDeleteReason;
 
         /// <summary>
-        /// txtOtherReason control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtOtherReason;
-
-        /// <summary>
         /// btnConfirmDelete control.
         /// </summary>
         /// <remarks>
@@ -319,14 +544,5 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnConfirmDelete;
-
-        /// <summary>
-        /// btnCancelDelete control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCancelDelete;
     }
 }

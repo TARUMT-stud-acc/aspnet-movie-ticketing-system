@@ -16,7 +16,6 @@
         min-height: 100vh;
         display: flex;
         justify-content: center;
-        padding: 20px;
     }
 
     .change-password-title {
@@ -27,6 +26,7 @@
         margin-bottom: 25px;
         letter-spacing: 1.5px;
         text-transform: uppercase;
+        padding-top:40px;
     }
 
     .change-password-container {
@@ -191,6 +191,17 @@
         font-weight: 500;
     }
 
+    .password-strength {
+        font-size: 12px;
+        margin-top: 4px;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .strength-weak { background-color: rgba(220, 53, 69, 0.2); color: #dc3545; }
+    .strength-medium { background-color: rgba(255, 193, 7, 0.2); color: #ffc107; }
+    .strength-strong { background-color: rgba(40, 167, 69, 0.2); color: #28a745; }
+
     @media (max-width: 768px) {
         .change-password-container {
             padding: 30px 25px;
@@ -202,8 +213,47 @@
         }
     }
 </style>
+
+<script type="text/javascript">
+    function checkPasswordStrength() {
+        var password = document.getElementById('<%= txtNewPassword.ClientID %>').value;
+        var strengthDiv = document.getElementById('passwordStrength');
+
+        if (!strengthDiv) return;
+
+        if (password.length === 0) {
+            strengthDiv.style.display = 'none';
+            return;
+        }
+
+        var strength = getPasswordStrength(password);
+        strengthDiv.style.display = 'block';
+        strengthDiv.className = 'password-strength strength-' + strength.level;
+        strengthDiv.innerHTML = strength.message;
+    }
+
+    function getPasswordStrength(password) {
+        if (password.length < 6) {
+            return { level: 'weak', message: 'Password must be at least 6 characters long' };
+        }
+
+        var hasUpper = /[A-Z]/.test(password);
+        var hasLower = /[a-z]/.test(password);
+        var hasDigit = /\d/.test(password);
+        var hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+        if (hasUpper && hasLower && hasDigit && hasSpecial) {
+            return { level: 'strong', message: 'Strong password' };
+        } else if ((hasUpper || hasLower) && hasDigit) {
+            return { level: 'medium', message: 'Medium strength - consider adding uppercase, special characters' };
+        } else {
+            return { level: 'weak', message: 'Weak - add uppercase, numbers, and special characters' };
+        }
+    }
+</script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true"></asp:ScriptManager>
     <h2 class="change-password-title">Change Password</h2>
 <div class="change-password-container">
     <div class="cinema-logo">
@@ -215,58 +265,23 @@
         
         <asp:View ID="vwChangePasswordForm" runat="server">
             <div class="form-group">
-                <label for="<%= txtCurrentPassword.ClientID %>" id="lblCurrentPw">Current Password <span style="color: var(--primary-red);">*</span></label>
+                <label for="<%= txtCurrentPassword.ClientID %>">Current Password <span style="color: var(--primary-red);">*</span></label>
                 <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control" 
                            TextMode="Password" placeholder="Enter your current password"></asp:TextBox>
-                <asp:RequiredFieldValidator ID="rfvCurrentPassword" runat="server" 
-                    ControlToValidate="txtCurrentPassword" 
-                    ErrorMessage="Current password is required" 
-                    CssClass="error-message" 
-                    Display="Dynamic"
-                    ValidationGroup="DesignOnly" 
-                    Enabled="true" />
             </div>
 
             <div class="form-group">
-                <label for="<%= txtNewPassword.ClientID %>" id="lblNewPw">New Password <span style="color: var(--primary-red);">*</span></label>
+                <label for="<%= txtNewPassword.ClientID %>">New Password <span style="color: var(--primary-red);">*</span></label>
                 <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" 
-                           TextMode="Password" placeholder="Enter your new password"></asp:TextBox>
-                <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" 
-                    ControlToValidate="txtNewPassword" 
-                    ErrorMessage="New password is required" 
-                    CssClass="error-message" 
-                    Display="Dynamic"
-                    ValidationGroup="DesignOnly" 
-                    Enabled="true" />
-                 <asp:RegularExpressionValidator ID="revNewPassword" runat="server" 
-                    ControlToValidate="txtNewPassword" 
-                    ErrorMessage="Password must be at least 6 characters long" 
-                    ValidationExpression="^.{6,}$" 
-                    CssClass="error-message" 
-                    Display="Dynamic"
-                    ValidationGroup="DesignOnly" 
-                    Enabled="true" />
+                           TextMode="Password" placeholder="Enter your new password"
+                           onkeyup="checkPasswordStrength()"></asp:TextBox>
+                <div id="passwordStrength" class="password-strength" style="display: none;"></div>
             </div>
 
             <div class="form-group">
-                <label for="<%= txtConfirmNewPassword.ClientID %>" id="lblConfirmPw">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
+                <label for="<%= txtConfirmNewPassword.ClientID %>">Confirm New Password <span style="color: var(--primary-red);">*</span></label>
                 <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="form-control" 
                              TextMode="Password" placeholder="Confirm your new password"></asp:TextBox>
-                <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" 
-                    ControlToValidate="txtConfirmNewPassword" 
-                    ErrorMessage="Please confirm your new password" 
-                    CssClass="error-message" 
-                    Display="Dynamic"
-                    ValidationGroup="DesignOnly" 
-                    Enabled="true" />
-                <asp:CompareValidator ID="cvNewPassword" runat="server" 
-                    ControlToValidate="txtConfirmNewPassword" 
-                    ControlToCompare="txtNewPassword" 
-                    ErrorMessage="Passwords do not match" 
-                    CssClass="error-message" 
-                    Display="Dynamic"
-                    ValidationGroup="DesignOnly" 
-                    Enabled="true" />
             </div>
             
             <div class="button-group">
@@ -274,7 +289,7 @@
                            Text="Current password is incorrect. Please try again." Visible="false"></asp:Label>
 
                 <asp:Button ID="btnChangePassword" runat="server" Text="Change Password" CssClass="btn-primary" 
-                          OnClick="btnChangePassword_Click" CausesValidation="false" />
+                          OnClick="btnChangePassword_Click" />
                 <asp:Button ID="btnCancel" runat="server" Text="Cancel" CssClass="btn-secondary" 
                           OnClick="btnCancel_Click" CausesValidation="false" />
             </div>
@@ -293,7 +308,7 @@
     </asp:MultiView>
 
     <div class="form-links">
-        <p>Need help? <a href="forgotPw.aspx">Reset Password</a> | <a href="login.aspx">Back to Login</a></p>
+        <p>Need help? <a href="forgotPw.aspx">Reset Password</a> | <a href="customerProfile.aspx">Back to Profile</a></p>
     </div>
 </div>
 </asp:Content>

@@ -103,23 +103,6 @@
             </div>
         </div>
 
-        <!-- Voucher Section -->
-        <div class="voucher-section">
-            <h4>Voucher Code</h4>
-            <div class="voucher-input-row">
-                <asp:TextBox ID="txtVoucherCode" runat="server" CssClass="voucher-textbox" Placeholder="Enter voucher code"></asp:TextBox>
-                <asp:Button ID="btnApplyVoucher" runat="server" Text="Apply" CssClass="voucher-apply-btn" OnClick="BtnApplyVoucher_Click" UseSubmitBehavior="false" />
-                <asp:Button ID="btnRemoveVoucher" runat="server" Text="Remove" CssClass="voucher-remove-btn" OnClick="BtnRemoveVoucher_Click" UseSubmitBehavior="false" Visible="false" />
-            </div>
-            <asp:Label ID="lblVoucherMessage" runat="server" CssClass="voucher-message" Visible="false"></asp:Label>
-        </div>
-        
-        <!-- Discount Row (Initially Hidden) -->
-        <div id="divDiscountRow" runat="server" class="discount-row" visible="false">
-            <span class="discount-label">Discount (<asp:Label ID="lblDiscountCode" runat="server" />):</span>
-            <span class="discount-amount">-RM <asp:Label ID="lblDiscountAmount" runat="server" Text="0.00" /></span>
-        </div>
-
         <!-- Final Total -->
         <div id="divFinalTotal" runat="server" class="total-row" visible="false">
             <span class="total-label">Total:</span>

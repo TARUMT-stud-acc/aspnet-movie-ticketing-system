@@ -114,31 +114,31 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Panel pnlAdminFields;
 
         /// <summary>
-        /// txtAdminID control.
+        /// txtAdminEmail control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtAdminID;
+        protected global::System.Web.UI.WebControls.TextBox txtAdminEmail;
 
         /// <summary>
-        /// rfvAdminID control.
+        /// rfvAdminEmail control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvAdminID;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvAdminEmail;
 
         /// <summary>
-        /// revAdminID control.
+        /// revAdminEmail control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revAdminID;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revAdminEmail;
 
         /// <summary>
         /// txtAdminPassword control.
@@ -166,5 +166,14 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnLogin;
+
+        /// <summary>
+        /// pnlCustomerLinks control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCustomerLinks;
     }
 }

@@ -61,14 +61,11 @@
             <!-- Most Booked Shows Chart -->
             <div class="chart-card">
                 <div class="chart-header">
-                    <h3><i class="fas fa-star"></i> Most Booked Shows</h3>
+                    <h3><i class="fas fa-film"></i> Total Shows by Movie</h3>
                     <div class="location-filter">
                         <div class="select-wrapper">
                             <select id="locationSelect" onchange="updateLocation()">
-                                <option value="setapak">Setapak Central Cinema</option>
-                                <option value="sunway">Sunway Pyramid Cinema</option>
-                                <option value="midvalley">Mid Valley Cinema</option>
-                                <option value="pavilion">Pavilion KL Cinema</option>
+                                <!-- Options will be populated from database -->
                             </select>
                             <div class="select-arrow">
                                 <i class="fas fa-chevron-down"></i>
@@ -92,10 +89,7 @@
                         <div class="select-wrapper">
                             <select id="showsFilter" onchange="filterRunningShows()">
                                 <option value="all">All Movies</option>
-                                <option value="action">Action</option>
-                                <option value="comedy">Comedy</option>
-                                <option value="drama">Drama</option>
-                                <option value="sci-fi">Sci-Fi</option>
+                                <!-- Options will be populated from database -->
                             </select>
                             <div class="select-arrow">
                                 <i class="fas fa-chevron-down"></i>
@@ -121,374 +115,71 @@
 
 <!-- Chart.js Library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    // Sample data for different locations
-    const locationData = {
-        setapak: {
-            stats: {
-                shows: 27,
-                orders: 184,
-                seats: 642,
-                revenue: 12458
-            },
-            chart: {
-                labels: ['Avengers', 'X', 'Avatar', 'Ranjhnaa', 'Ra One', 'Sultan', 'American Heist'],
-                data: [27, 16, 25, 22, 15, 18, 20]
-            },
-            shows: [
-                {
-                    title: "Avengers: Endgame",
-                    genre: "action",
-                    shows: 3,
-                    image: "/Image/movie1.jpg",
-                    tags: ["Hall 1", "English"]
-                },
-                {
-                    title: "Spider-Man: No Way Home",
-                    genre: "action",
-                    shows: 2,
-                    image: "/Image/movie2.jpg",
-                    tags: ["Hall 3", "English"]
-                },
-                {
-                    title: "Top Gun: Maverick",
-                    genre: "action",
-                    shows: 3,
-                    image: "/Image/movie3.jpg",
-                    tags: ["Hall 4", "English"]
-                },
-                {
-                    title: "Barbie",
-                    genre: "comedy",
-                    shows: 2,
-                    image: "/Image/movie4.jpg",
-                    tags: ["Hall 6", "English"]
-                },
-                {
-                    title: "Dune: Part Two",
-                    genre: "sci-fi",
-                    shows: 1,
-                    image: "/Image/movie5.jpg",
-                    tags: ["Hall 5", "English"]
+    let bookingsChart;
+    let currentCinemaId = 1; // Default cinema ID
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function () {
+        loadCinemas();
+    });
+
+    // Load cinemas from database
+    function loadCinemas() {
+        $.ajax({
+            type: "POST",
+            url: "Dashboard.aspx/GetCinemas",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                try {
+                    const cinemas = JSON.parse(response.d);
+                    if (cinemas.error) {
+                        console.error('Error loading cinemas:', cinemas.error);
+                        showError('Failed to load cinemas: ' + cinemas.error);
+                        return;
+                    }
+
+                    const locationSelect = document.getElementById('locationSelect');
+                    locationSelect.innerHTML = '';
+
+                    cinemas.forEach(cinema => {
+                        const option = document.createElement('option');
+                        option.value = cinema.cinemaId;
+                        option.textContent = cinema.name;
+                        locationSelect.appendChild(option);
+                    });
+
+                    if (cinemas.length > 0) {
+                        currentCinemaId = cinemas[0].cinemaId;
+                        initChart();
+                        loadDashboardData();
+                    } else {
+                        showError('No cinemas found in database');
+                    }
+                } catch (e) {
+                    console.error('Error parsing cinema data:', e);
+                    showError('Error loading cinema data');
                 }
-            ],
-            halls: [
-                {
-                    id: 1,
-                    name: "Hall 1",
-                    movie: "Avengers: Endgame",
-                    time: "03:19 PM - 05:45 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 2,
-                    name: "Hall 2",
-                    movie: "Cleaning",
-                    time: "",
-                    status: "cleaning"
-                },
-                {
-                    id: 3,
-                    name: "Hall 3",
-                    movie: "Spider-Man: No Way Home",
-                    time: "02:50 PM - 04:30 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 4,
-                    name: "Hall 4",
-                    movie: "Top Gun: Maverick",
-                    time: "03:09 PM - 05:22 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 5,
-                    name: "Hall 5",
-                    movie: "FREE",
-                    time: "",
-                    status: "free"
-                },
-                {
-                    id: 6,
-                    name: "Hall 6",
-                    movie: "Barbie",
-                    time: "04:15 PM - 06:05 PM",
-                    status: "occupied"
-                }
-            ]
-        },
-        sunway: {
-            stats: {
-                shows: 32,
-                orders: 245,
-                seats: 890,
-                revenue: 18500
             },
-            chart: {
-                labels: ['Barbie', 'Oppenheimer', 'The Flash', 'Elemental', 'Indiana Jones'],
-                data: [32, 28, 18, 15, 12]
-            },
-            shows: [
-                {
-                    title: "Barbie",
-                    genre: "comedy",
-                    shows: 4,
-                    image: "/Image/movie4.jpg",
-                    tags: ["Hall 1", "English"]
-                },
-                {
-                    title: "Oppenheimer",
-                    genre: "drama",
-                    shows: 3,
-                    image: "/Image/movie6.jpg",
-                    tags: ["Hall 2", "English"]
-                },
-                {
-                    title: "The Flash",
-                    genre: "action",
-                    shows: 2,
-                    image: "/Image/movie7.jpg",
-                    tags: ["Hall 3", "English"]
-                },
-                {
-                    title: "Elemental",
-                    genre: "animation",
-                    shows: 3,
-                    image: "/Image/movie8.jpg",
-                    tags: ["Hall 4", "English"]
-                }
-            ],
-            halls: [
-                {
-                    id: 1,
-                    name: "Hall 1",
-                    movie: "Barbie",
-                    time: "11:00 AM - 01:05 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 2,
-                    name: "Hall 2",
-                    movie: "Oppenheimer",
-                    time: "12:30 PM - 03:45 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 3,
-                    name: "Hall 3",
-                    movie: "The Flash",
-                    time: "02:15 PM - 04:30 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 4,
-                    name: "Hall 4",
-                    movie: "Elemental",
-                    time: "03:00 PM - 04:45 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 5,
-                    name: "Hall 5",
-                    movie: "FREE",
-                    time: "",
-                    status: "free"
-                },
-                {
-                    id: 6,
-                    name: "Hall 6",
-                    movie: "Maintenance",
-                    time: "",
-                    status: "maintenance"
-                }
-            ]
-        },
-        midvalley: {
-            stats: {
-                shows: 25,
-                orders: 195,
-                seats: 720,
-                revenue: 15200
-            },
-            chart: {
-                labels: ['Mission Impossible', 'Transformers', 'Fast X', 'The Little Mermaid'],
-                data: [30, 25, 22, 18]
-            },
-            shows: [
-                {
-                    title: "Mission Impossible",
-                    genre: "action",
-                    shows: 4,
-                    image: "/Image/movie9.jpg",
-                    tags: ["Hall 1", "English"]
-                },
-                {
-                    title: "Transformers",
-                    genre: "action",
-                    shows: 3,
-                    image: "/Image/movie10.jpg",
-                    tags: ["Hall 2", "English"]
-                },
-                {
-                    title: "Fast X",
-                    genre: "action",
-                    shows: 3,
-                    image: "/Image/movie11.jpg",
-                    tags: ["Hall 3", "English"]
-                },
-                {
-                    title: "The Little Mermaid",
-                    genre: "animation",
-                    shows: 2,
-                    image: "/Image/movie12.jpg",
-                    tags: ["Hall 4", "English"]
-                }
-            ],
-            halls: [
-                {
-                    id: 1,
-                    name: "Hall 1",
-                    movie: "Mission Impossible",
-                    time: "10:30 AM - 01:15 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 2,
-                    name: "Hall 2",
-                    movie: "Transformers",
-                    time: "11:45 AM - 02:30 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 3,
-                    name: "Hall 3",
-                    movie: "Fast X",
-                    time: "01:15 PM - 03:30 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 4,
-                    name: "Hall 4",
-                    movie: "The Little Mermaid",
-                    time: "02:00 PM - 03:45 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 5,
-                    name: "Hall 5",
-                    movie: "FREE",
-                    time: "",
-                    status: "free"
-                },
-                {
-                    id: 6,
-                    name: "Hall 6",
-                    movie: "FREE",
-                    time: "",
-                    status: "free"
-                }
-            ]
-        },
-        pavilion: {
-            stats: {
-                shows: 35,
-                orders: 280,
-                seats: 950,
-                revenue: 22500
-            },
-            chart: {
-                labels: ['John Wick 4', 'Guardians 3', 'Ant-Man 3', 'Super Mario Bros'],
-                data: [35, 30, 25, 28]
-            },
-            shows: [
-                {
-                    title: "John Wick 4",
-                    genre: "action",
-                    shows: 5,
-                    image: "/Image/movie13.jpg",
-                    tags: ["Hall 1", "English"]
-                },
-                {
-                    title: "Guardians 3",
-                    genre: "action",
-                    shows: 4,
-                    image: "/Image/movie14.jpg",
-                    tags: ["Hall 2", "English"]
-                },
-                {
-                    title: "Ant-Man 3",
-                    genre: "action",
-                    shows: 3,
-                    image: "/Image/movie15.jpg",
-                    tags: ["Hall 3", "English"]
-                },
-                {
-                    title: "Super Mario Bros",
-                    genre: "animation",
-                    shows: 4,
-                    image: "/Image/movie1.jpg",
-                    tags: ["Hall 4", "English"]
-                }
-            ],
-            halls: [
-                {
-                    id: 1,
-                    name: "Hall 1",
-                    movie: "John Wick 4",
-                    time: "10:00 AM - 12:15 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 2,
-                    name: "Hall 2",
-                    movie: "Guardians 3",
-                    time: "11:30 AM - 02:00 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 3,
-                    name: "Hall 3",
-                    movie: "Ant-Man 3",
-                    time: "12:45 PM - 02:45 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 4,
-                    name: "Hall 4",
-                    movie: "Super Mario Bros",
-                    time: "01:30 PM - 03:15 PM",
-                    status: "occupied"
-                },
-                {
-                    id: 5,
-                    name: "Hall 5",
-                    movie: "FREE",
-                    time: "",
-                    status: "free"
-                },
-                {
-                    id: 6,
-                    name: "Hall 6",
-                    movie: "Maintenance",
-                    time: "",
-                    status: "maintenance"
-                }
-            ]
-        }
-    };
+            error: function (xhr, status, error) {
+                console.error('AJAX Error loading cinemas:', error);
+                showError('Network error loading cinemas');
+            }
+        });
+    }
 
     // Initialize chart
-    let bookingsChart;
     function initChart() {
         const ctx = document.getElementById('bookingsChart').getContext('2d');
         bookingsChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: locationData.setapak.chart.labels,
+                labels: [],
                 datasets: [{
-                    label: 'Booking Percentage',
-                    data: locationData.setapak.chart.data,
+                    label: 'Total Shows',
+                    data: [],
                     backgroundColor: '#ff5b66',
                     borderColor: '#ff5b66',
                     borderWidth: 1
@@ -500,15 +191,12 @@
                 scales: {
                     y: {
                         beginAtZero: true,
-                        max: 40,
                         grid: {
                             color: 'rgba(255, 255, 255, 0.1)'
                         },
                         ticks: {
                             color: 'rgba(255, 255, 255, 0.7)',
-                            callback: function (value) {
-                                return value + '%';
-                            }
+                            stepSize: 1
                         }
                     },
                     x: {
@@ -516,101 +204,300 @@
                             display: false
                         },
                         ticks: {
-                            color: 'rgba(255, 255, 255, 0.7)'
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            maxRotation: 45,
+                            minRotation: 45
                         }
                     }
                 },
                 plugins: {
                     legend: {
                         display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function (context) {
+                                return context[0].label;
+                            },
+                            label: function (context) {
+                                return 'Shows: ' + context.parsed.y;
+                            }
+                        }
                     }
                 }
             }
         });
     }
 
-    // Update all data based on location selection
+    // Update all data based on cinema selection
     function updateLocation() {
-        const location = document.getElementById('locationSelect').value;
-        const data = locationData[location];
-
-        // Update stats
-        document.getElementById('totalShows').textContent = data.stats.shows;
-        document.getElementById('totalOrders').textContent = data.stats.orders;
-        document.getElementById('totalSeats').textContent = data.stats.seats;
-        document.getElementById('totalRevenue').textContent = 'RM ' + data.stats.revenue.toLocaleString();
-
-        // Update chart
-        bookingsChart.data.labels = data.chart.labels;
-        bookingsChart.data.datasets[0].data = data.chart.data;
-        bookingsChart.update();
-
-        // Update shows
-        updateShowsList(data.shows);
-
-        // Update halls
-        updateHallsStatus(data.halls);
+        const cinemaId = document.getElementById('locationSelect').value;
+        currentCinemaId = parseInt(cinemaId);
+        loadDashboardData();
 
         // Reset filter to "All"
         document.getElementById('showsFilter').value = 'all';
     }
 
+    // Load all dashboard data
+    function loadDashboardData() {
+        if (!currentCinemaId) {
+            showError('No cinema selected');
+            return;
+        }
+
+        loadStats();
+        loadMovieShows();
+        loadAvailableGenres();
+        loadRunningShows('all');
+        loadHallStatus();
+    }
+
+    // Load dashboard statistics
+    function loadStats() {
+        $.ajax({
+            type: "POST",
+            url: "Dashboard.aspx/GetDashboardStats",
+            data: JSON.stringify({ cinemaId: currentCinemaId }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                try {
+                    const dashboardStats = JSON.parse(response.d);
+                    if (dashboardStats.error) {
+                        console.error('Error loading stats:', dashboardStats.error);
+                        showError('Failed to load statistics: ' + dashboardStats.error);
+                        return;
+                    }
+
+                    // Update stats display with proper number formatting
+                    document.getElementById('totalShows').textContent = dashboardStats.totalShows || 0;
+                    document.getElementById('totalOrders').textContent = dashboardStats.totalOrders || 0;
+                    document.getElementById('totalSeats').textContent = dashboardStats.totalSeats || 0;
+
+                    const revenue = parseFloat(dashboardStats.totalRevenue) || 0;
+                    document.getElementById('totalRevenue').textContent = 'RM ' + revenue.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                } catch (e) {
+                    console.error('Error parsing stats data:', e);
+                    showError('Error processing statistics data');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error loading stats:', error);
+                showError('Network error loading statistics');
+            }
+        });
+    }
+
+    // Load movie show counts for chart
+    function loadMovieShows() {
+        $.ajax({
+            type: "POST",
+            url: "Dashboard.aspx/GetMovieShowCounts",
+            data: JSON.stringify({ cinemaId: currentCinemaId }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                try {
+                    const movieShows = JSON.parse(response.d);
+                    if (movieShows.error) {
+                        console.error('Error loading movie shows:', movieShows.error);
+                        showError('Failed to load movie shows: ' + movieShows.error);
+                        return;
+                    }
+
+                    // Update chart
+                    const labels = movieShows.map(item => item.title);
+                    const chartData = movieShows.map(item => item.showCount);
+
+                    bookingsChart.data.labels = labels;
+                    bookingsChart.data.datasets[0].data = chartData;
+                    bookingsChart.update();
+
+                    if (movieShows.length === 0) {
+                        // Show message when no data
+                        bookingsChart.data.labels = ['No Data'];
+                        bookingsChart.data.datasets[0].data = [0];
+                        bookingsChart.update();
+                    }
+                } catch (e) {
+                    console.error('Error parsing movie shows data:', e);
+                    showError('Error processing movie shows data');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error loading movie shows:', error);
+                showError('Network error loading movie shows');
+            }
+        });
+    }
+
+    // Load available genres for filtering
+    function loadAvailableGenres() {
+        console.log('Loading available genres for cinema:', currentCinemaId);
+
+        $.ajax({
+            type: "POST",
+            url: "Dashboard.aspx/GetAvailableGenres",
+            data: JSON.stringify({ cinemaId: currentCinemaId }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                console.log('Genres response:', response);
+                try {
+                    const genres = JSON.parse(response.d);
+                    if (genres.error) {
+                        console.error('Error loading genres:', genres.error);
+                        return;
+                    }
+
+                    const genreSelect = document.getElementById('showsFilter');
+                    if (!genreSelect) {
+                        console.error('showsFilter element not found');
+                        return;
+                    }
+
+                    // Keep "All Movies" option and clear others
+                    genreSelect.innerHTML = '<option value="all">All Movies</option>';
+
+                    // Add genres from database
+                    genres.forEach(genre => {
+                        const option = document.createElement('option');
+                        option.value = genre.toLowerCase();
+                        option.textContent = genre;
+                        genreSelect.appendChild(option);
+                    });
+
+                    console.log('Loaded genres:', genres);
+                } catch (e) {
+                    console.error('Error parsing genres data:', e, 'Response:', response);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error loading genres:', error, 'Status:', status);
+            }
+        });
+    }
+
+    // Load running shows
+    function loadRunningShows(genre) {
+        if (typeof genre === 'undefined') genre = 'all';
+
+        console.log('Loading running shows for cinema:', currentCinemaId, 'genre:', genre);
+
+        $.ajax({
+            type: "POST",
+            url: "Dashboard.aspx/GetRunningShows",
+            data: JSON.stringify({ cinemaId: currentCinemaId, genre: genre }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                console.log('Running shows response:', response);
+                try {
+                    const shows = JSON.parse(response.d);
+                    if (shows.error) {
+                        console.error('Error loading running shows:', shows.error);
+                        showError('Failed to load running shows: ' + shows.error);
+                        return;
+                    }
+
+                    console.log('Parsed shows data:', shows);
+                    updateShowsList(shows);
+                } catch (e) {
+                    console.error('Error parsing running shows data:', e, 'Response:', response);
+                    showError('Error processing running shows data');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error loading running shows:', error, 'Status:', status, 'Response:', xhr.responseText);
+                showError('Network error loading running shows');
+            }
+        });
+    }
+
+    // Load hall status
+    function loadHallStatus() {
+        $.ajax({
+            type: "POST",
+            url: "Dashboard.aspx/GetHallStatus",
+            data: JSON.stringify({ cinemaId: currentCinemaId }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+                try {
+                    const halls = JSON.parse(response.d);
+                    if (halls.error) {
+                        console.error('Error loading hall status:', halls.error);
+                        showError('Failed to load hall status: ' + halls.error);
+                        return;
+                    }
+
+                    updateHallsStatus(halls);
+                } catch (e) {
+                    console.error('Error parsing hall status data:', e);
+                    showError('Error processing hall status data');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('AJAX Error loading hall status:', error);
+                showError('Network error loading hall status');
+            }
+        });
+    }
+
     // Update running shows list
     function updateShowsList(shows) {
         const showsList = document.getElementById('runningShowsList');
+        console.log('Updating shows list with:', shows);
+
+        if (!showsList) {
+            console.error('runningShowsList element not found');
+            return;
+        }
+
         showsList.innerHTML = '';
+
+        if (!shows || shows.length === 0) {
+            showsList.innerHTML = '<div class="no-shows"><i class="fas fa-info-circle"></i> No shows found for selected criteria</div>';
+            return;
+        }
 
         shows.forEach(show => {
             const showItem = document.createElement('div');
             showItem.className = 'show-item';
+
+            // Handle image path more robustly
+            let imageSrc = '/Image/default-movie.jpg'; // Default fallback
+            if (show.image && show.image.trim() !== '') {
+                imageSrc = show.image;
+            }
+
             showItem.innerHTML = `
-                <div class="show-poster">
-                    <img src="${show.image}" alt="${show.title}" />
+            <div class="show-poster">
+                <img src="${imageSrc}" alt="${show.title}" 
+                     onerror="this.src='/Image/default-movie.jpg'; this.onerror=null;" />
+            </div>
+            <div class="show-details">
+                <h4 class="show-title">${show.title || 'Unknown Movie'}</h4>
+                <div class="show-tags">
+                    <span class="tag hall">${show.hallName || 'TBA'}</span>
+                    <span class="tag language">${show.genre || 'Unknown'}</span>
                 </div>
-                <div class="show-details">
-                    <h4 class="show-title">${show.title}</h4>
-                    <div class="show-tags">
-                        <span class="tag hall">${show.tags[0]}</span>
-                        <span class="tag language">${show.tags[1]}</span>
-                    </div>
-                </div>
-                <div class="show-count">${show.shows} Shows</div>
-            `;
+            </div>
+            <div class="show-count">${show.shows || 0} Shows</div>
+        `;
             showsList.appendChild(showItem);
         });
     }
 
+
     // Filter running shows by genre
     function filterRunningShows() {
-        const location = document.getElementById('locationSelect').value;
         const genre = document.getElementById('showsFilter').value;
-        const shows = locationData[location].shows;
-        const showsList = document.getElementById('runningShowsList');
-
-        showsList.innerHTML = '';
-
-        const filteredShows = genre === 'all'
-            ? shows
-            : shows.filter(show => show.genre === genre);
-
-        filteredShows.forEach(show => {
-            const showItem = document.createElement('div');
-            showItem.className = 'show-item';
-            showItem.innerHTML = `
-                <div class="show-poster">
-                    <img src="${show.image}" alt="${show.title}" />
-                </div>
-                <div class="show-details">
-                    <h4 class="show-title">${show.title}</h4>
-                    <div class="show-tags">
-                        <span class="tag hall">${show.tags[0]}</span>
-                        <span class="tag language">${show.tags[1]}</span>
-                    </div>
-                </div>
-                <div class="show-count">${show.shows} Shows</div>
-            `;
-            showsList.appendChild(showItem);
-        });
+        loadRunningShows(genre);
     }
 
     // Update halls status
@@ -618,19 +505,24 @@
         const hallGrid = document.getElementById('hallStatusGrid');
         hallGrid.innerHTML = '';
 
+        if (halls.length === 0) {
+            hallGrid.innerHTML = '<div class="no-halls">No halls found for this cinema</div>';
+            return;
+        }
+
         halls.forEach(hall => {
             const hallCard = document.createElement('div');
             hallCard.className = `hall-card ${hall.status}`;
             hallCard.innerHTML = `
-                    <h4>${hall.name}</h4>
-                    <div class="movie-info">
-                        <span class="movie-title">${hall.movie}</span>
-                        ${hall.time ? `<span class="show-time">${hall.time}</span>` : ''}
-                    </div>
-                    <div class="status-indicator"></div>
-                `;
+            <h4>${hall.name}</h4>
+            <div class="movie-info">
+                <span class="movie-title">${hall.movie}</span>
+                ${hall.time ? `<span class="show-time">${hall.time}</span>` : ''}
+            </div>
+            <div class="status-indicator"></div>
+        `;
 
-            // Updated click event to redirect to hall.aspx
+            // Click event to redirect to hall.aspx
             hallCard.addEventListener('click', function () {
                 window.location.href = 'Hall.aspx';
             });
@@ -639,14 +531,51 @@
         });
     }
 
-    // Initialize the page
-    document.addEventListener('DOMContentLoaded', function () {
-        initChart();
-        updateLocation(); // Initialize with Setapak data
-    });
+    // Show error message to user
+    function showError(message) {
+        console.error('Dashboard Error:', message);
+
+        // Create a more visible error display
+        const existingError = document.querySelector('.error-message');
+        if (existingError) {
+            existingError.remove();
+        }
+
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+
+        const container = document.querySelector('.dashboard-container');
+        container.insertBefore(errorDiv, container.firstChild);
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            if (errorDiv.parentNode) {
+                errorDiv.remove();
+            }
+        }, 5000);
+    }
 </script>
 
 <style>
+
+    .no-halls {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 20px;
+        font-style: italic;
+        grid-column: 1 / -1;
+    }
+
+    .error-message {
+        background-color: rgba(255, 91, 102, 0.1);
+        border: 1px solid var(--primary-red);
+        color: var(--primary-red);
+        padding: 10px;
+        border-radius: var(--border-radius);
+        margin: 10px 0;
+        text-align: center;
+    }
 
     .dashboard-container {
         display: flex;
@@ -894,7 +823,20 @@
         text-align: right;
         font-weight: 500;
     }
+    .no-shows {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 20px;
+    font-style: italic;
+    }
 
+    .show-poster img {
+        width: 70px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
     /* Hall Status */
     .hall-status {
         background-color: var(--card-bg);

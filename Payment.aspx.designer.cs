@@ -186,33 +186,6 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Label lblSubtotal;
 
         /// <summary>
-        /// divDiscount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divDiscount;
-
-        /// <summary>
-        /// lblVoucherCode control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblVoucherCode;
-
-        /// <summary>
-        /// lblDiscountAmount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblDiscountAmount;
-
-        /// <summary>
         /// lblFinalTotal control.
         /// </summary>
         /// <remarks>

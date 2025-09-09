@@ -22,7 +22,9 @@
                         <asp:Label ID="lblDur" runat="server" CssClass="banner-category" />
                         <br />
                         <asp:Label ID="lblRating" runat="server" CssClass="banner-category" />
-                        <p id="movieDesc">This is a short description of the movie. Add more dynamic text if needed.</p>
+                        <br />
+                        <asp:Label ID="lblDesc" runat="server" CssClass="banner-category" />
+                        
                     </div>
                 </div>
 

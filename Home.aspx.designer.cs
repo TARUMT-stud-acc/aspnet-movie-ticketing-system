@@ -9,25 +9,10 @@
 
 namespace MovieTicketingSystem
 {
+
+
     public partial class Home
     {
-        /// <summary>
-        /// BrowseMoviesBtn control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button BrowseMoviesBtn;
-
-        /// <summary>
-        /// JoinForumBtn control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button JoinForumBtn;
 
         /// <summary>
         /// BookTicket1 control.
@@ -39,15 +24,6 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Button BookTicket1;
 
         /// <summary>
-        /// ViewDetails1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button ViewDetails1;
-
-        /// <summary>
         /// BookTicket2 control.
         /// </summary>
         /// <remarks>
@@ -55,15 +31,6 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button BookTicket2;
-
-        /// <summary>
-        /// ViewDetails2 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button ViewDetails2;
 
         /// <summary>
         /// BookTicket3 control.
@@ -75,15 +42,6 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.WebControls.Button BookTicket3;
 
         /// <summary>
-        /// ViewDetails3 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button ViewDetails3;
-
-        /// <summary>
         /// BookTicket4 control.
         /// </summary>
         /// <remarks>
@@ -91,15 +49,6 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button BookTicket4;
-
-        /// <summary>
-        /// ViewDetails4 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button ViewDetails4;
 
         /// <summary>
         /// NotifyMe1 control.
@@ -163,7 +112,5 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button WriteReviewBtn;
-
-
     }
-} 
+}
