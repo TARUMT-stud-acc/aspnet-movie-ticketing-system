@@ -457,6 +457,21 @@ namespace MovieTicketingSystem
             Panel commentsPanel = (Panel)item.FindControl("CommentsPanel");
             if (commentsPanel != null)
             {
+                // Ensure the comments are rebound when opening
+                if (!commentsPanel.Visible)
+                {
+                    HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+                    int postId;
+                    if (postIdField != null && int.TryParse(postIdField.Value, out postId))
+                    {
+                        Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+                        if (commentsRepeater != null)
+                        {
+                            commentsRepeater.DataSource = GetPostComments(postId);
+                            commentsRepeater.DataBind();
+                        }
+                    }
+                }
                 commentsPanel.Visible = !commentsPanel.Visible;
             }
         }

@@ -62,6 +62,7 @@
                 <asp:Repeater ID="PostsRepeater" runat="server" OnItemCommand="PostsRepeater_ItemCommand">
                     <ItemTemplate>
                         <div class="post-item" data-post-id='<%# Eval("PostID") %>'>
+                    <asp:HiddenField ID="PostIdHidden" runat="server" Value='<%# Eval("PostID") %>' />
                     <div class="post-header">
                         <div class="post-author">
                             <div class="author-avatar"><%# GetInitials(Eval("AuthorName")) %></div>
@@ -74,6 +75,7 @@
                     <div class="post-content">
                         <h4><%# Eval("Title") %></h4>
                         <div class="post-text"><%# Eval("Content") %></div>
+                        <asp:Image ID="PostImage" runat="server" ImageUrl='<%# Eval("ImagePath") %>' Visible='<%# !string.IsNullOrEmpty(Eval("ImagePath") as string) %>' CssClass="post-image" />
                         <div class="post-hashtags">
                             <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>' OnItemCommand="PostHashtags_ItemCommand">
                                 <ItemTemplate>
