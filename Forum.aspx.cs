@@ -412,6 +412,24 @@ namespace MovieTicketingSystem
             }
         }
 
+        protected void PostsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
+        {
+            if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+            {
+                HiddenField postIdField = (HiddenField)e.Item.FindControl("PostIdHidden");
+                Repeater commentsRepeater = (Repeater)e.Item.FindControl("CommentsRepeater");
+                if (postIdField != null && commentsRepeater != null)
+                {
+                    int postId;
+                    if (int.TryParse(postIdField.Value, out postId))
+                    {
+                        commentsRepeater.DataSource = GetPostComments(postId);
+                        commentsRepeater.DataBind();
+                    }
+                }
+            }
+        }
+
         private void TogglePostLike(int postID)
         {
             int currentUserID = GetCurrentUserID();

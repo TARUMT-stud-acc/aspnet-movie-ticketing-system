@@ -59,7 +59,7 @@
             <!-- Posts Section -->
             <div class="posts-section">
                 <h3>Recent Discussions</h3>
-                <asp:Repeater ID="PostsRepeater" runat="server" OnItemCommand="PostsRepeater_ItemCommand">
+                <asp:Repeater ID="PostsRepeater" runat="server" OnItemCommand="PostsRepeater_ItemCommand" OnItemDataBound="PostsRepeater_ItemDataBound">
                     <ItemTemplate>
                         <div class="post-item" data-post-id='<%# Eval("PostID") %>'>
                     <asp:HiddenField ID="PostIdHidden" runat="server" Value='<%# Eval("PostID") %>' />
@@ -108,7 +108,7 @@
                     </div>
                     <asp:Panel ID="CommentsPanel" runat="server">
                     <div class="comments-section" style="display:block;">
-                        <asp:Repeater ID="CommentsRepeater" runat="server" DataSource='<%# GetPostComments(Eval("PostID")) %>'>
+                        <asp:Repeater ID="CommentsRepeater" runat="server">
                             <ItemTemplate>
                                 <div class="comment-item" data-comment-id='<%# Eval("CommentID") %>'>
                                     <div class="comment-header">
