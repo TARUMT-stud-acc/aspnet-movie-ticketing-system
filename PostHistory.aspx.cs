@@ -713,6 +713,58 @@ namespace MovieTicketingSystem
             return posts;
         }
         #endregion
+
+        #region Helper Methods for Data Binding
+        public string GetTimeAgo(object dateObj)
+        {
+            if (dateObj == null || dateObj == DBNull.Value)
+                return "Unknown";
+
+            DateTime date = Convert.ToDateTime(dateObj);
+            TimeSpan timeSpan = DateTime.Now - date;
+
+            if (timeSpan.TotalDays >= 1)
+                return $"{(int)timeSpan.TotalDays} day(s) ago";
+            else if (timeSpan.TotalHours >= 1)
+                return $"{(int)timeSpan.TotalHours} hour(s) ago";
+            else if (timeSpan.TotalMinutes >= 1)
+                return $"{(int)timeSpan.TotalMinutes} minute(s) ago";
+            else
+                return "Just now";
+        }
+
+        public string GetImageHTML(object imagePathObj)
+        {
+            if (imagePathObj == null || imagePathObj == DBNull.Value || string.IsNullOrEmpty(imagePathObj.ToString()))
+                return "";
+
+            string imagePath = imagePathObj.ToString();
+            if (string.IsNullOrEmpty(imagePath))
+                return "";
+
+            return $"<div class='post-image-container'><img src='{imagePath}' alt='Post Image' class='post-image-display' /></div>";
+        }
+
+        public string GetHashtagsHTML(object hashtagsObj)
+        {
+            if (hashtagsObj == null || hashtagsObj == DBNull.Value)
+                return "";
+
+            List<string> hashtags = hashtagsObj as List<string>;
+            if (hashtags == null || hashtags.Count == 0)
+                return "";
+
+            string html = "";
+            foreach (string hashtag in hashtags)
+            {
+                if (!string.IsNullOrEmpty(hashtag))
+                {
+                    html += $"<span class='hashtag'>#{hashtag}</span> ";
+                }
+            }
+            return html;
+        }
+        #endregion
     }
 
     public class UserPost
