@@ -374,12 +374,7 @@ function savePostEdit() {
         return;
     }
 
-    // Create hidden form and submit
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = window.location.href;
-
-    // Add hidden fields
+    // Collect fields to submit through the existing ASP.NET form
     const fields = {
         'editPostId': postId,
         'editTitle': title,
@@ -388,20 +383,7 @@ function savePostEdit() {
         'editStatus': status,
         'removeImage': removeImage
     };
-
-    for (const [name, value] of Object.entries(fields)) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        input.value = value;
-        form.appendChild(input);
-        console.log('Added field:', name, '=', value);
-    }
-
-    console.log('Submitting form...');
-    // Add to page and submit
-    document.body.appendChild(form);
-    form.submit();
+    submitThroughAspNetForm(fields);
 }
 
 function createImageContainer(postCard) {
@@ -443,25 +425,31 @@ function setupImagePreview() {
 
 function deletePost() {
     const postId = document.getElementById('deleteModal').getAttribute('data-delete-post-id');
-    
     console.log('Deleting post:', postId);
+    submitThroughAspNetForm({ deletePostId: postId });
+}
 
-    // Create hidden form and submit
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = window.location.href;
-
-    // Add hidden field for post ID
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = 'deletePostId';
-    input.value = postId;
-    form.appendChild(input);
-
-    console.log('Submitting delete form...');
-    // Add to page and submit
-    document.body.appendChild(form);
-    form.submit();
+// Submit helper that posts via the existing ASP.NET WebForms form so ViewState/EventValidation are included
+function submitThroughAspNetForm(fields) {
+    const aspForm = document.querySelector('form');
+    if (!aspForm) {
+        console.error('Cannot find ASP.NET form to submit');
+        return;
+    }
+    // Remove any previous temp inputs
+    aspForm.querySelectorAll('input[data-temp-field="true"]').forEach(el => el.remove());
+    // Append hidden inputs
+    Object.entries(fields).forEach(([name, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        input.setAttribute('data-temp-field', 'true');
+        aspForm.appendChild(input);
+        console.log('Added field:', name, '=', value);
+    });
+    // Submit
+    aspForm.submit();
 }
 
 // Test functions - Make sure they're globally accessible
