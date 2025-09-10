@@ -5,15 +5,26 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
+using System.Data.SqlClient;
+using System.Configuration;
 
 namespace MovieTicketingSystem
 {
     public partial class Payment : System.Web.UI.Page
     {
+        // Connection string from web.config
+        private string connectionString = ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
+
         private DateTime PaymentStartTime
         {
             get
             {
+                // Use session-based payment time limit instead of ViewState
+                if (Session["PaymentTimeLimit"] != null)
+                {
+                    return (DateTime)Session["PaymentTimeLimit"];
+                }
+                // Fallback if session is null
                 if (ViewState["PaymentStartTime"] == null)
                     ViewState["PaymentStartTime"] = DateTime.Now;
                 return (DateTime)ViewState["PaymentStartTime"];
@@ -23,28 +34,6 @@ namespace MovieTicketingSystem
                 ViewState["PaymentStartTime"] = value;
             }
         }
-
-        private void GenerateBookingId()
-        {
-            // Generate a unique booking ID based on current date and time
-            string datePart = DateTime.Now.ToString("yyyyMMdd");
-            string timePart = DateTime.Now.ToString("HHmmss");
-            Random random = new Random();
-            string randomPart = random.Next(100, 999).ToString();
-
-            string bookingId = $"BK{datePart}{randomPart}";
-            lblBookingId.Text = bookingId;
-
-            // Store booking ID in ViewState for later use
-            ViewState["BookingId"] = bookingId;
-        }
-
-        protected void BtnCancelBooking_Click(object sender, EventArgs e)
-        {
-            string paymentDetails = "canceled";
-            ShowPaymentResult("canceled", ViewState["BookingId"].ToString(), paymentDetails, ViewState["FinalTotal"].ToString());
-        }
-
 
         private string SelectedPaymentMethod
         {
@@ -62,11 +51,16 @@ namespace MovieTicketingSystem
         {
             if (!IsPostBack)
             {
-                // Initialize payment start time
-                PaymentStartTime = DateTime.Now;
+                // Check if PaymentTimeLimit exists in session
+                if (Session["PaymentTimeLimit"] == null)
+                {
+                    // If no payment time limit set, redirect back
+                    Response.Redirect("MovieList.aspx");
+                    return;
+                }
 
-                // Load booking details from query string
-                LoadBookingDetails();
+                // Load booking details from database using BookingID
+                LoadBookingDetailsFromDB();
 
                 // Populate bank options
                 PopulateBankOptions();
@@ -74,6 +68,156 @@ namespace MovieTicketingSystem
             RegisterCountdownScript();
             // Always check if payment time has expired
             CheckPaymentTimeout();
+        }
+
+        private void LoadBookingDetailsFromDB()
+        {
+            // Get BookingID from query string
+            string bookingIdStr = Request.QueryString["bookingID"];
+            System.Diagnostics.Debug.WriteLine(bookingIdStr);
+            if (string.IsNullOrEmpty(bookingIdStr))
+            {
+                Response.Redirect("MovieList.aspx");
+                return;
+            }
+
+            if (!int.TryParse(bookingIdStr, out int bookingId))
+            {
+                Response.Redirect("MovieList.aspx");
+                return;
+            }
+
+            // Get selected seats from session
+            List<string> selectedSeats = Session["SelectedSeats"] as List<string>;
+            if (selectedSeats == null || selectedSeats.Count == 0)
+            {
+                System.Diagnostics.Debug.WriteLine("No selected seats found in session");
+                Response.Redirect("MovieList.aspx");
+                return;
+            }
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Corrected query with proper joins and added HallName
+                    string query = @"
+                        SELECT 
+                            b.BookingID,
+                            b.TotalPrice,
+                            b.adultCount,
+                            b.childCount,
+                            b.BookingDate,
+                            m.Title as MovieTitle,
+                            m.PosterUrl,
+                            c.Name as CinemaName,
+                            h.HallName,
+                            c.Location as CinemaLocation,
+                            s.ShowtimeDate,
+                            s.Price
+                        FROM Bookings b
+                        INNER JOIN Showtimes s ON b.ShowtimeID = s.ShowtimeID
+                        INNER JOIN Movies m ON s.MovieID = m.MovieID
+                        INNER JOIN Halls h ON s.HallID = h.HallID
+                        INNER JOIN Cinemas c ON h.CinemaID = c.CinemaID
+                        WHERE b.BookingID = @BookingID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@BookingID", bookingId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                var bookingDetails = new BookingDetailsFromDB
+                                {
+                                    BookingID = Convert.ToInt32(reader["BookingID"]),
+                                    TotalPrice = Convert.ToDecimal(reader["TotalPrice"]),
+                                    AdultCount = Convert.ToInt32(reader["adultCount"]),
+                                    ChildCount = Convert.ToInt32(reader["childCount"]),
+                                    BookingDate = Convert.ToDateTime(reader["BookingDate"]),
+                                    MovieTitle = reader["MovieTitle"].ToString(),
+                                    PosterUrl = reader["PosterUrl"].ToString(),
+                                    CinemaName = reader["CinemaName"].ToString(),
+                                    HallName = reader["HallName"].ToString(),
+                                    CinemaLocation = reader["CinemaLocation"].ToString(),
+                                    ShowtimeDate = Convert.ToDateTime(reader["ShowtimeDate"]),
+                                    Price = Convert.ToDecimal(reader["Price"])
+                                };
+
+                                // Set booking ID display
+                                lblBookingId.Text = $"BK{bookingDetails.BookingID:D6}";
+
+                                // Set movie information
+                                lblMovieTitle.Text = bookingDetails.MovieTitle;
+                                lblCinemaName.Text = $"{bookingDetails.CinemaName} - {bookingDetails.HallName}";
+                                lblShowDate.Text = bookingDetails.ShowtimeDate.ToString("dddd, dd MMMM yyyy");
+                                lblShowTime.Text = bookingDetails.ShowtimeDate.ToString("h:mm tt");
+
+                                // Display seats from session
+                                var sortedSeats = selectedSeats.OrderBy(s => s[0]).ThenBy(s => int.Parse(s.Substring(1))).ToList();
+                                lblSelectedSeats.Text = string.Join(", ", sortedSeats);
+
+                                // Calculate pricing based on ticket price and discount
+                                decimal adultPrice = bookingDetails.Price;
+                                decimal childElderlyPrice = bookingDetails.Price * 0.8m; // 20% discount
+
+                                // Show pricing breakdown
+                                if (bookingDetails.AdultCount > 0)
+                                {
+                                    divAdultTickets.Visible = true;
+                                    lblAdultQuantity.Text = bookingDetails.AdultCount.ToString();
+                                    lblAdultPrice.Text = adultPrice.ToString("F2");
+                                    lblAdultTotal.Text = (bookingDetails.AdultCount * adultPrice).ToString("F2");
+                                }
+
+                                if (bookingDetails.ChildCount > 0)
+                                {
+                                    divChildElderlyTickets.Visible = true;
+                                    lblChildElderlyQuantity.Text = bookingDetails.ChildCount.ToString();
+                                    lblChildElderlyPrice.Text = childElderlyPrice.ToString("F2");
+                                    lblChildElderlyTotal.Text = (bookingDetails.ChildCount * childElderlyPrice).ToString("F2");
+                                }
+
+                                // Calculate totals
+                                decimal calculatedSubtotal = (bookingDetails.AdultCount * adultPrice) + (bookingDetails.ChildCount * childElderlyPrice);
+                                decimal finalTotal = bookingDetails.TotalPrice; // Use the stored total price which includes any discounts
+
+                                lblSubtotal.Text = calculatedSubtotal.ToString("F2");
+                                lblFinalTotal.Text = finalTotal.ToString("F2");
+
+                                // Store values for processing
+                                ViewState["FinalTotal"] = finalTotal;
+                                ViewState["BookingID"] = bookingDetails.BookingID;
+                                ViewState["BookingDetails"] = bookingDetails;
+                                ViewState["SelectedSeats"] = selectedSeats; // Store seats in ViewState for later use
+
+                                System.Diagnostics.Debug.WriteLine($"Loaded booking {bookingDetails.BookingID} for movie {bookingDetails.MovieTitle}");
+                            }
+                            else
+                            {
+                                // Booking not found
+                                System.Diagnostics.Debug.WriteLine($"Booking {bookingId} not found in database");
+                                Session["ErrorMessage"] = "Sorry, This booking is invalid. Please try again later.";
+
+                                // Redirect to error page
+                                Response.Redirect("~/error.aspx");
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading booking details: {ex.Message}");
+                Session["ErrorMessage"] = "Sorry, This booking is invalid. Please try again later.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+            }
         }
 
         private void PopulateBankOptions()
@@ -87,111 +231,19 @@ namespace MovieTicketingSystem
             rblBankOptions.Items.Add(new ListItem("AmBank", "ambank"));
         }
 
-        private void LoadBookingDetails()
+        protected void BtnCancelBooking_Click(object sender, EventArgs e)
         {
-            // Get parameters from query string
-            string movieId = Request.QueryString["movieId"];
-            string date = Request.QueryString["date"];
-            string cinemaId = Request.QueryString["cinemaId"];
-            string showtimeId = Request.QueryString["showtimeId"];
-            string seats = Request.QueryString["seats"];
-            string adultCount = Request.QueryString["adult"];
-            string childElderlyCount = Request.QueryString["childElderly"];
-            string voucherCode = Request.QueryString["voucher"];
-            string discountAmount = Request.QueryString["discount"];
-
-            if (string.IsNullOrEmpty(movieId) || string.IsNullOrEmpty(seats))
-            {
-                Response.Redirect("SeatSelection.aspx");
-                return;
-            }
-
-            // Generate and set booking ID
-            GenerateBookingId();
-
-            // Load movie, cinema, and showtime details
-            var movie = GetMovieById(int.Parse(movieId));
-            var cinema = GetCinemaById(int.Parse(cinemaId));
-            var showtime = GetShowtimeById(int.Parse(showtimeId));
-
-            if (movie != null && cinema != null && showtime != null)
-            {
-                // Set booking details
-                lblMovieTitle.Text = movie.Title;
-                lblCinemaName.Text = cinema.TheaterName;
-                lblShowDate.Text = DateTime.Parse(date).ToString("dddd, dd MMMM yyyy");
-                lblShowTime.Text = showtime.ShowTime;
-
-                // Process seats - all seats are now regular seats
-                var selectedSeats = seats.Split(',').ToList();
-
-                // Display seats
-                lblSelectedSeats.Text = string.Join(", ", selectedSeats.OrderBy(s => s[0]).ThenBy(s => int.Parse(s.Substring(1))));
-
-                // Calculate pricing
-                decimal ticketPrice = decimal.Parse(showtime.Price);
-                decimal adultPrice = ticketPrice;
-                decimal childElderlyPrice = ticketPrice * 0.8m;
-
-                int adults = int.Parse(adultCount ?? "0");
-                int childElderly = int.Parse(childElderlyCount ?? "0");
-
-                // Show pricing breakdown
-                if (adults > 0)
-                {
-                    divAdultTickets.Visible = true;
-                    lblAdultQuantity.Text = adults.ToString();
-                    lblAdultPrice.Text = adultPrice.ToString("F2");
-                    lblAdultTotal.Text = (adults * adultPrice).ToString("F2");
-                }
-
-                if (childElderly > 0)
-                {
-                    divChildElderlyTickets.Visible = true;
-                    lblChildElderlyQuantity.Text = childElderly.ToString();
-                    lblChildElderlyPrice.Text = childElderlyPrice.ToString("F2");
-                    lblChildElderlyTotal.Text = (childElderly * childElderlyPrice).ToString("F2");
-                }
-
-                // Calculate totals - removed couple seat calculations
-                decimal subtotal = (adults * adultPrice) + (childElderly * childElderlyPrice);
-                decimal discount = decimal.Parse(discountAmount ?? "0");
-                decimal finalTotal = subtotal - discount;
-
-                lblSubtotal.Text = subtotal.ToString("F2");
-
-                if (discount > 0)
-                {
-                    divDiscount.Visible = true;
-                    lblVoucherCode.Text = voucherCode;
-                    lblDiscountAmount.Text = discount.ToString("F2");
-                }
-
-                lblFinalTotal.Text = finalTotal.ToString("F2");
-
-                // Store values for processing - FIXED: Using serializable class instead of anonymous type
-                ViewState["FinalTotal"] = finalTotal;
-                ViewState["BookingDetails"] = new BookingDetails
-                {
-                    MovieId = movieId,
-                    Date = date,
-                    CinemaId = cinemaId,
-                    ShowtimeId = showtimeId,
-                    Seats = seats,
-                    AdultCount = adults,
-                    ChildElderlyCount = childElderly,
-                    VoucherCode = voucherCode,
-                    Discount = discount,
-                    Total = finalTotal
-                };
-            }
+            string paymentDetails = "canceled";
+            ShowPaymentResult("canceled", ViewState["BookingID"].ToString(), paymentDetails, ViewState["FinalTotal"].ToString());
         }
 
         private void RegisterCountdownScript()
         {
-            // Calculate remaining time on server-side
-            TimeSpan elapsed = DateTime.Now - PaymentStartTime;
-            TimeSpan remaining = TimeSpan.FromMinutes(5) - elapsed;
+            // Get payment time limit from session
+            DateTime paymentTimeLimit = (DateTime)Session["PaymentTimeLimit"];
+
+            // Calculate remaining time based on session payment time limit
+            TimeSpan remaining = paymentTimeLimit - DateTime.Now;
 
             if (remaining.TotalSeconds <= 0)
             {
@@ -242,7 +294,7 @@ namespace MovieTicketingSystem
                     document.getElementById('{lblCountdown.ClientID}').style.color = '#ff4444';
                     document.getElementById('{lblCountdown.ClientID}').style.fontWeight = 'bold';
                 }}
-            }}, (timeLeft - 60) * 1000);
+            }}, Math.max(0, (timeLeft - 60) * 1000));
         </script>";
 
             ClientScript.RegisterStartupScript(this.GetType(), "countdownScript", countdownScript, false);
@@ -298,7 +350,7 @@ namespace MovieTicketingSystem
         {
             // Generate QR code data with payment information
             decimal amount = (decimal)ViewState["FinalTotal"];
-            string bookingId = ViewState["BookingId"].ToString();
+            string bookingId = ViewState["BookingID"].ToString();
 
             // Create QR code content (you can format this according to your payment gateway requirements)
             string qrContent = $"PAY:{amount}:BOOKING:{bookingId}:CINEMA_PAYMENT";
@@ -402,11 +454,7 @@ namespace MovieTicketingSystem
             // Simulate payment processing time
             System.Threading.Thread.Sleep(2000);
 
-            // For demo purposes, randomly simulate success/failure (90% success rate)
-            Random random = new Random();
-            bool paymentSuccess = random.Next(1, 11) <= 9; // 90% success rate
-
-            var bookingDetails = (BookingDetails)ViewState["BookingDetails"];
+            bool paymentSuccess = true;
             string paymentDetails = "";
 
             // Store payment method specific details
@@ -426,13 +474,301 @@ namespace MovieTicketingSystem
 
             if (paymentSuccess)
             {
+                // Insert payment record and update booking status in database
+                int paymentId = InsertPaymentRecord(paymentDetails);
+                UpdateBookingPaymentStatus(true, paymentDetails);
+
                 // Show success modal
-                ShowPaymentResult("success", ViewState["BookingId"].ToString(), paymentDetails, ViewState["FinalTotal"].ToString());
+                ShowPaymentResult("success", ViewState["BookingID"].ToString(), paymentDetails, ViewState["FinalTotal"].ToString());
             }
             else
             {
                 // Show failure modal
-                ShowPaymentResult("failed", ViewState["BookingId"].ToString(), paymentDetails, ViewState["FinalTotal"].ToString());
+                ShowPaymentResult("failed", ViewState["BookingID"].ToString(), paymentDetails, ViewState["FinalTotal"].ToString());
+            }
+        }
+
+        private int InsertPaymentRecord(string paymentMethod)
+        {
+            int paymentId = 0;
+            try
+            {
+                int bookingId = (int)ViewState["BookingID"];
+                decimal amount = (decimal)ViewState["FinalTotal"];
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"INSERT INTO Payment (BookingID, Amount, PaymentDate, PaymentMethod)
+                                   OUTPUT INSERTED.PaymentID
+                                   VALUES (@BookingID, @Amount, @PaymentDate, @PaymentMethod)";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@BookingID", bookingId);
+                        cmd.Parameters.AddWithValue("@Amount", amount);
+                        cmd.Parameters.AddWithValue("@PaymentDate", DateTime.Now);
+                        cmd.Parameters.AddWithValue("@PaymentMethod", paymentMethod);
+
+                        paymentId = (int)cmd.ExecuteScalar();
+
+                        System.Diagnostics.Debug.WriteLine($"Inserted payment record {paymentId} for booking {bookingId} with amount {amount}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Session["ErrorMessage"] = "Sorry, There is some error on the payment update. We will fix that as soon as possible.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+                System.Diagnostics.Debug.WriteLine($"Error inserting payment record: {ex.Message}");
+            }
+            return paymentId;
+        }
+
+        private void UpdateBookingPaymentStatus(bool paymentSuccess, string paymentMethod)
+        {
+            try
+            {
+                int bookingId = (int)ViewState["BookingID"];
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    string query = @"UPDATE Bookings 
+                                   SET Status = @Status
+                                   WHERE BookingID = @BookingID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@Status", paymentSuccess ? "Completed" : "Canceled");
+                        cmd.Parameters.AddWithValue("@BookingID", bookingId);
+
+                        cmd.ExecuteNonQuery();
+
+                        System.Diagnostics.Debug.WriteLine($"Updated booking {bookingId} payment status to {(paymentSuccess ? "Paid" : "Failed")}");
+                    }
+                }
+
+                if (paymentSuccess)
+                {
+                    // Update seat status from Locked to Booked
+                    UpdateSeatStatusToBooked(bookingId);
+
+                    CreateTickets(bookingId);
+                    // Clear session data after successful payment
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating payment status: {ex.Message}");
+                Session["ErrorMessage"] = "Sorry, some error occur while updating payment status. We will fix that as soon as possible.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+            }
+        }
+
+        private void CreateTickets(int bookingId)
+        {
+            try
+            {
+                // Get selected seats and booking details from ViewState
+                List<string> selectedSeats = ViewState["SelectedSeats"] as List<string>;
+                BookingDetailsFromDB bookingDetails = ViewState["BookingDetails"] as BookingDetailsFromDB;
+
+                if (selectedSeats == null || selectedSeats.Count == 0 || bookingDetails == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("No seats or booking details found to create tickets");
+                    return;
+                }
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Get the ShowtimeID for this booking first
+                    string getShowtimeQuery = "SELECT ShowtimeID FROM Bookings WHERE BookingID = @BookingID";
+                    int showtimeId = 0;
+
+                    using (SqlCommand cmd = new SqlCommand(getShowtimeQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@BookingID", bookingId);
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            showtimeId = Convert.ToInt32(result);
+                        }
+                    }
+
+                    if (showtimeId > 0)
+                    {
+                        // Calculate prices
+                        decimal adultPrice = bookingDetails.Price;
+                        decimal childPrice = bookingDetails.Price * 0.8m; // 20% discount for children
+
+                        int adultTicketsCreated = 0;
+                        int childTicketsCreated = 0;
+                        int totalTicketsCreated = 0;
+
+                        // Create tickets for each seat
+                        foreach (string seatNo in selectedSeats)
+                        {
+                            // Get the SeatID from SeatSchedule table
+                            string getSeatIdQuery = @"SELECT seatID FROM SeatSchedule 
+                                                     WHERE ShowtimeID = @ShowtimeID AND SeatNo = @SeatNo";
+
+                            string seatId = null;
+                            using (SqlCommand seatCmd = new SqlCommand(getSeatIdQuery, conn))
+                            {
+                                seatCmd.Parameters.AddWithValue("@ShowtimeID", showtimeId);
+                                seatCmd.Parameters.AddWithValue("@SeatNo", seatNo);
+                                var seatResult = seatCmd.ExecuteScalar();
+                                if (seatResult != null)
+                                {
+                                    seatId = seatResult.ToString();
+                                }
+                            }
+
+                            if (!string.IsNullOrEmpty(seatId))
+                            {
+                                // Determine ticket type and price based on adult/child count
+                                string ticketType;
+                                decimal ticketPrice;
+
+                                if (adultTicketsCreated < bookingDetails.AdultCount)
+                                {
+                                    ticketType = "Adult";
+                                    ticketPrice = adultPrice;
+                                    adultTicketsCreated++;
+                                }
+                                else if (childTicketsCreated < bookingDetails.ChildCount)
+                                {
+                                    ticketType = "Child";
+                                    ticketPrice = childPrice;
+                                    childTicketsCreated++;
+                                }
+                                else
+                                {
+                                    // Fallback - shouldn't happen if seat count matches ticket count
+                                    ticketType = "Adult";
+                                    ticketPrice = adultPrice;
+                                }
+
+                                // Insert ticket record
+                                string insertTicketQuery = @"INSERT INTO Ticket (BookingID, SeatID, Price, Type)
+                                                            VALUES (@BookingID, @SeatID, @Price, @Type)";
+
+                                using (SqlCommand ticketCmd = new SqlCommand(insertTicketQuery, conn))
+                                {
+                                    ticketCmd.Parameters.AddWithValue("@BookingID", bookingId);
+                                    ticketCmd.Parameters.AddWithValue("@SeatID", seatId);
+                                    ticketCmd.Parameters.AddWithValue("@Price", ticketPrice);
+                                    ticketCmd.Parameters.AddWithValue("@Type", ticketType);
+
+                                    int rowsAffected = ticketCmd.ExecuteNonQuery();
+                                    if (rowsAffected > 0)
+                                    {
+                                        totalTicketsCreated++;
+                                        System.Diagnostics.Debug.WriteLine($"Created {ticketType} ticket for seat {seatNo} (SeatID: {seatId}) with price {ticketPrice:F2}");
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Could not find SeatID for seat {seatNo} in showtime {showtimeId}");
+                            }
+                        }
+
+                        System.Diagnostics.Debug.WriteLine($"Successfully created {totalTicketsCreated} tickets for booking {bookingId} ({adultTicketsCreated} Adult, {childTicketsCreated} Child)");
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Could not find ShowtimeID for booking {bookingId}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Session["ErrorMessage"] = "Sorry, Error occur during ticket creation. We will fix it as soon as possible.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+                System.Diagnostics.Debug.WriteLine($"Error creating tickets: {ex.Message}");
+            }
+        }
+
+
+        private void UpdateSeatStatusToBooked(int bookingId)
+        {
+            try
+            {
+                // Get selected seats from ViewState (stored during LoadBookingDetailsFromDB)
+                List<string> selectedSeats = ViewState["SelectedSeats"] as List<string>;
+                if (selectedSeats == null || selectedSeats.Count == 0)
+                {
+                    System.Diagnostics.Debug.WriteLine("No seats found in ViewState to update");
+                    return;
+                }
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Get the ShowtimeID for this booking first
+                    string getShowtimeQuery = "SELECT ShowtimeID FROM Bookings WHERE BookingID = @BookingID";
+                    int showtimeId = 0;
+
+                    using (SqlCommand cmd = new SqlCommand(getShowtimeQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@BookingID", bookingId);
+                        var result = cmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            showtimeId = Convert.ToInt32(result);
+                        }
+                    }
+
+                    if (showtimeId > 0)
+                    {
+                        // Update each seat from session to booked status
+                        int updatedSeats = 0;
+                        foreach (string seatNo in selectedSeats)
+                        {
+                            string updateSeatQuery = @"UPDATE SeatSchedule 
+                                                     SET Status = 'Booked', 
+                                                         lockedBy = NULL, 
+                                                         lockedAt = NULL
+                                                     WHERE ShowtimeID = @ShowtimeID 
+                                                     AND SeatNo = @SeatNo";
+
+                            using (SqlCommand updateCmd = new SqlCommand(updateSeatQuery, conn))
+                            {
+                                updateCmd.Parameters.AddWithValue("@ShowtimeID", showtimeId);
+                                updateCmd.Parameters.AddWithValue("@SeatNo", seatNo);
+                                int rowsAffected = updateCmd.ExecuteNonQuery();
+                                updatedSeats += rowsAffected;
+                            }
+                        }
+
+                        System.Diagnostics.Debug.WriteLine($"Updated {updatedSeats} seats to booked status for booking {bookingId}");
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Could not find ShowtimeID for booking {bookingId}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Session["ErrorMessage"] = "Sorry, Error occur during update seat to booked. We will fix it as soon as possible.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+                System.Diagnostics.Debug.WriteLine($"Error updating seat status: {ex.Message}");
             }
         }
 
@@ -448,7 +784,7 @@ namespace MovieTicketingSystem
             {
                 case "success":
                     lblSuccessTitle.Text = "Payment Successful!";
-                    lblSuccessBookingId.Text = bookingId;
+                    lblSuccessBookingId.Text = $"BK{bookingId.PadLeft(6, '0')}";
                     lblSuccessPaymentMethod.Text = paymentMethod;
                     lblSuccessAmount.Text = $"RM {amount}";
                     lblSuccessMessage.Text = "Your booking has been confirmed. You will receive a confirmation email shortly.";
@@ -481,7 +817,7 @@ namespace MovieTicketingSystem
 
                 case "failed":
                     lblFailedTitle.Text = "Payment Failed";
-                    lblFailedBookingId.Text = bookingId;
+                    lblFailedBookingId.Text = $"BK{bookingId.PadLeft(6, '0')}";
                     lblFailedPaymentMethod.Text = paymentMethod;
                     lblFailedMessage.Text = "Unfortunately, your payment could not be processed.";
                     lblFailedNote.Text = "Please try again with a different payment method or contact customer support if the problem persists.";
@@ -499,7 +835,7 @@ namespace MovieTicketingSystem
                 case "timeout":
                     lblTimeoutTitle.Text = "Payment Timeout";
                     lblTimeoutMessage.Text = "Your payment session has expired due to inactivity.";
-                    lblTimeoutNote.Text = "For security reasons, payment sessions are limited to 5 minutes. Please start a new booking to continue.";
+                    lblTimeoutNote.Text = "For security reasons, payment sessions are limited to 10 minutes. Please start a new booking to continue.";
                     btnModalAction.Text = "Start Over";
 
                     // Show timeout modal, hide others
@@ -509,6 +845,8 @@ namespace MovieTicketingSystem
 
                     // Set button command for postback
                     btnModalAction.CommandName = "Timeout";
+
+                    // Clear session data on timeout
                     break;
             }
         }
@@ -521,81 +859,53 @@ namespace MovieTicketingSystem
             {
                 case "Success":
                 case "Timeout":
-
                     // Redirect to home page
                     Response.Redirect("MovieList.aspx");
                     break;
                 case "Retry":
                     Response.Redirect("MovieList.aspx");
                     break;
-
             }
         }
 
         private void CheckPaymentTimeout()
         {
-            TimeSpan elapsed = DateTime.Now - PaymentStartTime;
-            if (elapsed.TotalMinutes >= 5)
+            // Check if session payment time limit exists
+            if (Session["PaymentTimeLimit"] == null)
+            {
+                ShowPaymentResult("timeout", "", "", "");
+                return;
+            }
+
+            DateTime paymentTimeLimit = (DateTime)Session["PaymentTimeLimit"];
+
+            if (DateTime.Now >= paymentTimeLimit)
             {
                 // Show timeout modal instead of redirect
                 ShowPaymentResult("timeout", "", "", "");
             }
         }
-
-        #region Helper Methods
-        private Movie GetMovieById(int movieId)
-        {
-            var movies = new List<Movie>
-            {
-                new Movie { MovieId = 1, Title = "Avengers", Category = "Action", Language = "English", Rating = "P13", PosterUrl = "img/advPos.jpg", BanUrl = "img/advPos.jpg" },
-                new Movie { MovieId = 2, Title = "My Puppy", Category = "Comedy", Language = "Malay", Rating = "P13", PosterUrl = "img/ivePos.jpeg", BanUrl = "img/iveban.jpg" },
-                new Movie { MovieId = 3, Title = "Journey", Category = "Drama", Language = "Chinese", Rating = "P13", PosterUrl = "img/tokPos.jpg", BanUrl = "img/iveban.jpg" }
-            };
-
-            return movies.FirstOrDefault(m => m.MovieId == movieId);
-        }
-
-        private Cinema GetCinemaById(int cinemaId)
-        {
-            var cinemas = new List<Cinema>
-            {
-                new Cinema { TheaterId = 1, TheaterName = "GSC Pavilion KL", Location = "Pavilion Kuala Lumpur" },
-                new Cinema { TheaterId = 2, TheaterName = "TGV Sunway Pyramid", Location = "Sunway Pyramid" },
-                new Cinema { TheaterId = 3, TheaterName = "GSC Mid Valley", Location = "Mid Valley Megamall" },
-                new Cinema { TheaterId = 4, TheaterName = "TGV KLCC", Location = "Suria KLCC" }
-            };
-
-            return cinemas.FirstOrDefault(c => c.TheaterId == cinemaId);
-        }
-
-        private Showtime GetShowtimeById(int showtimeId)
-        {
-            var showtimes = new List<Showtime>
-            {
-                new Showtime { ShowtimeId = 1, ShowTime = "2:00 PM", Price = "15.00" },
-                new Showtime { ShowtimeId = 2, ShowTime = "5:00 PM", Price = "18.00" },
-                new Showtime { ShowtimeId = 3, ShowTime = "8:00 PM", Price = "20.00" },
-                new Showtime { ShowtimeId = 4, ShowTime = "10:30 PM", Price = "18.00" },
-                new Showtime { ShowtimeId = 5, ShowTime = "1:30 PM", Price = "14.00" },
-                new Showtime { ShowtimeId = 6, ShowTime = "4:30 PM", Price = "17.00" },
-                new Showtime { ShowtimeId = 7, ShowTime = "7:30 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 8, ShowTime = "10:00 PM", Price = "17.00" },
-                new Showtime { ShowtimeId = 9, ShowTime = "12:00 PM", Price = "13.00" },
-                new Showtime { ShowtimeId = 10, ShowTime = "3:00 PM", Price = "16.00" },
-                new Showtime { ShowtimeId = 11, ShowTime = "6:00 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 12, ShowTime = "9:00 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 13, ShowTime = "1:00 PM", Price = "16.00" },
-                new Showtime { ShowtimeId = 14, ShowTime = "4:00 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 15, ShowTime = "7:00 PM", Price = "22.00" },
-                new Showtime { ShowtimeId = 16, ShowTime = "9:45 PM", Price = "20.00" }
-            };
-
-            return showtimes.FirstOrDefault(s => s.ShowtimeId == showtimeId);
-        }
-        #endregion
     }
 
-    // FIXED: Added [Serializable] attribute to make it compatible with ViewState
+    // Database booking details class
+    [Serializable]
+    public class BookingDetailsFromDB
+    {
+        public int BookingID { get; set; }
+        public decimal TotalPrice { get; set; }
+        public int AdultCount { get; set; }
+        public int ChildCount { get; set; }
+        public DateTime BookingDate { get; set; }
+        public string MovieTitle { get; set; }
+        public string PosterUrl { get; set; }
+        public string CinemaName { get; set; }
+        public string HallName { get; set; }
+        public string CinemaLocation { get; set; }
+        public DateTime ShowtimeDate { get; set; }
+        public decimal Price { get; set; }
+    }
+
+    // Keep these for backward compatibility if needed elsewhere
     [Serializable]
     public class BookingDetails
     {
@@ -611,7 +921,6 @@ namespace MovieTicketingSystem
         public decimal Total { get; set; }
     }
 
-    // Helper classes
     [Serializable]
     public class Movie
     {
@@ -622,7 +931,19 @@ namespace MovieTicketingSystem
         public string Rating { get; set; }
         public string PosterUrl { get; set; }
         public string BanUrl { get; set; }
-
         public string Duration { get; set; }
     }
 }
+
+[Serializable]
+    public class Movie
+    {
+        public int MovieId { get; set; }
+        public string Title { get; set; }
+        public string Category { get; set; }
+        public string Language { get; set; }
+        public string Rating { get; set; }
+        public string PosterUrl { get; set; }
+        public string BanUrl { get; set; }
+        public string Duration { get; set; }
+    }

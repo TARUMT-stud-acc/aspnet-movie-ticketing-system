@@ -4,12 +4,18 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Data.SqlClient;
+using System.Data;
+using System.Configuration;
 using static MovieTicketingSystem.MovieList;
 
 namespace MovieTicketingSystem
 {
     public partial class SeatSelection : System.Web.UI.Page
     {
+        // Connection string from web.config
+        private string connectionString = ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
+
         private List<string> SelectedSeats
         {
             get
@@ -110,6 +116,9 @@ namespace MovieTicketingSystem
         {
             if (!IsPostBack)
             {
+                // Clean up expired seat locks before loading
+                CleanupExpiredSeatLocks();
+
                 LoadBookingDetails();
                 GenerateSeats();
                 UpdatePricingDisplay();
@@ -144,68 +153,119 @@ namespace MovieTicketingSystem
             }
         }
 
+        private void CleanupExpiredSeatLocks()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"UPDATE SeatSchedule 
+                                   SET Status = 'Available', 
+                                       lockedBy = NULL, 
+                                       lockedAt = NULL
+                                   WHERE Status = 'Locked' 
+                                   AND lockedAt < @ExpiryTime";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        // Set expiry time to 10 minutes ago
+                        cmd.Parameters.AddWithValue("@ExpiryTime", DateTime.Now.AddMinutes(-10));
+
+                        int rowsUpdated = cmd.ExecuteNonQuery();
+                        System.Diagnostics.Debug.WriteLine($"Released {rowsUpdated} expired seat locks");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Sorry, there is an error while cleaning up expired seat locks. Please try again later.";
+                lblError.Visible = true;
+                System.Diagnostics.Debug.WriteLine("Error cleaning up expired seat locks: " + ex.Message);
+            }
+        }
+
         private void LoadBookingDetails()
         {
-            // Get parameters from query string
-            string movieId = Request.QueryString["movieId"];
-            string date = Request.QueryString["date"];
-            string cinemaId = Request.QueryString["cinemaId"];
-            string showtimeId = Request.QueryString["showtimeId"];
+            // Get showtimeId from the query string
+            string showtimeIdStr = Request.QueryString["showtimeId"];
 
-            if (string.IsNullOrEmpty(movieId) || string.IsNullOrEmpty(date) ||
-                string.IsNullOrEmpty(cinemaId) || string.IsNullOrEmpty(showtimeId))
+            if (string.IsNullOrEmpty(showtimeIdStr) || !int.TryParse(showtimeIdStr, out int showtimeId))
             {
-                Response.Redirect("movieDetails.aspx");
+                Session["ErrorMessage"] = "Sorry, This show time is invalid. Please try again later.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
                 return;
             }
 
-            // Load movie details (hardcoded for now)
-            var movie = GetMovieById(int.Parse(movieId));
-            var cinema = GetCinemaById(int.Parse(cinemaId));
-            var showtime = GetShowtimeById(int.Parse(showtimeId));
+            // Load all booking details using the single showtimeId
+            var bookingDetails = GetBookingDetailsByShowtimeId(showtimeId);
 
-            if (movie != null && cinema != null && showtime != null)
+            if (bookingDetails != null)
             {
                 // Set movie information
-                imgMoviePoster.ImageUrl = movie.PosterUrl;
-                lblMovieTitle.Text = movie.Title;
-                lblCinemaName.Text = cinema.TheaterName;
-                lblShowDate.Text = DateTime.Parse(date).ToString("dddd, dd MMMM yyyy");
-                lblShowTime.Text = showtime.ShowTime;
-                lblTicketPrice.Text = showtime.Price;
+                imgMoviePoster.ImageUrl = bookingDetails.PosterUrl;
+                lblMovieTitle.Text = bookingDetails.MovieTitle;
+                lblCinemaName.Text = bookingDetails.CinemaName;
+                lblShowDate.Text = bookingDetails.ShowtimeDate.ToString("dddd, dd MMMM yyyy");
+                lblShowTime.Text = bookingDetails.ShowtimeDate.ToString("h:mm tt");
+                lblTicketPrice.Text = bookingDetails.Price.ToString("F2");
 
                 // Store ticket prices for calculations
-                if (decimal.TryParse(showtime.Price, out decimal price))
-                {
-                    AdultTicketPrice = price;
-                    ChildElderlyTicketPrice = price * 0.8m; // 20% discount for child/elderly/disabled
+                AdultTicketPrice = bookingDetails.Price;
+                ChildElderlyTicketPrice = bookingDetails.Price * 0.8m; // 20% discount
 
-                    // Set pricing labels
-                    lblAdultPrice.Text = AdultTicketPrice.ToString("F2");
-                    lblChildElderlyPrice.Text = ChildElderlyTicketPrice.ToString("F2");
+                // Set pricing labels
+                lblAdultPrice.Text = AdultTicketPrice.ToString("F2");
+                lblChildElderlyPrice.Text = ChildElderlyTicketPrice.ToString("F2");
 
-                    // Set pricing display labels
-                    lblAdultPriceDisplay.Text = AdultTicketPrice.ToString("F2");
-                    lblChildElderlyPriceDisplay.Text = ChildElderlyTicketPrice.ToString("F2");
-                }
+                // Set pricing display labels
+                lblAdultPriceDisplay.Text = AdultTicketPrice.ToString("F2");
+                lblChildElderlyPriceDisplay.Text = ChildElderlyTicketPrice.ToString("F2");
+            }
+            else
+            {
+                Session["ErrorMessage"] = "Sorry, This show time is invalid. Please try again later.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
             }
         }
 
         private void GenerateSeats()
         {
             phSeatGrid.Controls.Clear();
-            string[] rows = { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" };
-            var occupiedSeats = GetOccupiedSeats();
+            var seatStatuses = GetSeatStatuses(); // Load from database
+            System.Diagnostics.Debug.WriteLine($"[GenerateSeats] Just fetched seats. Count is: {seatStatuses.Count}");
+            int currentUserId = GetCurrentUserId();
+            System.Diagnostics.Debug.WriteLine($"Getting seat status");
+            if (seatStatuses.Count == 0)
+            {
+                phSeatGrid.Controls.Add(new Label
+                {
+                    Text = "No seats available for this showtime.",
+                    CssClass = "no-seats-message"
+                });
+                return;
+            }
 
-            // JavaScript for seat interaction - FIXED VERSION
+            // JavaScript for seat interaction
             ClientScript.RegisterClientScriptBlock(this.GetType(), "SeatScript", @"
 function handleSeatClick(seatNumber) {
     __doPostBack('seat_' + seatNumber, '');
 }", true);
 
-            for (int rowIndex = 0; rowIndex < rows.Length; rowIndex++)
+            // Group seats by row (assuming seat numbers like A01, A02, B01, B02, etc.)
+            var seatsByRow = seatStatuses
+                .Where(s => !string.IsNullOrEmpty(s.SeatNo) && s.SeatNo.Length >= 2)
+                .GroupBy(s => s.SeatNo[0]) // Group by first character (row letter)
+                .OrderBy(g => g.Key) // Sort rows alphabetically
+                .ToList();
+
+            foreach (var rowGroup in seatsByRow)
             {
-                string rowLetter = rows[rowIndex];
+                string rowLetter = rowGroup.Key.ToString();
 
                 // Add row label
                 phSeatGrid.Controls.Add(new Label
@@ -214,44 +274,139 @@ function handleSeatClick(seatNumber) {
                     CssClass = "row-label"
                 });
 
-                for (int seatNum = 1; seatNum <= 8; seatNum++)
+                // Sort seats within the row by seat number
+                var seatsInRow = rowGroup.OrderBy(s => s.SeatNo).ToList();
+
+                foreach (var seatInfo in seatsInRow)
                 {
-                    string seatNumber = $"{rowLetter}{seatNum}";
-                    bool isOccupied = occupiedSeats.Contains(seatNumber);
+                    string seatNumber = seatInfo.SeatNo;
                     bool isSelected = SelectedSeats.Contains(seatNumber);
 
-                    if (isOccupied)
+                    // Extract seat number for display (e.g., "01" from "A01")
+                    string displayNumber = seatNumber.Length > 1 ? seatNumber.Substring(1) : seatNumber;
+
+                    if (seatInfo.SeatStatus == "Booked")
                     {
+                        // Permanently occupied
                         phSeatGrid.Controls.Add(new Label
                         {
-                            Text = seatNum.ToString(),
-                            CssClass = "seat occupied"
+                            Text = displayNumber,
+                            CssClass = "seat occupied",
+                            ToolTip = $"Seat {seatNumber} - Booked"
+                        });
+                    }
+                    else if (seatInfo.SeatStatus == "Locked" && seatInfo.LockedBy != currentUserId)
+                    {
+                        // Locked by another user
+                        phSeatGrid.Controls.Add(new Label
+                        {
+                            Text = displayNumber,
+                            CssClass = "seat occupied",
+                            ToolTip = $"Seat {seatNumber} - Temporarily unavailable"
                         });
                     }
                     else
                     {
+                        // Available or locked by current user
                         string seatClass = isSelected ? "seat selected" : "seat available";
 
-                        // FIXED: Simplified the seat button creation
                         LinkButton seat = new LinkButton
                         {
-                            Text = seatNum.ToString(),
+                            Text = displayNumber,
                             ID = $"seat_{seatNumber}",
                             CssClass = seatClass,
-                            OnClientClick = $"handleSeatClick('{seatNumber}'); return false;"
+                            OnClientClick = $"handleSeatClick('{seatNumber}'); return false;",
+                            ToolTip = $"Seat {seatNumber}"
                         };
-
-                        // ALTERNATIVE APPROACH: Use server-side click event instead
-                        // seat.Click += (s, e) => HandleSeatSelection(seatNumber);
 
                         phSeatGrid.Controls.Add(seat);
                     }
                 }
 
+                // Add aisle separator after each row
                 phSeatGrid.Controls.Add(new Label { CssClass = "aisle" });
             }
+
             UpdateSummary();
         }
+
+
+        private List<SeatInformation> GetSeatStatuses()
+        {
+            var seatStatuses = new List<SeatInformation>();
+            string showtimeId = Request.QueryString["showtimeId"];
+
+            if (string.IsNullOrEmpty(showtimeId))
+            {
+                System.Diagnostics.Debug.WriteLine("ShowtimeId is null or empty");
+                return seatStatuses;
+            }
+
+            if (!int.TryParse(showtimeId, out int parsedShowtimeId))
+            {
+                System.Diagnostics.Debug.WriteLine($"Invalid ShowtimeId format: {showtimeId}");
+                return seatStatuses;
+            }
+
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    System.Diagnostics.Debug.WriteLine("Database connection opened successfully");
+
+                    // Updated query to include SeatID
+                    string query = @"SELECT SeatID, SeatNo, Status, lockedBy, lockedAt
+                                   FROM SeatSchedule 
+                                   WHERE ShowtimeID = @ShowtimeId
+                                   ORDER BY SeatNo"; // Order by SeatNo for consistent display
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ShowtimeId", int.Parse(showtimeId));
+                        System.Diagnostics.Debug.WriteLine($"Querying for ShowtimeID: {showtimeId}");
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            int rowCount = 0;
+                            while (reader.Read())
+                            {
+                                rowCount++;
+                                var seatInfo = new SeatInformation
+                                {
+                                    SeatID = reader["SeatID"]?.ToString() ?? "", // Add SeatID
+                                    SeatNo = reader["SeatNo"]?.ToString() ?? "",
+                                    SeatStatus = reader["Status"]?.ToString() ?? "",
+                                    LockedBy = reader["lockedBy"] != DBNull.Value ? Convert.ToInt32(reader["lockedBy"]) : 0,
+
+                                    LockedAt = reader["lockedAt"] != DBNull.Value ?
+                                              Convert.ToDateTime(reader["lockedAt"]) : (DateTime?)null
+                                };
+
+                                seatStatuses.Add(seatInfo);
+                                System.Diagnostics.Debug.WriteLine($"Found seat: ID={seatInfo.SeatID}, No={seatInfo.SeatNo}, Status={seatInfo.SeatStatus}");
+                            }
+                            System.Diagnostics.Debug.WriteLine($"Total seats found: {rowCount}");
+
+                        }
+                    }
+                    System.Diagnostics.Debug.WriteLine("Database operations completed");
+                }
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Sorry, we are unable to load seats right now. Please try again later.";
+                lblError.Visible = true;
+                System.Diagnostics.Debug.WriteLine("Error loading seat statuses: " + ex.Message);
+
+            }
+
+            System.Diagnostics.Debug.WriteLine($"Passing seat status - Count: {seatStatuses.Count}");
+            System.Diagnostics.Debug.WriteLine("Method completed normally");
+            return seatStatuses;
+        }
+
 
         private void UpdatePricingDisplay()
         {
@@ -261,7 +416,7 @@ function handleSeatClick(seatNumber) {
                 divNoSeatsMessage.Visible = true;
                 divPricingBreakdown.Visible = false;
                 divFinalTotal.Visible = false;
-                divDiscountRow.Visible = false;
+
             }
             else
             {
@@ -295,9 +450,6 @@ function handleSeatClick(seatNumber) {
                 // Update totals
                 UpdateTotals();
             }
-
-            // Update voucher display
-            UpdateVoucherDisplay();
         }
 
         private void PopulateDropdowns(int maxSeats)
@@ -352,93 +504,6 @@ function handleSeatClick(seatNumber) {
             lblFinalTotal.Text = finalTotal.ToString("F2");
         }
 
-        private void UpdateVoucherDisplay()
-        {
-            if (VoucherDiscount > 0)
-            {
-                divDiscountRow.Visible = true;
-                lblDiscountCode.Text = AppliedVoucherCode;
-                lblDiscountAmount.Text = VoucherDiscount.ToString("F2");
-                btnRemoveVoucher.Visible = true;
-            }
-            else
-            {
-                divDiscountRow.Visible = false;
-                btnRemoveVoucher.Visible = false;
-            }
-        }
-
-        protected void BtnApplyVoucher_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrWhiteSpace(txtVoucherCode.Text))
-            {
-                string voucherCode = txtVoucherCode.Text.Trim().ToUpper();
-                var voucher = ValidateVoucher(voucherCode);
-
-                if (voucher != null)
-                {
-                    AppliedVoucherCode = voucherCode;
-
-                    // Calculate discount based on voucher type
-                    decimal subtotal = (AdultSeatCount * AdultTicketPrice) + (ChildElderlySeatCount * ChildElderlyTicketPrice);
-
-                    if (voucher.DiscountType == "PERCENTAGE")
-                    {
-                        VoucherDiscount = subtotal * (voucher.DiscountValue / 100);
-                        if (voucher.MaxDiscount > 0 && VoucherDiscount > voucher.MaxDiscount)
-                        {
-                            VoucherDiscount = voucher.MaxDiscount;
-                        }
-                    }
-                    else // FIXED_AMOUNT
-                    {
-                        VoucherDiscount = Math.Min(voucher.DiscountValue, subtotal);
-                    }
-
-                    // Update UI
-                    lblVoucherMessage.Text = $"Voucher applied! Discount: RM {VoucherDiscount:F2}";
-                    lblVoucherMessage.CssClass = "voucher-success";
-                    lblVoucherMessage.Visible = true;
-                }
-                else
-                {
-                    // Invalid voucher
-                    lblVoucherMessage.Text = "Invalid voucher code or voucher has expired.";
-                    lblVoucherMessage.CssClass = "voucher-error";
-                    lblVoucherMessage.Visible = true;
-                }
-            }
-
-            GenerateSeats(); // Regenerate seats after voucher change
-            UpdatePricingDisplay();
-            UpdateSummary();
-        }
-
-        protected void BtnRemoveVoucher_Click(object sender, EventArgs e)
-        {
-            AppliedVoucherCode = "";
-            VoucherDiscount = 0;
-            txtVoucherCode.Text = "";
-            lblVoucherMessage.Visible = false;
-
-            GenerateSeats(); // Regenerate seats after voucher change
-            UpdatePricingDisplay();
-            UpdateSummary();
-        }
-
-        private VoucherInfo ValidateVoucher(string voucherCode)
-        {
-            // Hardcoded vouchers for demo - replace with database query
-            var vouchers = new List<VoucherInfo>
-            {
-                new VoucherInfo { Code = "SAVE10", DiscountType = "PERCENTAGE", DiscountValue = 10, MaxDiscount = 20, ExpiryDate = DateTime.Now.AddMonths(1) },
-                new VoucherInfo { Code = "WELCOME5", DiscountType = "FIXED_AMOUNT", DiscountValue = 5, MaxDiscount = 0, ExpiryDate = DateTime.Now.AddMonths(2) },
-                new VoucherInfo { Code = "STUDENT15", DiscountType = "PERCENTAGE", DiscountValue = 15, MaxDiscount = 25, ExpiryDate = DateTime.Now.AddMonths(3) },
-                new VoucherInfo { Code = "NEWUSER", DiscountType = "FIXED_AMOUNT", DiscountValue = 8, MaxDiscount = 0, ExpiryDate = DateTime.Now.AddMonths(1) }
-            };
-
-            return vouchers.FirstOrDefault(v => v.Code == voucherCode && v.ExpiryDate > DateTime.Now);
-        }
 
         protected void DdlPricing_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -490,44 +555,252 @@ function handleSeatClick(seatNumber) {
 
         private void HandleSeatSelection(string seatNumber)
         {
-            var currentSeats = SelectedSeats; // Get current state
+            var currentSeats = SelectedSeats;
+            int currentUserId = GetCurrentUserId();
+
+            System.Diagnostics.Debug.WriteLine("You have selected " + seatNumber);
 
             if (currentSeats.Contains(seatNumber))
             {
-                currentSeats.Remove(seatNumber); // Deselect
+                
+                currentSeats.Remove(seatNumber);
 
-                // Reset pricing counts when seats are deselected
+                // Reset pricing counts proportionally
                 var newRegularCount = currentSeats.Count;
-                if (AdultSeatCount + ChildElderlySeatCount > newRegularCount)
+                int totalCurrent = AdultSeatCount + ChildElderlySeatCount;
+
+                if (totalCurrent > newRegularCount && totalCurrent > 0)
                 {
-                    // Proportionally reduce the counts
-                    int totalCurrent = AdultSeatCount + ChildElderlySeatCount;
-                    if (totalCurrent > 0)
-                    {
-                        AdultSeatCount = (int)Math.Round((double)AdultSeatCount / totalCurrent * newRegularCount);
-                        ChildElderlySeatCount = newRegularCount - AdultSeatCount;
-                    }
-                    else
-                    {
-                        AdultSeatCount = 0;
-                        ChildElderlySeatCount = 0;
-                    }
+                    AdultSeatCount = (int)Math.Round((double)AdultSeatCount / totalCurrent * newRegularCount);
+                    ChildElderlySeatCount = newRegularCount - AdultSeatCount;
+                }
+                else
+                {
+                    AdultSeatCount = 0;
+                    ChildElderlySeatCount = 0;
                 }
             }
             else
             {
-                if (currentSeats.Count < 8) // Max 8 seats
+                if (currentSeats.Count < 8)
                 {
-                    currentSeats.Add(seatNumber); // Select
-
-                    // Auto-assign new seats to adult by default
-                    AdultSeatCount++;
+                    // ✅ Check again in real-time if seat is already locked by another user
+                    if (IsSeatAvailable(seatNumber))
+                    {
+                       
+                       
+                            currentSeats.Add(seatNumber);
+                            AdultSeatCount++; // Default assignment
+                        
+                    }
+                    else
+                    {
+                        // 🚨 Seat is taken by someone else
+                        ShowSeatTakenAlert(seatNumber); // Implement this method to notify the user (e.g., JavaScript alert or UI update)
+                        return;
+                    }
                 }
             }
 
-            // Update ViewState
+            // Save updated seat selections
             SelectedSeats = currentSeats;
         }
+
+        private bool IsSeatAvailable(string seatNumber)
+        {
+            string showtimeId = Request.QueryString["showtimeId"];
+            int currentUserId = GetCurrentUserId();
+            bool isAvailable = false;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                string query = @"
+            SELECT Status, LockedBy 
+            FROM SeatSchedule 
+            WHERE SeatNo = @SeatNo AND ShowTimeID = @ShowTimeID";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@SeatNo", seatNumber);
+                cmd.Parameters.AddWithValue("@ShowTimeID", int.Parse(showtimeId));
+
+                conn.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        string status = reader["Status"].ToString();
+                        int? lockedBy = reader["LockedBy"] != DBNull.Value
+                                        ? Convert.ToInt32(reader["LockedBy"])
+                                        : (int?)null;
+
+                        // ✅ Available if seat is not locked OR locked by current user
+                        if (status != "Locked" || (status == "Locked" && lockedBy == currentUserId))
+                        {
+                            isAvailable = true;
+                        }
+                    }
+                }
+            }
+
+            return isAvailable;
+        }
+
+
+        private void ShowSeatTakenAlert(string seatNumber)
+        {
+            string message = $"Seat {seatNumber} has just been selected by another user. Please choose a different seat.";
+            string script = $"alert('{message}');";
+            Page.ClientScript.RegisterStartupScript(this.GetType(), "SeatTakenAlert", script, true);
+        }
+
+
+        private bool LockSeat(string seatNumber, int userId)
+        {
+            string showtimeId = Request.QueryString["showtimeId"];
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+
+                    // Check current seat status
+                    string getSeatQuery = @"
+                SELECT Status, LockedBy 
+                FROM SeatSchedule 
+                WHERE ShowtimeID = @ShowtimeId 
+                AND SeatNo = @SeatNo";
+
+                    using (SqlCommand getSeatCmd = new SqlCommand(getSeatQuery, conn))
+                    {
+                        getSeatCmd.Parameters.AddWithValue("@ShowtimeId", int.Parse(showtimeId));
+                        getSeatCmd.Parameters.AddWithValue("@SeatNo", seatNumber);
+
+                        using (SqlDataReader reader = getSeatCmd.ExecuteReader())
+                        {
+                            if (!reader.Read())
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Seat {seatNumber} not found.");
+                                return false;
+                            }
+
+                            string status = reader["Status"].ToString();
+                            int? lockedBy = reader["LockedBy"] != DBNull.Value
+                                            ? Convert.ToInt32(reader["LockedBy"])
+                                            : (int?)null;
+
+                            reader.Close();
+
+                            // Case 1: Seat is available → lock it
+                            if (status == "Available")
+                            {
+                                string lockQuery = @"
+                            UPDATE SeatSchedule 
+                            SET Status = 'Locked', 
+                                LockedBy = @UserId, 
+                                LockedAt = @LockTime
+                            WHERE ShowtimeID = @ShowtimeId 
+                              AND SeatNo = @SeatNo 
+                              AND Status = 'Available'";
+
+                                using (SqlCommand cmd = new SqlCommand(lockQuery, conn))
+                                {
+                                    cmd.Parameters.AddWithValue("@UserId", userId);
+                                    cmd.Parameters.AddWithValue("@LockTime", DateTime.Now);
+                                    cmd.Parameters.AddWithValue("@SeatNo", seatNumber);
+                                    cmd.Parameters.AddWithValue("@ShowtimeId", int.Parse(showtimeId));
+
+                                    int rowsAffected = cmd.ExecuteNonQuery();
+                                    return rowsAffected > 0;
+                                }
+                            }
+                            // Case 2: Seat is locked by the same user → just refresh lock time
+                            else if (status == "Locked" && lockedBy == userId)
+                            {
+                                string refreshQuery = @"
+                            UPDATE SeatSchedule 
+                            SET LockedAt = @LockTime
+                            WHERE ShowtimeID = @ShowtimeId 
+                              AND SeatNo = @SeatNo 
+                              AND LockedBy = @UserId 
+                              AND Status = 'Locked'";
+
+                                using (SqlCommand cmd = new SqlCommand(refreshQuery, conn))
+                                {
+                                    cmd.Parameters.AddWithValue("@UserId", userId);
+                                    cmd.Parameters.AddWithValue("@LockTime", DateTime.Now);
+                                    cmd.Parameters.AddWithValue("@SeatNo", seatNumber);
+                                    cmd.Parameters.AddWithValue("@ShowtimeId", int.Parse(showtimeId));
+
+                                    int rowsAffected = cmd.ExecuteNonQuery();
+                                    return rowsAffected > 0;
+                                }
+                            }
+                            else
+                            {
+                                // Seat is locked by another user
+                                System.Diagnostics.Debug.WriteLine($"Seat {seatNumber} is locked by another user.");
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error locking seat: " + ex.Message);
+                return false;
+            }
+        }
+
+        private void UnlockSeat(string seatNumber)
+        {
+            string showtimeId = Request.QueryString["showtimeId"];
+            int currentUserId = GetCurrentUserId();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"UPDATE SeatSchedule 
+                                   SET Status = 'Available', 
+                                       lockedBy = NULL, 
+                                       lockedAt = NULL
+                                   WHERE ShowtimeID = @ShowtimeId 
+                                   AND SeatNo = @SeatNo 
+                                   AND lockedBy = @UserId";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ShowtimeId", int.Parse(showtimeId));
+                        cmd.Parameters.AddWithValue("@SeatNo", seatNumber);
+                        cmd.Parameters.AddWithValue("@UserId", currentUserId);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Sorry, we are unable to unlock seats right now. Please try again later.";
+                lblError.Visible = true;
+                System.Diagnostics.Debug.WriteLine("Error unlocking seat: " + ex.Message);
+            }
+        }
+
+        private int GetCurrentUserId()
+        {
+            // Check if session has user ID and try to parse it
+            if (Session["UserID"] != null && int.TryParse(Session["UserID"].ToString(), out int userId))
+            {
+                return userId;
+            }
+
+            // Return default user ID if not logged in
+            return 0;
+        }
+
 
         private void UpdateSummary()
         {
@@ -557,16 +830,6 @@ function handleSeatClick(seatNumber) {
             }
         }
 
-        private List<string> GetOccupiedSeats()
-        {
-            // Simulate some occupied seats (replace with database query)
-            return new List<string>
-            {
-                "A3", "A4", "B2", "B6", "C1", "C7", "C8", "D5", "D6",
-                "E2", "E3", "F4", "F5", "G3", "G7", "H1", "H8", "I4", "I5", "J2", "J6", "J7"
-            };
-        }
-
         protected void btnContinue_Click(object sender, EventArgs e)
         {
             if (SelectedSeats.Count == 0)
@@ -581,73 +844,278 @@ function handleSeatClick(seatNumber) {
                 return;
             }
 
-            // Get all parameters
-            string movieId = Request.QueryString["movieId"];
-            string date = Request.QueryString["date"];
-            string cinemaId = Request.QueryString["cinemaId"];
             string showtimeId = Request.QueryString["showtimeId"];
-            string selectedSeats = string.Join(",", SelectedSeats);
+            int CurrentUserID = GetCurrentUserId();
 
-            // Add pricing and voucher information to the redirect
-            string pricingInfo = $"adult={AdultSeatCount}&childElderly={ChildElderlySeatCount}";
-            string voucherInfo = !string.IsNullOrEmpty(AppliedVoucherCode) ? $"&voucher={AppliedVoucherCode}&discount={VoucherDiscount}" : "";
+            List<string> lockedSeats = new List<string>();
+            List<string> failedSeats = new List<string>();
 
-            // Redirect to payment/booking confirmation page
-            Response.Redirect($"payment.aspx?movieId={movieId}&date={date}&cinemaId={cinemaId}&showtimeId={showtimeId}&seats={selectedSeats}&{pricingInfo}{voucherInfo}");
-        }
-
-        #region Helper Methods (Hardcoded Data)
-        private Movie GetMovieById(int movieId)
-        {
-            var movies = new List<Movie>
-           {
-            new Movie { MovieId = 1, Title = "Avengers", Category = "Action", Language = "English", Rating = "PG-13", PosterUrl = "Image/advPos.jpg", BanUrl = "Image/advPos.jpg" , Duration="1h30m"},
-            new Movie { MovieId = 2, Title = "Show What I Have", Category = "Comedy", Language = "Korean", Rating = "PG-13", PosterUrl = "Image/ivePos.jpeg", BanUrl = "Image/iveban.jpg" , Duration="1h30m"},
-            new Movie { MovieId = 3, Title = "Journey", Category = "Drama", Language = "Chinese", Rating = "PG-13", PosterUrl = "Image/tokPos.jpg", BanUrl = "Image/iveban.jpg", Duration="1h30m" }
-        };
-
-            return movies.FirstOrDefault(m => m.MovieId == movieId);
-        }
-
-        private Cinema GetCinemaById(int cinemaId)
-        {
-            var cinemas = new List<Cinema>
+            foreach (var seat in SelectedSeats.ToList())
             {
-                new Cinema { TheaterId = 1, TheaterName = "GSC Pavilion KL", Location = "Pavilion Kuala Lumpur" },
-                new Cinema { TheaterId = 2, TheaterName = "TGV Sunway Pyramid", Location = "Sunway Pyramid" },
-                new Cinema { TheaterId = 3, TheaterName = "GSC Mid Valley", Location = "Mid Valley Megamall" },
-                new Cinema { TheaterId = 4, TheaterName = "TGV KLCC", Location = "Suria KLCC" }
-            };
+                if (LockSeat(seat, CurrentUserID))
+                {
+                    lockedSeats.Add(seat);
+                }
+                else
+                {
+                    failedSeats.Add(seat);
+                }
+            }
 
-            return cinemas.FirstOrDefault(c => c.TheaterId == cinemaId);
+            if (failedSeats.Any())
+            {
+                // rollback
+                foreach (var lockedSeat in lockedSeats)
+                {
+                    UnlockSeat(lockedSeat);
+                }
+
+                foreach (var seat in failedSeats)
+                {
+                    SelectedSeats.Remove(seat);
+                    ShowSeatTakenAlert(seat);
+                }
+                UpdateSummary();
+                return;
+            }
+
+            // ✅ all locked successfully → continue with booking
+
+
+            decimal totalPrice = CalculateTotalPrice(AdultSeatCount, ChildElderlySeatCount, showtimeId);
+
+            int bookingId;
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+
+                string sql = @"
+            INSERT INTO Bookings (UserID, ShowtimeID, TotalPrice, adultCount, childCount)
+            OUTPUT INSERTED.BookingID
+            VALUES (@UserID, @ShowtimeID, @TotalPrice, @AdultCount, @ChildCount)";
+
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@UserID", CurrentUserID);
+                cmd.Parameters.AddWithValue("@ShowtimeID", showtimeId);
+                cmd.Parameters.AddWithValue("@TotalPrice", totalPrice);
+                cmd.Parameters.AddWithValue("@AdultCount", AdultSeatCount);
+                cmd.Parameters.AddWithValue("@ChildCount", ChildElderlySeatCount);
+
+                bookingId = (int)cmd.ExecuteScalar();
+                System.Diagnostics.Debug.WriteLine("added successful");
+            }
+
+            // Store booking info in Session
+            Session["SelectedSeats"] = SelectedSeats;
+            Session["PaymentTimeLimit"] = DateTime.Now.AddMinutes(10);
+            System.Diagnostics.Debug.WriteLine("Passing booking id");
+            // Redirect to payment page
+            Response.Redirect($"payment.aspx?bookingID={bookingId}");
         }
 
-        private Showtime GetShowtimeById(int showtimeId)
+        private decimal CalculateTotalPrice(int adultCount, int childCount, string showtimeId)
         {
-            var showtimes = new List<Showtime>
-            {
-                new Showtime { ShowtimeId = 1, ShowTime = "2:00 PM", Price = "15.00" },
-                new Showtime { ShowtimeId = 2, ShowTime = "5:00 PM", Price = "18.00" },
-                new Showtime { ShowtimeId = 3, ShowTime = "8:00 PM", Price = "20.00" },
-                new Showtime { ShowtimeId = 4, ShowTime = "10:30 PM", Price = "18.00" },
-                new Showtime { ShowtimeId = 5, ShowTime = "1:30 PM", Price = "14.00" },
-                new Showtime { ShowtimeId = 6, ShowTime = "4:30 PM", Price = "17.00" },
-                new Showtime { ShowtimeId = 7, ShowTime = "7:30 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 8, ShowTime = "10:00 PM", Price = "17.00" },
-                new Showtime { ShowtimeId = 9, ShowTime = "12:00 PM", Price = "13.00" },
-                new Showtime { ShowtimeId = 10, ShowTime = "3:00 PM", Price = "16.00" },
-                new Showtime { ShowtimeId = 11, ShowTime = "6:00 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 12, ShowTime = "9:00 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 13, ShowTime = "1:00 PM", Price = "16.00" },
-                new Showtime { ShowtimeId = 14, ShowTime = "4:00 PM", Price = "19.00" },
-                new Showtime { ShowtimeId = 15, ShowTime = "7:00 PM", Price = "22.00" },
-                new Showtime { ShowtimeId = 16, ShowTime = "9:45 PM", Price = "20.00" }
-            };
+            decimal total = 0;
 
-            return showtimes.FirstOrDefault(s => s.ShowtimeId == showtimeId);
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                con.Open();
+
+                // Assume Showtimes table has a Price column
+                string sql = "SELECT Price FROM Showtimes WHERE ShowtimeID = @ShowtimeID";
+                SqlCommand cmd = new SqlCommand(sql, con);
+                cmd.Parameters.AddWithValue("@ShowtimeID", showtimeId);
+
+                decimal pricePerTicket = Convert.ToDecimal(cmd.ExecuteScalar());
+
+                // Adult tickets full price
+                total = (adultCount * pricePerTicket);
+
+                // Child/Elderly tickets 20% discount
+                total += (childCount * pricePerTicket * 0.8m);
+            }
+            return total;
+        }
+
+        #region Database Helper Methods
+
+        private BookingDetailInfo GetBookingDetailsByShowtimeId(int showtimeId)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"
+                        SELECT m.PosterUrl, m.Title AS MovieTitle, c.Name AS CinemaName, s.ShowtimeDate, s.Price
+                        FROM Showtimes s
+                        JOIN Movies m ON s.MovieID = m.MovieID
+                        JOIN Halls h ON s.HallID = h.HallID
+                        JOIN Cinemas c ON h.CinemaID = c.CinemaID
+                        WHERE s.ShowtimeID = @ShowtimeID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ShowtimeID", showtimeId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                return new BookingDetailInfo
+                                {
+                                    PosterUrl = reader["PosterUrl"]?.ToString() ?? "",
+                                    MovieTitle = reader["MovieTitle"]?.ToString() ?? "",
+                                    CinemaName = reader["CinemaName"]?.ToString() ?? "",
+                                    ShowtimeDate = Convert.ToDateTime(reader["ShowtimeDate"]),
+                                    Price = Convert.ToDecimal(reader["Price"])
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error loading booking details: " + ex.Message);
+            }
+            return null;
+        }
+
+        // --- The old helper methods are kept below in case they are used by other parts of the application ---
+        // --- If they are not used elsewhere, they can be safely removed. ---
+
+        private Movie GetMovieByIdFromDB(int movieId)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"SELECT MovieID, Title, Genre, Duration, Rating, PosterUrl, BannerUrl, Synopsis
+                                   FROM Movies 
+                                   WHERE MovieID = @MovieID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MovieID", movieId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                return new Movie
+                                {
+                                    MovieId = Convert.ToInt32(reader["MovieID"]),
+                                    Title = reader["Title"]?.ToString() ?? "",
+                                    Category = reader["Genre"]?.ToString() ?? "",
+                                    Rating = reader["Rating"]?.ToString() ?? "",
+                                    PosterUrl = reader["PosterUrl"]?.ToString() ?? "",
+                                    BanUrl = reader["BannerUrl"]?.ToString() ?? "",
+                                    Duration = reader["Duration"]?.ToString() ?? ""
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error loading movie: " + ex.Message);
+            }
+
+            return null;
+        }
+
+        private Cinema GetCinemaByIdFromDB(int cinemaId)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"SELECT CinemaID, Name, Location
+                                   FROM Cinemas 
+                                   WHERE CinemaID = @CinemaID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@CinemaID", cinemaId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                return new Cinema
+                                {
+                                    TheaterId = Convert.ToInt32(reader["CinemaID"]),
+                                    TheaterName = reader["Name"]?.ToString() ?? "",
+                                    Location = reader["Location"]?.ToString() ?? ""
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error loading cinema: " + ex.Message);
+            }
+
+            return null;
+        }
+
+        private Showtime GetShowtimeByIdFromDB(int showtimeId)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    string query = @"SELECT ShowtimeID, ShowtimeDate, Price
+                                   FROM Showtimes 
+                                   WHERE ShowtimeID = @ShowtimeID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@ShowtimeID", showtimeId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                DateTime showtimeDate = Convert.ToDateTime(reader["ShowtimeDate"]);
+                                return new Showtime
+                                {
+                                    ShowtimeId = Convert.ToInt32(reader["ShowtimeID"]),
+                                    ShowTime = showtimeDate.ToString("h:mm tt"),
+                                    Price = Convert.ToDecimal(reader["Price"]).ToString("F2")
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Error loading showtime: " + ex.Message);
+            }
+
+            return null;
         }
         #endregion
     }
+
+    // Helper class for the consolidated booking details query
+    public class BookingDetailInfo
+    {
+        public string PosterUrl { get; set; }
+        public string MovieTitle { get; set; }
+        public string CinemaName { get; set; }
+        public DateTime ShowtimeDate { get; set; }
+        public decimal Price { get; set; }
+    }
+
 
     // Helper classes
     public class Cinema
@@ -664,12 +1132,13 @@ function handleSeatClick(seatNumber) {
         public string Price { get; set; }
     }
 
-    public class VoucherInfo
+
+    public class SeatInformation
     {
-        public string Code { get; set; }
-        public string DiscountType { get; set; } // "PERCENTAGE" or "FIXED_AMOUNT"
-        public decimal DiscountValue { get; set; }
-        public decimal MaxDiscount { get; set; } // For percentage discounts
-        public DateTime ExpiryDate { get; set; }
+        public string SeatID { get; set; }
+        public string SeatNo { get; set; }
+        public string SeatStatus { get; set; } // Available, Locked, Booked
+        public int LockedBy { get; set; }
+        public DateTime? LockedAt { get; set; }
     }
 }

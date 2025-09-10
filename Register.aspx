@@ -16,7 +16,6 @@
          min-height: 100vh;
          display: flex;
          justify-content: center;
-         padding: 20px;
      }
 
      .register-title {
@@ -27,6 +26,7 @@
          margin-bottom: 25px;
          letter-spacing: 1.5px;
          text-transform: uppercase;
+         padding-top:40px;
      }
 
      .register-container {
@@ -291,7 +291,7 @@
     </div>
 
     <asp:Button ID="btnRegister" runat="server" Text="Submit" CssClass="btn-register" 
-              OnClick="btnRegister_Click" CausesValidation="false" />
+              OnClick="btnRegister_Click" CausesValidation="true" />
 
     <div class="form-links">
         <p>Already have an account? <a href="login.aspx">Log in</a></p>

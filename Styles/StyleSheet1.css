@@ -171,6 +171,8 @@ body {
         font-weight: bold;
         margin-bottom: 8px;
         color: var(--text-color);
+        overflow: hidden; /* hide overflow */
+        text-overflow: ellipsis; /* add ... */
     }
 
     .movie-info p {
@@ -476,3 +478,13 @@ a[id*="rptMovies"] {
 a, a:hover, a:focus, a:active {
     text-decoration: none !important;
 }
+
+.movie-title {
+    width: 90%;
+    white-space: nowrap; /* keep on one line */
+    overflow: hidden; /* hide overflow */
+    text-overflow: ellipsis; /* add ... */
+    max-width: 250px; /* adjust width as needed */
+    display: inline-block; /* required for ellipsis */
+}
+

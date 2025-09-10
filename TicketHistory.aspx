@@ -27,23 +27,25 @@
                 <input type="date" id="dateTo" class="filter-input">
             </div>
             <div class="filter-group">
+                <label for="cinemaFilter">Cinema</label>
+                <select id="cinemaFilter" class="filter-input">
+                    <option value="all">All Cinemas</option>
+                </select>
+            </div>
+            <div class="filter-group">
                 <label for="hallFilter">Hall</label>
                 <select id="hallFilter" class="filter-input">
                     <option value="all">All Halls</option>
-                    <option value="1">Hall 1</option>
-                    <option value="2">Hall 2</option>
-                    <option value="3">Hall 3</option>
-                    <option value="4">Hall 4</option>
-                    <option value="5">Hall 5</option>
-                    <option value="6">Hall 6</option>
                 </select>
             </div>
             <div class="filter-group">
                 <label for="statusFilter">Status</label>
                 <select id="statusFilter" class="filter-input">
                     <option value="all">All Status</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Pending">Pending</option>
                 </select>
             </div>
             <button type="button" id="applyFilter" class="filter-button">
@@ -59,23 +61,19 @@
     <div class="ticket-table-container">
         <div class="table-header">
             <h3><i class="fas fa-history"></i> Ticket History</h3>
-            <div class="table-actions">
-                <button id="addTicketBtn" class="action-button">
-                    <i class="fas fa-plus"></i> Add New Ticket
-                </button>
-            </div>
         </div>
         <div class="table-responsive">
             <table id="ticketHistoryTable" class="ticket-table">
                 <thead>
                     <tr>
-                        <th>Order ID</th>
-                        <th>Movie</th>
+                        <th>Ticket ID</th>
+                        <th>Movie Title</th>
+                        <th>Cinema</th>
                         <th>Hall</th>
-                        <th>Seats</th>
-                        <th>Show Time</th>
-                        <th>Payment</th>
-                        <th>Payment Mode</th>
+                        <th>Seats </th>
+                        <th>Showtime</th>
+                        <th>Total Payment</th>
+                        <th>Ticket Type</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
@@ -114,7 +112,7 @@
         <div class="modal-body">
             <div class="ticket-details">
                 <div class="detail-row">
-                    <span class="detail-label">Movie:</span>
+                    <span class="detail-label">Movie Title:</span>
                     <span class="detail-value" id="viewMovie"></span>
                 </div>
                 <div class="detail-row">
@@ -122,20 +120,16 @@
                     <span class="detail-value" id="viewHall"></span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">Date & Time:</span>
-                    <span class="detail-value" id="viewDateTime"></span>
-                </div>
-                <div class="detail-row">
                     <span class="detail-label">Seats:</span>
                     <span class="detail-value" id="viewSeats"></span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">Total Payment:</span>
-                    <span class="detail-value" id="viewPayment"></span>
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value" id="viewDateTime"></span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">Payment Method:</span>
-                    <span class="detail-value" id="viewPaymentMode"></span>
+                    <span class="detail-label">Total Payment:</span>
+                    <span class="detail-value" id="viewPayment"></span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Booking Date:</span>
@@ -145,6 +139,14 @@
                     <span class="detail-label">Status:</span>
                     <span class="detail-value" id="viewStatus"></span>
                 </div>
+                <div class="detail-row">
+                    <span class="detail-label">Ticket Type:</span>
+                    <span class="detail-value" id="viewTicketType"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Method:</span>
+                    <span class="detail-value" id="viewPaymentMode"></span>
+                </div>
             </div>
         </div>
         <div class="modal-footer">
@@ -153,369 +155,212 @@
     </div>
 </div>
 
-<!-- Edit Ticket Modal -->
-<div id="editTicketModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h4>Edit Ticket - <span id="editOrderId"></span></h4>
-            <span class="close-modal">&times;</span>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label for="editMovie">Movie</label>
-                <select id="editMovie" class="form-control">
-                    <option value="Avengers: Endgame">Avengers: Endgame</option>
-                    <option value="Spider-Man: No Way Home">Spider-Man: No Way Home</option>
-                    <option value="Top Gun: Maverick">Top Gun: Maverick</option>
-                    <option value="Barbie">Barbie</option>
-                    <option value="Dune: Part Two">Dune: Part Two</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="editHall">Hall</label>
-                <select id="editHall" class="form-control">
-                    <option value="Hall 1">Hall 1</option>
-                    <option value="Hall 2">Hall 2</option>
-                    <option value="Hall 3">Hall 3</option>
-                    <option value="Hall 4">Hall 4</option>
-                    <option value="Hall 5">Hall 5</option>
-                    <option value="Hall 6">Hall 6</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="editShowtime">Show Time</label>
-                <input type="datetime-local" id="editShowtime" class="form-control">
-            </div>
-            <div class="form-group">
-                <label for="editSeats">Seats</label>
-                <input type="text" id="editSeats" class="form-control">
-            </div>
-            <div class="form-group">
-                <label for="editPayment">Payment (RM)</label>
-                <input type="number" id="editPayment" class="form-control" step="0.01">
-            </div>
-            <div class="form-group">
-                <label for="editPaymentMode">Payment Mode</label>
-                <select id="editPaymentMode" class="form-control">
-                    <option value="Credit Card">Credit Card</option>
-                    <option value="Online Banking">Online Banking</option>
-                    <option value="Cash">Cash</option>
-                    <option value="E-Wallet">E-Wallet</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="editStatus">Status</label>
-                <select id="editStatus" class="form-control">
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                </select>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="modal-btn save-btn"><i class="fas fa-save"></i> Save Changes</button>
-            <button type="button" class="modal-btn close-btn">Cancel</button>
-        </div>
-    </div>
-</div>
-
-<!-- Add New Ticket Modal -->
-<div id="addTicketModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h4>Add New Ticket</h4>
-            <span class="close-modal">&times;</span>
-        </div>
-        <div class="modal-body">
-            <div class="form-group">
-                <label for="newMovie">Movie</label>
-                <select id="newMovie" class="form-control">
-                    <option value="Avengers: Endgame">Avengers: Endgame</option>
-                    <option value="Spider-Man: No Way Home">Spider-Man: No Way Home</option>
-                    <option value="Top Gun: Maverick">Top Gun: Maverick</option>
-                    <option value="Barbie">Barbie</option>
-                    <option value="Dune: Part Two">Dune: Part Two</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="newHall">Hall</label>
-                <select id="newHall" class="form-control">
-                    <option value="Hall 1">Hall 1</option>
-                    <option value="Hall 2">Hall 2</option>
-                    <option value="Hall 3">Hall 3</option>
-                    <option value="Hall 4">Hall 4</option>
-                    <option value="Hall 5">Hall 5</option>
-                    <option value="Hall 6">Hall 6</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="newShowtime">Show Time</label>
-                <input type="datetime-local" id="newShowtime" class="form-control">
-            </div>
-            <div class="form-group">
-                <label for="newSeats">Seats</label>
-                <input type="text" id="newSeats" class="form-control" placeholder="e.g., A1, A2, B3">
-            </div>
-            <div class="form-group">
-                <label for="newPayment">Payment (RM)</label>
-                <input type="number" id="newPayment" class="form-control" step="0.01">
-            </div>
-            <div class="form-group">
-                <label for="newPaymentMode">Payment Mode</label>
-                <select id="newPaymentMode" class="form-control">
-                    <option value="Credit Card">Credit Card</option>
-                    <option value="Online Banking">Online Banking</option>
-                    <option value="Cash">Cash</option>
-                    <option value="E-Wallet">E-Wallet</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="newStatus">Status</label>
-                <select id="newStatus" class="form-control">
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                </select>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="modal-btn add-btn"><i class="fas fa-plus"></i> Add Ticket</button>
-            <button type="button" class="modal-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
-        </div>
-    </div>
-</div>
-
-<!-- Delete Confirmation Modal -->
-<div id="deleteModal" class="modal">
-    <div class="modal-content small">
-        <div class="modal-header">
-            <h4>Confirm Deletion</h4>
-            <span class="close-modal">&times;</span>
-        </div>
-        <div class="modal-body">
-            <p>Are you sure you want to delete this ticket?</p>
-            <p class="text-warning">This action cannot be undone.</p>
-        </div>
-        <div class="modal-footer">
-            <button class="modal-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
-            <button class="modal-btn close-btn">Cancel</button>
-        </div>
-    </div>
-</div>
-
 <script>
-    // Ticket Data (hardcoded for 5 pages)
-    const ticketData = [
-        // Page 1
-        [
-            {
-                id: "ORD-1001", movie: "Avengers: Endgame", hall: "Hall 1", seats: "D5, D6, D7",
-                showtime: "2023-06-15T15:00", payment: 45.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-06-14T14:15"
-            },
-            {
-                id: "ORD-1002", movie: "Spider-Man: No Way Home", hall: "Hall 3", seats: "F12, F13",
-                showtime: "2023-06-15T18:30", payment: 30.00, paymentMode: "Online Banking",
-                status: "completed", bookingDate: "2023-06-14T10:45"
-            },
-            {
-                id: "ORD-1003", movie: "Top Gun: Maverick", hall: "Hall 4", seats: "G8, G9",
-                showtime: "2023-06-16T21:00", payment: 30.00, paymentMode: "Credit Card",
-                status: "cancelled", bookingDate: "2023-06-15T09:30"
-            },
-            {
-                id: "ORD-1004", movie: "Barbie", hall: "Hall 6", seats: "A3, A4",
-                showtime: "2023-06-17T14:15", payment: 25.00, paymentMode: "Cash",
-                status: "completed", bookingDate: "2023-06-16T16:20"
-            },
-            {
-                id: "ORD-1005", movie: "Dune: Part Two", hall: "Hall 5", seats: "B7, B8",
-                showtime: "2023-06-18T19:45", payment: 35.00, paymentMode: "E-Wallet",
-                status: "completed", bookingDate: "2023-06-17T11:10"
-            }
-        ],
-        // Page 2
-        [
-            {
-                id: "ORD-1006", movie: "Mission Impossible", hall: "Hall 1", seats: "C4, C5",
-                showtime: "2023-06-19T13:30", payment: 30.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-06-18T15:45"
-            },
-            {
-                id: "ORD-1007", movie: "Transformers", hall: "Hall 2", seats: "E10, E11",
-                showtime: "2023-06-20T16:45", payment: 35.00, paymentMode: "Online Banking",
-                status: "completed", bookingDate: "2023-06-19T12:30"
-            },
-            {
-                id: "ORD-1008", movie: "Fast X", hall: "Hall 3", seats: "G6, G7",
-                showtime: "2023-06-21T20:15", payment: 40.00, paymentMode: "Credit Card",
-                status: "cancelled", bookingDate: "2023-06-20T14:20"
-            },
-            {
-                id: "ORD-1009", movie: "The Little Mermaid", hall: "Hall 4", seats: "A1, A2",
-                showtime: "2023-06-22T15:30", payment: 25.00, paymentMode: "Cash",
-                status: "completed", bookingDate: "2023-06-21T10:15"
-            },
-            {
-                id: "ORD-1010", movie: "John Wick 4", hall: "Hall 5", seats: "D8, D9",
-                showtime: "2023-06-23T18:00", payment: 45.00, paymentMode: "E-Wallet",
-                status: "completed", bookingDate: "2023-06-22T13:40"
-            }
-        ],
-        // Page 3
-        [
-            {
-                id: "ORD-1011", movie: "Guardians 3", hall: "Hall 1", seats: "F3, F4",
-                showtime: "2023-06-24T14:45", payment: 35.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-06-23T16:25"
-            },
-            {
-                id: "ORD-1012", movie: "Ant-Man 3", hall: "Hall 2", seats: "B5, B6",
-                showtime: "2023-06-25T17:30", payment: 30.00, paymentMode: "Online Banking",
-                status: "completed", bookingDate: "2023-06-24T11:50"
-            },
-            {
-                id: "ORD-1013", movie: "Super Mario Bros", hall: "Hall 3", seats: "C7, C8",
-                showtime: "2023-06-26T19:15", payment: 25.00, paymentMode: "Cash",
-                status: "cancelled", bookingDate: "2023-06-25T15:10"
-            },
-            {
-                id: "ORD-1014", movie: "Oppenheimer", hall: "Hall 4", seats: "E12, E13",
-                showtime: "2023-06-27T21:30", payment: 50.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-06-26T12:45"
-            },
-            {
-                id: "ORD-1015", movie: "Elemental", hall: "Hall 5", seats: "G1, G2",
-                showtime: "2023-06-28T16:00", payment: 30.00, paymentMode: "E-Wallet",
-                status: "completed", bookingDate: "2023-06-27T14:20"
-            }
-        ],
-        // Page 4
-        [
-            {
-                id: "ORD-1016", movie: "Indiana Jones", hall: "Hall 1", seats: "A5, A6",
-                showtime: "2023-06-29T15:45", payment: 40.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-06-28T17:30"
-            },
-            {
-                id: "ORD-1017", movie: "The Flash", hall: "Hall 2", seats: "D10, D11",
-                showtime: "2023-06-30T18:30", payment: 35.00, paymentMode: "Online Banking",
-                status: "completed", bookingDate: "2023-06-29T13:15"
-            },
-            {
-                id: "ORD-1018", movie: "X", hall: "Hall 3", seats: "F7, F8",
-                showtime: "2023-07-01T20:45", payment: 30.00, paymentMode: "Cash",
-                status: "cancelled", bookingDate: "2023-06-30T16:40"
-            },
-            {
-                id: "ORD-1019", movie: "Avatar", hall: "Hall 4", seats: "B3, B4",
-                showtime: "2023-07-02T14:15", payment: 45.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-07-01T11:25"
-            },
-            {
-                id: "ORD-1020", movie: "Ranjhnaa", hall: "Hall 5", seats: "E5, E6",
-                showtime: "2023-07-03T17:00", payment: 30.00, paymentMode: "E-Wallet",
-                status: "completed", bookingDate: "2023-07-02T15:50"
-            }
-        ],
-        // Page 5
-        [
-            {
-                id: "ORD-1021", movie: "Ra One", hall: "Hall 1", seats: "G10, G11",
-                showtime: "2023-07-04T19:30", payment: 35.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-07-03T18:15"
-            },
-            {
-                id: "ORD-1022", movie: "Sultan", hall: "Hall 2", seats: "C12, C13",
-                showtime: "2023-07-05T16:45", payment: 30.00, paymentMode: "Online Banking",
-                status: "completed", bookingDate: "2023-07-04T12:40"
-            },
-            {
-                id: "ORD-1023", movie: "American Heist", hall: "Hall 3", seats: "A7, A8",
-                showtime: "2023-07-06T21:15", payment: 25.00, paymentMode: "Cash",
-                status: "cancelled", bookingDate: "2023-07-05T17:30"
-            },
-            {
-                id: "ORD-1024", movie: "Cleaning", hall: "Hall 4", seats: "D1, D2",
-                showtime: "2023-07-07T15:00", payment: 20.00, paymentMode: "Credit Card",
-                status: "completed", bookingDate: "2023-07-06T13:45"
-            },
-            {
-                id: "ORD-1025", movie: "Maintenance", hall: "Hall 5", seats: "F5, F6",
-                showtime: "2023-07-08T18:30", payment: 0.00, paymentMode: "N/A",
-                status: "cancelled", bookingDate: "2023-07-07T16:20"
-            }
-        ]
-    ];
-
-    // Current page and filtered data
     let currentPage = 1;
     let filteredData = [];
     let currentTicketId = null;
 
+    // Helper function to parse .NET JSON dates
+    function parseDotNetDate(dotNetDate) {
+        if (!dotNetDate) return new Date();
+
+        // Handle both regular dates and .NET JSON date format
+        if (typeof dotNetDate === 'string' && dotNetDate.indexOf('/Date(') === 0) {
+            // Extract timestamp from /Date(1234567890000)/
+            const timestamp = parseInt(dotNetDate.replace('/Date(', '').replace(')/', ''));
+            return new Date(timestamp);
+        } else {
+            return new Date(dotNetDate);
+        }
+    }
+
     // Initialize the page
     document.addEventListener('DOMContentLoaded', function () {
-        // Initialize with all data
-        filteredData = ticketData.flat();
-        renderTable(currentPage);
+        loadCinemaOptions();
+        loadTicketHistory(currentPage);
         setupEventListeners();
     });
 
-    // Render table with pagination
-    function renderTable(page) {
-        const itemsPerPage = 5;
-        const startIdx = (page - 1) * itemsPerPage;
-        const endIdx = startIdx + itemsPerPage;
-        const pageData = filteredData.slice(startIdx, endIdx);
+    // Load cinema options from database
+    function loadCinemaOptions() {
+        fetch('TicketHistory.aspx/GetCinemaOptions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8'
+            },
+            body: JSON.stringify({})
+        })
+            .then(response => response.json())
+            .then(data => {
+                try {
+                    console.log('Raw cinema data:', data.d);
+                    const result = JSON.parse(data.d);
 
+                    const cinemaFilter = document.getElementById('cinemaFilter');
+                    cinemaFilter.innerHTML = '<option value="all">All Cinemas</option>';
+
+                    if (Array.isArray(result)) {
+                        result.forEach(function (cinema) {
+                            const option = document.createElement('option');
+                            option.value = cinema.CinemaID;
+                            option.textContent = cinema.CinemaName;
+                            cinemaFilter.appendChild(option);
+                        });
+                    } else if (result.error) {
+                        console.error('Error loading cinemas:', result.error);
+                        alert('Error loading cinemas: ' + result.error);
+                    }
+                } catch (e) {
+                    console.error('Error parsing cinema data:', e);
+                    console.log('Raw response:', data.d);
+                    alert('Error parsing cinema data. Check console for details.');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error loading cinemas:', error);
+                alert('Failed to load cinema options. Check console for details.');
+            });
+    }
+
+    // Load halls by cinema
+    function loadHallsByCinema(cinemaId) {
+        const hallFilter = document.getElementById('hallFilter');
+        hallFilter.innerHTML = '<option value="all">All Halls</option>';
+
+        if (cinemaId === 'all') {
+            return;
+        }
+
+        fetch('TicketHistory.aspx/GetHallsByCinema', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8'
+            },
+            body: JSON.stringify({ cinemaId: cinemaId })
+        })
+            .then(response => response.json())
+            .then(data => {
+                try {
+                    const result = JSON.parse(data.d);
+
+                    if (Array.isArray(result)) {
+                        result.forEach(function (hall) {
+                            const option = document.createElement('option');
+                            option.value = hall.HallID;
+                            option.textContent = hall.HallName;
+                            hallFilter.appendChild(option);
+                        });
+                    } else if (result.error) {
+                        console.error('Error loading halls:', result.error);
+                    }
+                } catch (e) {
+                    console.error('Error parsing hall data:', e);
+                    console.log('Raw response:', data.d);
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error loading halls:', error);
+            });
+    }
+
+    // Load ticket history from database
+    function loadTicketHistory(page) {
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+        const cinema = document.getElementById('cinemaFilter').value;
+        const hall = document.getElementById('hallFilter').value;
+        const status = document.getElementById('statusFilter').value;
+
+        const requestData = {
+            page: page,
+            pageSize: 5,
+            dateFrom: dateFrom,
+            dateTo: dateTo,
+            cinema: cinema,
+            hall: hall,
+            status: status
+        };
+
+        fetch('TicketHistory.aspx/GetTicketHistory', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8'
+            },
+            body: JSON.stringify(requestData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                try {
+                    const result = JSON.parse(data.d);
+                    if (!result.error) {
+                        filteredData = result.tickets;
+                        renderTable(result.tickets, result.totalCount, result.totalPages);
+                    } else {
+                        console.error('Error loading ticket history:', result.error);
+                        alert('Error loading ticket history: ' + result.error);
+                    }
+                } catch (e) {
+                    console.error('Error parsing ticket history data:', e);
+                    alert('Error loading ticket history. Check console for details.');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                alert('Error loading ticket history');
+            });
+    }
+
+    // Render table with data from database
+    function renderTable(tickets, totalCount, totalPages) {
         const tableBody = document.getElementById('ticketTableBody');
         tableBody.innerHTML = '';
 
-        pageData.forEach(ticket => {
+        tickets.forEach(ticket => {
             const row = document.createElement('tr');
 
-            // Format show time
-            const showDate = new Date(ticket.showtime);
+            // Parse and format show time using helper function
+            const showDate = parseDotNetDate(ticket.ShowtimeDate);
             const showTimeStr = showDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) +
                 ', ' + showDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
 
             // Status badge
-            const statusClass = ticket.status === 'completed' ? 'completed' : 'cancelled';
-            const statusText = ticket.status === 'completed' ? 'Completed' : 'Cancelled';
+            const statusClass = ticket.Status.toLowerCase() === 'confirmed' || ticket.Status.toLowerCase() === 'completed' ? 'completed' : 'cancelled';
+            const statusText = ticket.Status;
 
             row.innerHTML = `
-                <td>${ticket.id}</td>
-                <td>${ticket.movie}</td>
-                <td>${ticket.hall}</td>
-                <td>${ticket.seats}</td>
-                <td>${showTimeStr}</td>
-                <td>RM ${ticket.payment.toFixed(2)}</td>
-                <td>${ticket.paymentMode}</td>
-                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-                <td>
-                    <button type="button" class="action-btn view-btn" data-id="${ticket.id}"><i class="fas fa-eye"></i></button>
-                    <button type="button" class="action-btn edit-btn" data-id="${ticket.id}"><i class="fas fa-edit"></i></button>
-                    <button type="button" class="action-btn delete-btn" data-id="${ticket.id}"><i class="fas fa-trash"></i></button>
-                </td>
-            `;
+            <td>${ticket.TicketID}</td>
+            <td>${ticket.MovieTitle}</td>
+            <td>${ticket.CinemaName}</td>
+            <td>${ticket.Hall}</td>
+            <td>${ticket.Seats}</td>
+            <td>${showTimeStr}</td>
+            <td>RM ${ticket.TotalPrice.toFixed(2)}</td>
+            <td>${ticket.TicketType}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td>
+                <button type="button" class="action-btn view-btn" data-id="${ticket.TicketID}">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </td>
+        `;
 
             tableBody.appendChild(row);
         });
 
         // Update pagination info
-        updatePaginationInfo();
+        updatePaginationInfo(totalCount, totalPages);
     }
 
     // Update pagination information
-    function updatePaginationInfo() {
-        const totalItems = filteredData.length;
+    function updatePaginationInfo(totalCount, totalPages) {
         const itemsPerPage = 5;
-        const startItem = ((currentPage - 1) * itemsPerPage) + 1;
-        const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+        const startItem = totalCount === 0 ? 0 : ((currentPage - 1) * itemsPerPage) + 1;
+        const endItem = Math.min(currentPage * itemsPerPage, totalCount);
 
         document.getElementById('paginationInfo').textContent =
-            `Showing ${startItem} to ${endItem} of ${totalItems} entries`;
+            `Showing ${startItem} to ${endItem} of ${totalCount} entries`;
 
         // Update pagination buttons
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
         const pageButtons = document.querySelectorAll('.page-btn');
 
         // Show/hide page buttons as needed
@@ -531,7 +376,62 @@
 
         // Enable/disable prev/next buttons
         document.querySelector('.prev-btn').disabled = currentPage === 1;
-        document.querySelector('.next-btn').disabled = currentPage === totalPages;
+        document.querySelector('.next-btn').disabled = currentPage === totalPages || totalPages === 0;
+    }
+
+    // Show view modal with ticket details from database
+    function showViewModal(ticketId) {
+        fetch('TicketHistory.aspx/GetTicketDetails', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8'
+            },
+            body: JSON.stringify({ ticketId: ticketId })
+        })
+            .then(response => response.json())
+            .then(data => {
+                try {
+                    const ticket = JSON.parse(data.d);
+                    if (!ticket.error) {
+                        // Parse dates properly using helper function
+                        const showDateTime = parseDotNetDate(ticket.ShowtimeDate);
+                        const bookingDateTime = parseDotNetDate(ticket.BookingDate);
+
+                        const showTimeStr = showDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) +
+                            ', ' + showDateTime.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                        const bookingTimeStr = bookingDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) +
+                            ', ' + bookingDateTime.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                        // Status badge
+                        const statusClass = ticket.Status.toLowerCase() === 'confirmed' || ticket.Status.toLowerCase() === 'completed' ? 'completed' : 'cancelled';
+
+                        // Update modal content
+                        document.getElementById('viewOrderId').textContent = ticket.TicketID;
+                        document.getElementById('viewMovie').textContent = ticket.MovieTitle;
+                        document.getElementById('viewHall').textContent = ticket.Hall;
+                        document.getElementById('viewSeats').textContent = ticket.Seats;
+                        document.getElementById('viewDateTime').textContent = showTimeStr;
+                        document.getElementById('viewPayment').textContent = `RM ${ticket.TotalPrice.toFixed(2)}`;
+                        document.getElementById('viewBookingDate').textContent = bookingTimeStr;
+                        document.getElementById('viewStatus').innerHTML = `<span class="status-badge ${statusClass}">${ticket.Status}</span>`;
+                        document.getElementById('viewTicketType').textContent = ticket.TicketType;
+                        document.getElementById('viewPaymentMode').textContent = ticket.PaymentMethod;
+
+                        // Show modal
+                        document.getElementById('viewTicketModal').style.display = 'block';
+                    } else {
+                        alert('Error loading ticket details: ' + ticket.error);
+                    }
+                } catch (e) {
+                    console.error('Error parsing ticket details:', e);
+                    alert('Error parsing ticket details. Check console for details.');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                alert('Error loading ticket details');
+            });
     }
 
     // Setup event listeners
@@ -545,46 +445,15 @@
 
         // Modal elements
         const viewModal = document.getElementById('viewTicketModal');
-        const editModal = document.getElementById('editTicketModal');
-        const addModal = document.getElementById('addTicketModal');
-        const deleteModal = document.getElementById('deleteModal');
         const closeButtons = document.querySelectorAll('.close-modal, .close-btn');
 
         // View buttons (using event delegation)
         document.getElementById('ticketTableBody').addEventListener('click', function (e) {
             const viewBtn = e.target.closest('.view-btn');
-            const editBtn = e.target.closest('.edit-btn');
-            const deleteBtn = e.target.closest('.delete-btn');
-
             if (viewBtn) {
                 const ticketId = viewBtn.dataset.id;
                 showViewModal(ticketId);
             }
-
-            if (editBtn) {
-                const ticketId = editBtn.dataset.id;
-                showEditModal(ticketId);
-            }
-
-            if (deleteBtn) {
-                const ticketId = deleteBtn.dataset.id;
-                showDeleteModal(ticketId);
-            }
-        });
-
-        // Add new ticket button
-        document.getElementById('addTicketBtn').addEventListener('click', function (e) {
-            e.preventDefault();
-            document.getElementById('addTicketModal').style.display = 'block';
-            // Set default values
-            document.getElementById('newShowtime').value = new Date().toISOString().slice(0, 16);
-            document.getElementById('newPayment').value = '0.00';
-        });
-
-        // Add ticket form submission
-        document.querySelector('#addTicketModal .add-btn').addEventListener('click', function (e) {
-            e.preventDefault();
-            addNewTicket();
         });
 
         // Close modals
@@ -592,24 +461,25 @@
             button.addEventListener('click', function (e) {
                 e.preventDefault();
                 viewModal.style.display = 'none';
-                editModal.style.display = 'none';
-                addModal.style.display = 'none';
-                deleteModal.style.display = 'none';
             });
         });
 
         // Close when clicking outside modal
         window.addEventListener('click', function (event) {
             if (event.target === viewModal) viewModal.style.display = 'none';
-            if (event.target === editModal) editModal.style.display = 'none';
-            if (event.target === addModal) addModal.style.display = 'none';
-            if (event.target === deleteModal) deleteModal.style.display = 'none';
         });
 
-        // Filter button
+        // Cinema filter change event
+        document.getElementById('cinemaFilter').addEventListener('change', function (e) {
+            const cinemaId = e.target.value;
+            loadHallsByCinema(cinemaId);
+        });
+
+        // Apply filter button
         document.getElementById('applyFilter').addEventListener('click', function (e) {
             e.preventDefault();
-            applyFilters();
+            currentPage = 1; // Reset to first page when filtering
+            loadTicketHistory(currentPage);
         });
 
         // Reset filter button
@@ -634,301 +504,36 @@
             button.addEventListener('click', function (e) {
                 e.preventDefault();
                 currentPage = parseInt(this.textContent);
-                renderTable(currentPage);
+                loadTicketHistory(currentPage);
             });
         });
-
-        // Edit and delete buttons
-        document.querySelector('#editTicketModal .save-btn').addEventListener('click', function (e) {
-            e.preventDefault();
-            saveTicketChanges();
-        });
-
-        document.querySelector('#deleteModal .delete-btn').addEventListener('click', function (e) {
-            e.preventDefault();
-            deleteTicket();
-        });
-    }
-    // Add new ticket
-    function addNewTicket() {
-        // Get form values
-        const movie = document.getElementById('newMovie').value;
-        const hall = document.getElementById('newHall').value;
-        const showtime = document.getElementById('newShowtime').value;
-        const seats = document.getElementById('newSeats').value;
-        const payment = parseFloat(document.getElementById('newPayment').value) || 0;
-        const paymentMode = document.getElementById('newPaymentMode').value;
-        const status = document.getElementById('newStatus').value;
-
-        // Generate a new order ID
-        const lastId = filteredData.reduce((max, ticket) => {
-            const num = parseInt(ticket.id.split('-')[1]);
-            return num > max ? num : max;
-        }, 0);
-        const newId = `ORD-${lastId + 1}`;
-
-        // Create new ticket
-        const newTicket = {
-            id: newId,
-            movie,
-            hall,
-            seats,
-            showtime,
-            payment,
-            paymentMode,
-            status,
-            bookingDate: new Date().toISOString()
-        };
-
-        // Add to filtered data
-        filteredData.unshift(newTicket);
-
-        // Add to the first page of ticketData
-        if (ticketData.length === 0) {
-            ticketData.push([]);
-        }
-        ticketData[0].unshift(newTicket);
-
-        // If first page has more than 5 items, move the last item to the second page
-        if (ticketData[0].length > 5) {
-            const movedItem = ticketData[0].pop();
-            if (ticketData.length < 2) {
-                ticketData.push([]);
-            }
-            ticketData[1].unshift(movedItem);
-        }
-
-        // Reset to first page
-        currentPage = 1;
-        renderTable(currentPage);
-
-        // Close modal
-        document.getElementById('addTicketModal').style.display = 'none';
-
-        // Show success message
-        alert('Ticket added successfully!');
-    }
-    // Show view modal with ticket details
-    function showViewModal(ticketId) {
-        const ticket = filteredData.find(t => t.id === ticketId);
-        if (!ticket) return;
-
-        // Format dates
-        const showDate = new Date(ticket.showtime);
-        const bookingDate = new Date(ticket.bookingDate);
-
-        const showTimeStr = showDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) +
-            ', ' + showDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-
-        const bookingTimeStr = bookingDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) +
-            ', ' + bookingDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-
-        // Status badge
-        const statusClass = ticket.status === 'completed' ? 'completed' : 'cancelled';
-        const statusText = ticket.status === 'completed' ? 'Completed' : 'Cancelled';
-
-        // Update modal content
-        document.getElementById('viewOrderId').textContent = ticket.id;
-        document.getElementById('viewMovie').textContent = ticket.movie;
-        document.getElementById('viewHall').textContent = ticket.hall;
-        document.getElementById('viewDateTime').textContent = showTimeStr;
-        document.getElementById('viewSeats').textContent = ticket.seats;
-        document.getElementById('viewPayment').textContent = `RM ${ticket.payment.toFixed(2)}`;
-        document.getElementById('viewPaymentMode').textContent = ticket.paymentMode;
-        document.getElementById('viewBookingDate').textContent = bookingTimeStr;
-        document.getElementById('viewStatus').innerHTML = `<span class="status-badge ${statusClass}">${statusText}</span>`;
-
-        // Show modal
-        const modal = document.getElementById('viewTicketModal');
-        modal.style.display = 'block';
-
-        // Prevent modal from closing immediately
-        setTimeout(() => {
-            modal.style.display = 'block';
-        }, 10);
-    }
-
-    // Show edit modal with ticket details
-    function showEditModal(ticketId) {
-        const ticket = filteredData.find(t => t.id === ticketId);
-        if (!ticket) return;
-
-        currentTicketId = ticketId;
-
-        // Format showtime for datetime-local input
-        const showDate = new Date(ticket.showtime);
-        const showTimeStr = showDate.toISOString().slice(0, 16);
-
-        // Update form fields
-        document.getElementById('editOrderId').textContent = ticket.id;
-        document.getElementById('editMovie').value = ticket.movie;
-        document.getElementById('editHall').value = ticket.hall;
-        document.getElementById('editShowtime').value = showTimeStr;
-        document.getElementById('editSeats').value = ticket.seats;
-        document.getElementById('editPayment').value = ticket.payment;
-        document.getElementById('editPaymentMode').value = ticket.paymentMode;
-        document.getElementById('editStatus').value = ticket.status;
-
-        // Show modal
-        document.getElementById('editTicketModal').style.display = 'block';
-    }
-
-    // Save changes from edit modal
-    function saveTicketChanges() {
-        if (!currentTicketId) return;
-
-        // Find the ticket in filteredData
-        const ticketIndex = filteredData.findIndex(t => t.id === currentTicketId);
-        if (ticketIndex === -1) return;
-
-        // Get form values
-        const movie = document.getElementById('editMovie').value;
-        const hall = document.getElementById('editHall').value;
-        const showtime = document.getElementById('editShowtime').value;
-        const seats = document.getElementById('editSeats').value;
-        const payment = parseFloat(document.getElementById('editPayment').value);
-        const paymentMode = document.getElementById('editPaymentMode').value;
-        const status = document.getElementById('editStatus').value;
-
-        // Update the ticket
-        filteredData[ticketIndex] = {
-            ...filteredData[ticketIndex],
-            movie,
-            hall,
-            showtime,
-            seats,
-            payment,
-            paymentMode,
-            status
-        };
-
-        // Update in the original ticketData (find and update)
-        for (let page of ticketData) {
-            for (let i = 0; i < page.length; i++) {
-                if (page[i].id === currentTicketId) {
-                    page[i] = filteredData[ticketIndex];
-                    break;
-                }
-            }
-        }
-
-        // Re-render table
-        renderTable(currentPage);
-
-        // Close modal
-        document.getElementById('editTicketModal').style.display = 'none';
-        currentTicketId = null;
-
-        // Show success message
-        alert('Ticket updated successfully!');
-    }
-    // Show delete confirmation modal
-    function showDeleteModal(ticketId) {
-        currentTicketId = ticketId;
-        document.getElementById('deleteModal').style.display = 'block';
-    }
-
-    // Delete ticket
-    function deleteTicket() {
-        if (!currentTicketId) return;
-
-        // Remove from filteredData
-        filteredData = filteredData.filter(t => t.id !== currentTicketId);
-
-        // Remove from the original ticketData (find and remove)
-        for (let page of ticketData) {
-            const index = page.findIndex(t => t.id === currentTicketId);
-            if (index !== -1) {
-                page.splice(index, 1);
-                break;
-            }
-        }
-
-        // Adjust current page if needed
-        const totalPages = Math.ceil(filteredData.length / 5);
-        if (currentPage > totalPages && totalPages > 0) {
-            currentPage = totalPages;
-        } else if (totalPages === 0) {
-            currentPage = 1;
-            filteredData = []; // Ensure filteredData is empty if no tickets left
-        }
-
-        // Re-render table
-        renderTable(currentPage);
-
-        // Close modal
-        document.getElementById('deleteModal').style.display = 'none';
-        currentTicketId = null;
-
-        // Show success message
-        alert('Ticket deleted successfully!');
-    }
-
-    // Apply filters
-    function applyFilters() {
-        const dateFrom = document.getElementById('dateFrom').value;
-        const dateTo = document.getElementById('dateTo').value;
-        const hall = document.getElementById('hallFilter').value;
-        const status = document.getElementById('statusFilter').value;
-
-        // Reset to first page
-        currentPage = 1;
-
-        // Filter the data
-        filteredData = ticketData.flat().filter(ticket => {
-            const showDate = new Date(ticket.showtime);
-            const showDateStr = showDate.toISOString().split('T')[0];
-
-            // Check date filters
-            let dateMatch = true;
-            if (dateFrom) {
-                dateMatch = dateMatch && showDateStr >= dateFrom;
-            }
-            if (dateTo) {
-                dateMatch = dateMatch && showDateStr <= dateTo;
-            }
-
-            // Check hall filter
-            const hallMatch = hall === 'all' || ticket.hall === `Hall ${hall}`;
-
-            // Check status filter
-            const statusMatch = status === 'all' || ticket.status === status;
-
-            return dateMatch && hallMatch && statusMatch;
-        });
-
-        // Re-render table
-        renderTable(currentPage);
     }
 
     // Reset filters
     function resetFilters() {
         document.getElementById('dateFrom').value = '';
         document.getElementById('dateTo').value = '';
+        document.getElementById('cinemaFilter').value = 'all';
         document.getElementById('hallFilter').value = 'all';
         document.getElementById('statusFilter').value = 'all';
 
-        // Reset to first page with all data
         currentPage = 1;
-        filteredData = ticketData.flat();
-        renderTable(currentPage);
+        loadTicketHistory(currentPage);
     }
 
     // Pagination functions
     function goToPrevPage() {
         if (currentPage > 1) {
             currentPage--;
-            renderTable(currentPage);
+            loadTicketHistory(currentPage);
         }
     }
 
     function goToNextPage() {
-        const totalPages = Math.ceil(filteredData.length / 5);
-        if (currentPage < totalPages) {
-            currentPage++;
-            renderTable(currentPage);
-        }
+        currentPage++;
+        loadTicketHistory(currentPage);
     }
+
 </script>
 
 <style>
@@ -979,9 +584,6 @@
         gap: 10px;
     }
     
-    .filter-header i {
-        color: var(--primary-red);
-    }
     
     .filter-controls {
         display: flex;
@@ -1090,10 +692,6 @@
         display: flex;
         align-items: center;
         gap: 10px;
-    }
-    
-    .table-header i {
-        color: var(--primary-red);
     }
     
     .table-actions {

@@ -4,9 +4,11 @@
 <link href="/Styles/StyleSheet2.css" rel="stylesheet" type="text/css" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:Label ID="lblError" runat="server" ForeColor="Red" Visible="false"></asp:Label>
     <div class="container">
     <!-- Header with Movie Info -->
     <div class="header">
+
         <div class="movie-info">
             <asp:Image ID="imgMoviePoster" runat="server" CssClass="movie-poster" />
             <div class="movie-details">
@@ -101,23 +103,6 @@
                 <span class="subtotal-label">Subtotal:</span>
                 <span class="subtotal-amount">RM <asp:Label ID="lblSubtotal" runat="server" Text="0.00" /></span>
             </div>
-        </div>
-
-        <!-- Voucher Section -->
-        <div class="voucher-section">
-            <h4>Voucher Code</h4>
-            <div class="voucher-input-row">
-                <asp:TextBox ID="txtVoucherCode" runat="server" CssClass="voucher-textbox" Placeholder="Enter voucher code"></asp:TextBox>
-                <asp:Button ID="btnApplyVoucher" runat="server" Text="Apply" CssClass="voucher-apply-btn" OnClick="BtnApplyVoucher_Click" UseSubmitBehavior="false" />
-                <asp:Button ID="btnRemoveVoucher" runat="server" Text="Remove" CssClass="voucher-remove-btn" OnClick="BtnRemoveVoucher_Click" UseSubmitBehavior="false" Visible="false" />
-            </div>
-            <asp:Label ID="lblVoucherMessage" runat="server" CssClass="voucher-message" Visible="false"></asp:Label>
-        </div>
-        
-        <!-- Discount Row (Initially Hidden) -->
-        <div id="divDiscountRow" runat="server" class="discount-row" visible="false">
-            <span class="discount-label">Discount (<asp:Label ID="lblDiscountCode" runat="server" />):</span>
-            <span class="discount-amount">-RM <asp:Label ID="lblDiscountAmount" runat="server" Text="0.00" /></span>
         </div>
 
         <!-- Final Total -->

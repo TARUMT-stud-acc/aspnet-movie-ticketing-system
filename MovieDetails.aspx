@@ -4,6 +4,7 @@
 <link href="/Styles/StyleSheet1.css" rel="stylesheet" type="text/css" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:Label ID="lblError" runat="server" ForeColor="Red" Visible="false"></asp:Label>
     <div>
     <div id="bannerSection" runat="server" class="movie-banner">
         <div class="banner-overlay">
@@ -22,7 +23,9 @@
                         <asp:Label ID="lblDur" runat="server" CssClass="banner-category" />
                         <br />
                         <asp:Label ID="lblRating" runat="server" CssClass="banner-category" />
-                        <p id="movieDesc">This is a short description of the movie. Add more dynamic text if needed.</p>
+                        <br />
+                        <asp:Label ID="lblDesc" runat="server" CssClass="banner-category" />
+                        
                     </div>
                 </div>
 

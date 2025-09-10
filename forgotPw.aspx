@@ -16,7 +16,6 @@
         min-height: 100vh;
         display: flex;
         justify-content: center;
-        padding: 20px;
     }
 
     .forgot-password-title {
@@ -27,6 +26,7 @@
         margin-bottom: 25px;
         letter-spacing: 1.5px;
         text-transform: uppercase;
+        padding-top: 40px;
     }
 
     .forgot-password-container {
@@ -316,7 +316,7 @@
                  <div class="form-group">
                      <label for="<%= txtSecurityQuestionDisplay.ClientID %>" id="lblQuestion">Your Security Question</label>
                      <asp:TextBox ID="txtSecurityQuestionDisplay" runat="server" CssClass="form-control" 
-                                  ReadOnly="true" Enabled="false" Text="What was the name of your first pet?"></asp:TextBox>
+                                  ReadOnly="true" Enabled="false"></asp:TextBox>
                  </div>
                  <div class="form-group">
                      <label for="<%= txtSecurityAnswer.ClientID %>" id="lblQuestAns">Your Answer <span style="color: var(--primary-red);">*</span></label>

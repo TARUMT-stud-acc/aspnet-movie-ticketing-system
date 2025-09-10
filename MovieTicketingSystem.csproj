@@ -80,6 +80,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="404page.aspx" />
     <Content Include="App_Data\MovieTicketingDB.mdf" />
     <Content Include="App_Data\MovieTicketingDB_log.ldf">
       <DependentUpon>MovieTicketingDB.mdf</DependentUpon>
@@ -89,12 +90,24 @@
     <Content Include="CreatePost.aspx" />
     <Content Include="customerProfile.aspx" />
     <Content Include="Dashboard.aspx" />
+    <Content Include="error.aspx" />
     <Content Include="forgotPw.aspx" />
     <Content Include="Forum.aspx" />
+    <Content Include="Global.asax" />
     <Content Include="Hall.aspx" />
     <Content Include="Home.aspx" />
+    <Content Include="Image\banner1.jpg" />
+    <Content Include="Image\banner2.jpg" />
+    <Content Include="Image\banner3.jpg" />
+    <Content Include="Image\banner4.jpg" />
+    <Content Include="Image\banner5.jpg" />
     <Content Include="Image\facebook.svg" />
     <Content Include="Image\instagram.svg" />
+    <Content Include="Image\poster1.jpg" />
+    <Content Include="Image\poster2.jpg" />
+    <Content Include="Image\poster3.jpg" />
+    <Content Include="Image\poster4.jpg" />
+    <Content Include="Image\poster5.jpg" />
     <Content Include="Image\tiktok.svg" />
     <Content Include="Login.aspx" />
     <Content Include="MovieList.aspx" />
@@ -104,6 +117,7 @@
     <Content Include="Privacy.aspx" />
     <Content Include="Register.aspx" />
     <Content Include="Scripts\forum.js" />
+    <Content Include="Scripts\Home.js" />
     <Content Include="Scripts\PostHistory.js" />
     <Content Include="SeatManagement.aspx" />
     <Content Include="SeatSelection.aspx" />
@@ -123,6 +137,13 @@
     <Content Include="MovieDetails.aspx" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="404page.aspx.cs">
+      <DependentUpon>404page.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="404page.aspx.designer.cs">
+      <DependentUpon>404page.aspx</DependentUpon>
+    </Compile>
     <Compile Include="BookingHistory.aspx.cs">
       <DependentUpon>BookingHistory.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -158,6 +179,13 @@
     <Compile Include="Dashboard.aspx.designer.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
     </Compile>
+    <Compile Include="error.aspx.cs">
+      <DependentUpon>error.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="error.aspx.designer.cs">
+      <DependentUpon>error.aspx</DependentUpon>
+    </Compile>
     <Compile Include="forgotPw.aspx.cs">
       <DependentUpon>forgotPw.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -171,6 +199,9 @@
     </Compile>
     <Compile Include="Forum.aspx.designer.cs">
       <DependentUpon>Forum.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Hall.aspx.cs">
       <DependentUpon>Hall.aspx</DependentUpon>
@@ -285,6 +316,9 @@
     <Compile Include="MovieDetails.aspx.designer.cs">
       <DependentUpon>MovieDetails.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Utilities\ErrorHandler.cs" />
+    <Compile Include="Utilities\SecurityHelper.cs" />
+    <Compile Include="Utilities\SessionManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="MasterPages\UserMaster.Master" />

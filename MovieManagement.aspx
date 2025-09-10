@@ -5,12 +5,11 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:Label ID="lblError" runat="server" ForeColor="Red" Visible="false"></asp:Label>
     <div class="movie-management-container">
-
-        
         <!-- Dashboard title -->
         <div class="page-title-container">
-            <h1 class="page-title">Movie Management </h1>
+            <h1 class="page-title">Movie Management</h1>
         </div>
 
         <!-- Location Filter -->
@@ -18,11 +17,43 @@
             <div class="location-filter-header">
                 <h3><i class="fas fa-map-marker-alt"></i> Select Cinema</h3>
             </div>
-            <div class="location-buttons">
-                <button class="location-btn active" data-location="setapak">Setapak Central Cinema</button>
-                <button class="location-btn" data-location="sunway">Sunway Pyramid Cinema</button>
-                <button class="location-btn" data-location="midvalley">Mid Valley Cinema</button>
-                <button class="location-btn" data-location="pavilion">Pavilion KL Cinema</button>
+            <div class="location-buttons" id="cinemaButtons">
+                <!-- Cinema buttons will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Date and Showtime Filters -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="dateFilter"><i class="fas fa-calendar"></i> Select Date:</label>
+                    <input type="date" id="dateFilter" class="date-picker" />
+                </div>
+                <div class="filter-group">
+                    <label for="showtimeFilter"><i class="fas fa-clock"></i> Select Showtime:</label>
+                    <select id="showtimeFilter" class="showtime-dropdown">
+                        <option value="">All Showtimes</option>
+                    </select>
+                </div>
+                <button class="apply-filters-btn" id="applyFiltersBtn">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+            </div>
+        </div>
+
+        <!-- Selection Info -->
+        <div class="selection-info" id="selectionInfo">
+            <div class="info-item">
+                <i class="fas fa-building"></i>
+                <span id="selectedCinema">Cinema: None Selected</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-calendar-day"></i>
+                <span id="selectedDate">Date: None Selected</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-film"></i>
+                <span id="movieCount">Movies: 0</span>
             </div>
         </div>
 
@@ -33,13 +64,16 @@
                 <input type="text" id="movieSearch" placeholder="Search movies..." />
             </div>
             <button class="add-movie-btn" id="addMovieBtn">
-                <i class="fas fa-plus"></i> Add New Movie
+                <i class="fas fa-plus"></i> ADD NEW MOVIE
             </button>
         </div>
 
         <!-- Movies Grid -->
         <div class="movies-grid" id="moviesGrid">
-            <!-- Movies will be populated by JavaScript -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Loading movies...</span>
+            </div>
         </div>
     </div>
 
@@ -47,204 +81,186 @@
     <div id="viewMovieModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h4>Movie Details - <span id="viewMovieTitle"></span></h4>
-                <span class="close-modal">&times;</span>
+                <h4><i class="fas fa-eye"></i> Movie Details</h4>
+                <span class="close-modal" id="viewMovieClose">&times;</span>
             </div>
             <div class="modal-body">
                 <div class="movie-details-container">
                     <div class="movie-poster-large">
                         <img id="viewMovieImage" src="" alt="Movie Poster">
                     </div>
-                    <div class="movie-info">
-                        <div class="info-row">
-                            <span class="info-label">Cinema:</span>
-                            <span class="info-value" id="viewMovieLocation"></span>
+                    <div class="movie-info-details">
+                        <h2 id="viewMovieTitle"></h2>
+                        <div class="movie-meta">
+                            <div class="meta-row">
+                                <span class="meta-label"><i class="fas fa-masks-theater"></i> Genre:</span>
+                                <span class="meta-value" id="viewMovieGenre"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label"><i class="fas fa-clock"></i> Duration:</span>
+                                <span class="meta-value" id="viewMovieDuration"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label"><i class="fas fa-star"></i> Rating:</span>
+                                <span class="meta-value" id="viewMovieRating"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label"><i class="fas fa-info-circle"></i> Status:</span>
+                                <span class="meta-value">
+                                    <span class="status-badge" id="viewMovieStatus">Loading...</span>
+                                </span>
+                            </div>
                         </div>
-                        <div class="info-row">
-                            <span class="info-label">Shows per day:</span>
-                            <span class="info-value" id="viewMovieShows"></span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Hall:</span>
-                            <span class="info-value" id="viewMovieHall"></span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Language:</span>
-                            <span class="info-value" id="viewMovieLanguage"></span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Genre:</span>
-                            <span class="info-value" id="viewMovieGenre"></span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Duration:</span>
-                            <span class="info-value" id="viewMovieDuration"></span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Rating:</span>
-                            <span class="info-value" id="viewMovieRating"></span>
-                        </div>
-                        <div class="info-row full-width">
-                            <span class="info-label">Description:</span>
-                            <p class="info-value" id="viewMovieDescription"></p>
-                        </div>
-                        <div class="info-row full-width">
-                            <span class="info-label">Show Times:</span>
-                            <div class="show-times" id="viewMovieShowTimes"></div>
+                        <div class="synopsis-section">
+                            <h4><i class="fas fa-align-left"></i> Synopsis:</h4>
+                            <p id="viewMovieSynopsis"></p>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button class="modal-btn manage-btn"><i class="fas fa-couch"></i> Manage Seat</button>
+                
+                <div class="filtered-info" id="viewFilteredInfo">
+                    <h4><i class="fas fa-filter"></i> Filtered by:</h4>
+                    <div class="filter-tags">
+                        <span class="filter-tag" id="viewCinemaTag"></span>
+                        <span class="filter-tag" id="viewDateTag"></span>
+                    </div>
+                </div>
+
+                <div class="scheduled-showtimes">
+                    <h4><i class="fas fa-calendar-alt"></i> Scheduled Showtimes:</h4>
+                    <div id="viewMovieShowtimes" class="showtimes-list">
+                        <!-- Showtimes will be populated here -->
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Add/Edit Movie Modal -->
     <div id="editMovieModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content large">
             <div class="modal-header">
-                <h4 id="editModalTitle">Add New Movie</h4>
-                <span class="close-modal">&times;</span>
+                <h4 id="editModalTitle"><i class="fas fa-plus"></i> Add New Movie</h4>
+                <span class="close-modal" id="editMovieClose">&times;</span>
             </div>
             <div class="modal-body">
-                <div class="form-container">
-                    <div class="form-column">
+                <!-- Movie Information Section -->
+                <div class="form-section">
+                    <h3><i class="fas fa-film"></i> Movie Information</h3>
+                    <div class="form-row">
                         <div class="form-group">
-                            <label for="editMovieName">Movie Title</label>
-                            <input type="text" id="editMovieName" class="form-control" required>
+                            <label for="editMovieTitle"><i class="fas fa-heading"></i> Movie Title *</label>
+                            <input type="text" id="editMovieTitle" class="form-control" placeholder="Enter movie title" required>
                         </div>
                         <div class="form-group">
-                            <label for="editMovieLocation">Location</label>
-                            <select id="editMovieLocation" class="form-control" required>
-                                <option value="setapak">Setapak Central Cinema</option>
-                                <option value="sunway">Sunway Pyramid Cinema</option>
-                                <option value="midvalley">Mid Valley Cinema</option>
-                                <option value="pavilion">Pavilion KL Cinema</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editMovieShows">Shows per day</label>
-                            <input type="number" id="editMovieShows" class="form-control" min="1" max="10" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editMovieHall">Hall</label>
-                            <select id="editMovieHall" class="form-control" required>
-                                <option value="Hall 1">Hall 1</option>
-                                <option value="Hall 2">Hall 2</option>
-                                <option value="Hall 3">Hall 3</option>
-                                <option value="Hall 4">Hall 4</option>
-                                <option value="Hall 5">Hall 5</option>
-                                <option value="Hall 6">Hall 6</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editMovieStartDate">Start Date</label>
-                            <input type="date" id="editMovieStartDate" class="form-control" min="" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editMovieEndDate">End Date</label>
-                            <input type="date" id="editMovieEndDate" class="form-control" min="" required>
+                            <label for="editMovieDuration"><i class="fas fa-clock"></i> Duration (minutes) *</label>
+                            <input type="number" id="editMovieDuration" class="form-control" min="60" max="300" placeholder="120" required>
                         </div>
                     </div>
-                    <div class="form-column">
+                    
+                    <div class="form-row">
                         <div class="form-group">
-                            <label for="editMovieLanguage">Language</label>
-                            <select id="editMovieLanguage" class="form-control" required>
-                                <option value="English">English</option>
-                                <option value="Malay">Malay</option>
-                                <option value="Chinese">Chinese</option>
-                                <option value="Tamil">Tamil</option>
-                                <option value="Hindi">Hindi</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editMovieGenre">Genre</label>
+                            <label for="editMovieGenre"><i class="fas fa-tags"></i> Genre *</label>
                             <select id="editMovieGenre" class="form-control" required>
+                                <option value="">Select Genre</option>
                                 <option value="Action">Action</option>
+                                <option value="Animation">Animation</option>
+                                <option value="Biography">Biography</option>
                                 <option value="Comedy">Comedy</option>
                                 <option value="Drama">Drama</option>
-                                <option value="Sci-Fi">Sci-Fi</option>
                                 <option value="Horror">Horror</option>
                                 <option value="Romance">Romance</option>
-                                <option value="Animation">Animation</option>
+                                <option value="Sci-Fi">Sci-Fi</option>
+                                <option value="Thriller">Thriller</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="editMovieDuration">Duration (minutes)</label>
-                            <input type="number" id="editMovieDuration" class="form-control" min="60" max="240" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editMovieRating">Rating</label>
+                            <label for="editMovieRating"><i class="fas fa-star"></i> Rating *</label>
                             <select id="editMovieRating" class="form-control" required>
-                                <option value="G">G - General Audiences</option>
-                                <option value="PG">PG - Parental Guidance</option>
-                                <option value="NC-17">NC-17 - Adults Only</option>
+                                <option value="">Select Rating</option>
+                                <!-- Options will be populated from database -->
                             </select>
                         </div>
                     </div>
-                    <div class="form-column full-width">
-                        <div class="form-group">
-                            <label for="editMovieImage">Poster Image URL</label>
-                            <input type="text" id="editMovieImage" class="form-control" placeholder="https://example.com/poster.jpg" required>
+
+                    <div class="form-group full-width">
+                        <label for="editMovieSynopsis"><i class="fas fa-align-left"></i> Synopsis</label>
+                        <textarea id="editMovieSynopsis" class="form-control" rows="4" placeholder="Enter movie synopsis..." maxlength="1000"></textarea>
+                        <div class="character-count">
+                            <span id="synopsisCount">0</span>/1000 characters
                         </div>
-                        <div class="form-group">
-                            <label for="editMovieDescription">Description</label>
-                            <textarea id="editMovieDescription" class="form-control" rows="4" required></textarea>
+                    </div>
+
+                <!-- Image URL Section -->
+                <div class="image-url-section">
+                    <div class="url-group">
+                        <label><i class="fas fa-image"></i> Movie Poster URL</label>
+                        <input type="url" id="editMoviePosterUrl" class="form-control" placeholder="https://example.com/poster.jpg">
+                        <div class="image-preview" id="posterPreview" style="display: none;">
+                            <img id="posterPreviewImg" src="" alt="Poster Preview">
+                        </div>
+                    </div>
+
+                    <div class="url-group">
+                        <label><i class="fas fa-panorama"></i> Movie Banner URL</label>
+                        <input type="url" id="editMovieBannerUrl" class="form-control" placeholder="https://example.com/banner.jpg">
+                        <div class="image-preview" id="bannerPreview" style="display: none;">
+                            <img id="bannerPreviewImg" src="" alt="Banner Preview">
                         </div>
                     </div>
                 </div>
-                <div id="showTimesContainer" class="form-column full-width" style="display: none;">
-                    <h4>Show Times</h4>
-                    <div id="showTimesInputs"></div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="modal-btn save-btn"><i class="fas fa-save"></i> Save</button>
-                <button class="modal-btn close-btn">Cancel</button>
-            </div>
-        </div>
-    </div>
 
-    <!-- Schedule Show Modal -->
-    <div id="scheduleShowModal" class="modal">
-        <div class="modal-content small">
-            <div class="modal-header">
-                <h4>Schedule Show - <span id="scheduleMovieTitle"></span></h4>
-                <span class="close-modal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="scheduleDate">Date</label>
-                    <input type="date" id="scheduleDate" class="form-control" required>
+                <!-- Showtime Assignment Section (only for new movies) -->
+                <div class="form-section" id="showtimeSection">
+                    <h3><i class="fas fa-clock"></i> Showtime Assignment</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editShowtimeCinema"><i class="fas fa-building"></i> Cinema *</label>
+                            <select id="editShowtimeCinema" class="form-control" required>
+                                <option value="">Select Cinema</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editShowtimeHall"><i class="fas fa-couch"></i> Hall *</label>
+                            <select id="editShowtimeHall" class="form-control" required>
+                                <option value="">Select Hall</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editShowtimeDate"><i class="fas fa-calendar"></i> Date *</label>
+                            <input type="date" id="editShowtimeDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editShowtimePrice"><i class="fas fa-money-bill"></i> Movie Price (RM) *</label>
+                            <input type="number" id="editShowtimePrice" class="form-control" min="5" max="50" step="0.50" placeholder="15.00" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editShowtimeStart"><i class="fas fa-play"></i> Start Time *</label>
+                            <input type="time" id="editShowtimeStart" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editShowtimeEnd"><i class="fas fa-stop"></i> End Time</label>
+                            <input type="time" id="editShowtimeEnd" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div id="timeConflictWarning" class="warning-message" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Time slot conflicts with existing showtime!</span>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="scheduleTime">Time</label>
-                    <select id="scheduleTime" class="form-control" required>
-                        <option value="10:00">10:00 AM</option>
-                        <option value="13:00">1:00 PM</option>
-                        <option value="16:00">4:00 PM</option>
-                        <option value="19:00">7:00 PM</option>
-                        <option value="22:00">10:00 PM</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="scheduleHall">Hall</label>
-                    <select id="scheduleHall" class="form-control" required>
-                        <option value="Hall 1">Hall 1</option>
-                        <option value="Hall 2">Hall 2</option>
-                        <option value="Hall 3">Hall 3</option>
-                        <option value="Hall 4">Hall 4</option>
-                        <option value="Hall 5">Hall 5</option>
-                        <option value="Hall 6">Hall 6</option>
-                    </select>
-                </div>
-                <div id="scheduleError" class="error-message" style="color: red; display: none;"></div>
             </div>
             <div class="modal-footer">
-                <button class="modal-btn proceed-btn"><i class="fas fa-arrow-right"></i> Proceed to Seat Management</button>
-                <button class="modal-btn close-btn">Cancel</button>
+                <button class="modal-btn save-btn" id="saveMovieBtn">
+                    <i class="fas fa-save"></i> Save Movie
+                </button>
+                <button class="modal-btn close-btn" id="cancelMovieBtn">Cancel</button>
             </div>
         </div>
     </div>
@@ -253,936 +269,1456 @@
     <div id="deleteMovieModal" class="modal">
         <div class="modal-content small">
             <div class="modal-header">
-                <h4>Confirm Deletion</h4>
-                <span class="close-modal">&times;</span>
+                <h4><i class="fas fa-trash"></i> Confirm Deletion</h4>
+                <span class="close-modal" id="deleteMovieClose">&times;</span>
             </div>
             <div class="modal-body">
-                <p>Are you sure you want to delete <span id="deleteMovieName"></span>?</p>
-                <p class="text-warning">This action cannot be undone.</p>
+                <p>Are you sure you want to permanently delete "<span id="deleteMovieName"></span>"?</p>
+                <p class="warning-text">This will permanently delete the entire movie and ALL related data including showtimes, bookings, and seat schedules. This action cannot be undone.</p>
             </div>
             <div class="modal-footer">
-                <button class="modal-btn delete-btn"><i class="fas fa-trash"></i> Delete</button>
-                <button class="modal-btn close-btn">Cancel</button>
+                <button class="modal-btn delete-btn" id="confirmDeleteBtn">
+                    <i class="fas fa-trash"></i> Delete Showtime
+                </button>
+                <button class="modal-btn close-btn" id="cancelDeleteBtn">Cancel</button>
             </div>
         </div>
     </div>
 
-    <script>
-        // Movie Data with show times and status
-        const movieData = {
-            setapak: [
-                {
-                    id: 1,
-                    title: "Avengers",
-                    image: "/Image/movie1.jpg",
-                    shows: 3,
-                    hall: "Hall 1",
-                    language: "English",
-                    genre: "Action",
-                    duration: 181,
-                    rating: "PG-13",
-                    description: "After the devastating events of Avengers: Infinity War, the universe is in ruins. With the help of remaining allies, the Avengers assemble once more in order to reverse Thanos' actions and restore balance to the universe.",
-                    startDate: "2023-06-01",
-                    endDate: "2023-07-15",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 1" }
-                    ]
-                },
-                {
-                    id: 2,
-                    title: "Spider-Man",
-                    image: "/Image/movie2.jpg",
-                    shows: 2,
-                    hall: "Hall 3",
-                    language: "English",
-                    genre: "Action",
-                    duration: 148,
-                    rating: "PG-13",
-                    description: "With Spider-Man's identity now revealed, Peter asks Doctor Strange for help. When a spell goes wrong, dangerous foes from other worlds start to appear, forcing Peter to discover what it truly means to be Spider-Man.",
-                    startDate: "2023-06-10",
-                    endDate: "2023-07-10",
-                    showTimes: [
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 3" },
-                        { date: "2023-06-15", time: "19:00", hall: "Hall 3" }
-                    ]
-                },
-                {
-                    id: 3,
-                    title: "Top Gun",
-                    image: "/Image/movie3.jpg",
-                    shows: 3,
-                    hall: "Hall 4",
-                    language: "English",
-                    genre: "Action",
-                    duration: 131,
-                    rating: "PG-13",
-                    description: "After more than thirty years of service as one of the Navy's top aviators, Pete Mitchell is where he belongs, pushing the envelope as a courageous test pilot and dodging the advancement in rank that would ground him.",
-                    startDate: "2023-07-01",
-                    endDate: "2023-08-15",
-                    showTimes: []
-                },
-                {
-                    id: 4,
-                    title: "Barbie",
-                    image: "/Image/movie4.jpg",
-                    shows: 2,
-                    hall: "Hall 6",
-                    language: "English",
-                    genre: "Comedy",
-                    duration: 114,
-                    rating: "PG-13",
-                    description: "Barbie suffers a crisis that leads her to question her world and her existence, and to embark on a journey to the real world.",
-                    startDate: "2023-06-05",
-                    endDate: "2023-07-20",
-                    showTimes: [
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 6" },
-                        { date: "2023-06-15", time: "22:00", hall: "Hall 6" }
-                    ]
-                },
-                {
-                    id: 5,
-                    title: "Dune: Part Two",
-                    image: "/Image/movie5.jpg",
-                    shows: 1,
-                    hall: "Hall 5",
-                    language: "English",
-                    genre: "Sci-Fi",
-                    duration: 166,
-                    rating: "PG-13",
-                    description: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.",
-                    startDate: "2023-08-01",
-                    endDate: "2023-09-15",
-                    showTimes: []
-                }
-            ],
-            sunway: [
-                {
-                    id: 6,
-                    title: "Barbie",
-                    image: "/Image/movie4.jpg",
-                    shows: 4,
-                    hall: "Hall 1",
-                    language: "English",
-                    genre: "Comedy",
-                    duration: 114,
-                    rating: "PG-13",
-                    description: "Barbie suffers a crisis that leads her to question her world and her existence, and to embark on a journey to the real world.",
-                    startDate: "2023-06-05",
-                    endDate: "2023-07-20",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "19:00", hall: "Hall 1" }
-                    ]
-                },
-                {
-                    id: 7,
-                    title: "Oppenheimer",
-                    image: "/Image/movie6.jpg",
-                    shows: 3,
-                    hall: "Hall 2",
-                    language: "English",
-                    genre: "Drama",
-                    duration: 180,
-                    rating: "R",
-                    description: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.",
-                    startDate: "2023-06-10",
-                    endDate: "2023-07-30",
-                    showTimes: [
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 2" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 2" },
-                        { date: "2023-06-15", time: "22:00", hall: "Hall 2" }
-                    ]
-                },
-                {
-                    id: 8,
-                    title: "The Flash",
-                    image: "/Image/movie7.jpg",
-                    shows: 2,
-                    hall: "Hall 3",
-                    language: "English",
-                    genre: "Action",
-                    duration: 144,
-                    rating: "PG-13",
-                    description: "Barry Allen uses his super speed to change the past, but his attempt to save his family creates a world without super heroes, forcing him to race for his life in order to save the future.",
-                    startDate: "2023-07-15",
-                    endDate: "2023-08-30",
-                    showTimes: []
-                },
-                {
-                    id: 9,
-                    title: "Elemental",
-                    image: "/Image/movie8.jpg",
-                    shows: 3,
-                    hall: "Hall 4",
-                    language: "English",
-                    genre: "Animation",
-                    duration: 102,
-                    rating: "PG",
-                    description: "In a city where fire, water, land, and air residents live together, a fiery young woman and a go-with-the-flow guy discover something elemental: how much they actually have in common.",
-                    startDate: "2023-06-01",
-                    endDate: "2023-07-15",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 4" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 4" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 4" }
-                    ]
-                }
-            ],
-            midvalley: [
-                {
-                    id: 10,
-                    title: "Mission Impossible",
-                    image: "/Image/movie9.jpg",
-                    shows: 4,
-                    hall: "Hall 1",
-                    language: "English",
-                    genre: "Action",
-                    duration: 163,
-                    rating: "PG-13",
-                    description: "Ethan Hunt and his IMF team must track down a dangerous weapon before it falls into the wrong hands.",
-                    startDate: "2023-06-10",
-                    endDate: "2023-07-25",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "19:00", hall: "Hall 1" }
-                    ]
-                },
-                {
-                    id: 11,
-                    title: "Transformers",
-                    image: "/Image/movie10.jpg",
-                    shows: 3,
-                    hall: "Hall 2",
-                    language: "English",
-                    genre: "Action",
-                    duration: 127,
-                    rating: "PG-13",
-                    description: "An ancient struggle between two Cybertronian races, the heroic Autobots and the evil Decepticons, comes to Earth, with a clue to the ultimate power held by a teenager.",
-                    startDate: "2023-07-01",
-                    endDate: "2023-08-15",
-                    showTimes: []
-                },
-                {
-                    id: 12,
-                    title: "Fast X",
-                    image: "/Image/movie11.jpg",
-                    shows: 3,
-                    hall: "Hall 3",
-                    language: "English",
-                    genre: "Action",
-                    duration: 141,
-                    rating: "PG-13",
-                    description: "Dom Toretto and his family are targeted by the vengeful son of drug kingpin Hernan Reyes.",
-                    startDate: "2023-06-05",
-                    endDate: "2023-07-20",
-                    showTimes: [
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 3" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 3" },
-                        { date: "2023-06-15", time: "22:00", hall: "Hall 3" }
-                    ]
-                },
-                {
-                    id: 13,
-                    title: "The Little Mermaid",
-                    image: "/Image/movie12.jpg",
-                    shows: 2,
-                    hall: "Hall 4",
-                    language: "English",
-                    genre: "Animation",
-                    duration: 135,
-                    rating: "PG",
-                    description: "A mermaid princess makes a Faustian bargain in an attempt to become human and win a prince's love.",
-                    startDate: "2023-05-20",
-                    endDate: "2023-07-10",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 4" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 4" }
-                    ]
-                }
-            ],
-            pavilion: [
-                {
-                    id: 14,
-                    title: "John Wick 4",
-                    image: "/Image/movie13.jpg",
-                    shows: 5,
-                    hall: "Hall 1",
-                    language: "English",
-                    genre: "Action",
-                    duration: 169,
-                    rating: "R",
-                    description: "John Wick uncovers a path to defeating The High Table. But before he can earn his freedom, Wick must face off against a new enemy with powerful alliances across the globe and forces that turn old friends into foes.",
-                    startDate: "2023-06-01",
-                    endDate: "2023-07-30",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "19:00", hall: "Hall 1" },
-                        { date: "2023-06-15", time: "22:00", hall: "Hall 1" }
-                    ]
-                },
-                {
-                    id: 15,
-                    title: "Guardians 3",
-                    image: "/Image/movie14.jpg",
-                    shows: 4,
-                    hall: "Hall 2",
-                    language: "English",
-                    genre: "Action",
-                    duration: 150,
-                    rating: "PG-13",
-                    description: "Still reeling from the loss of Gamora, Peter Quill rallies his team to defend the universe and one of their own - a mission that could mean the end of the Guardians if not successful.",
-                    startDate: "2023-05-15",
-                    endDate: "2023-07-20",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 2" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 2" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 2" },
-                        { date: "2023-06-15", time: "19:00", hall: "Hall 2" }
-                    ]
-                },
-                {
-                    id: 16,
-                    title: "Ant-Man 3",
-                    image: "/Image/movie15.jpg",
-                    shows: 3,
-                    hall: "Hall 3",
-                    language: "English",
-                    genre: "Action",
-                    duration: 125,
-                    rating: "PG-13",
-                    description: "Scott Lang and Hope Van Dyne are dragged into the Quantum Realm, along with Hope's parents and Scott's daughter Cassie. Together they must find a way to escape, but what secrets is Hope's mother hiding?",
-                    startDate: "2023-07-10",
-                    endDate: "2023-08-25",
-                    showTimes: []
-                },
-                {
-                    id: 17,
-                    title: "Super Mario Bros",
-                    image: "/Image/movie16.jpg",
-                    shows: 4,
-                    hall: "Hall 4",
-                    language: "English",
-                    genre: "Animation",
-                    duration: 92,
-                    rating: "PG",
-                    description: "The story of The Super Mario Bros. on their journey through the Mushroom Kingdom.",
-                    startDate: "2023-04-20",
-                    endDate: "2023-07-15",
-                    showTimes: [
-                        { date: "2023-06-15", time: "10:00", hall: "Hall 4" },
-                        { date: "2023-06-15", time: "13:00", hall: "Hall 4" },
-                        { date: "2023-06-15", time: "16:00", hall: "Hall 4" },
-                        { date: "2023-06-15", time: "19:00", hall: "Hall 4" }
-                    ]
-                }
-            ]
-        };
+<script>
+    // Global variables
+    let currentCinemaId = null;
+    let currentDate = null;
+    let currentShowtimeId = null;
+    let currentMovieId = null;
+    let isEditing = false;
+    let cinemas = [];
+    let ratings = [];
+    let statusUpdateInterval;
 
-        // Current state
-        let currentLocation = 'setapak';
-        let currentMovies = [];
-        let currentMovieId = null;
-        let isEditing = false;
-        let selectedShowTime = null;
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function () {
+        initializePage();
+        startStatusUpdateTimer();
+    });
 
-        // Initialize the page
-        document.addEventListener('DOMContentLoaded', function () {
-            // Set minimum dates for date inputs
-            const today = new Date();
-            const tomorrow = new Date(today);
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    // Start real-time status updates
+    function startStatusUpdateTimer() {
+        // Update statuses every 30 seconds
+        statusUpdateInterval = setInterval(async function () {
+            if (currentCinemaId && currentDate) {
+                try {
+                    await updateShowtimeStatuses();
+                    await loadMovies(); // Refresh movie list to show updated statuses
+                } catch (error) {
+                    console.error('Error updating statuses:', error);
+                }
+            }
+        }, 30000);
+    }
 
-            document.getElementById('editMovieStartDate').min = tomorrowStr;
-            document.getElementById('editMovieEndDate').min = tomorrowStr;
-            document.getElementById('scheduleDate').min = tomorrowStr;
+    // Stop status update timer when page unloads
+    window.addEventListener('beforeunload', function () {
+        if (statusUpdateInterval) {
+            clearInterval(statusUpdateInterval);
+        }
+    });
+
+    async function updateShowtimeStatuses() {
+        try {
+            const response = await fetch('MovieManagement.aspx/UpdateAllShowtimeStatuses', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+            });
+
+            const result = await response.json();
+            if (result.d) {
+                const data = JSON.parse(result.d);
+                if (data.success) {
+                    console.log(`Updated ${data.updatedCount} showtime statuses`);
+                }
+            }
+        } catch (error) {
+            console.error('Error updating showtime statuses:', error);
+        }
+    }
+
+    async function loadGenres() {
+        try {
+            const response = await fetch('MovieManagement.aspx/GetGenres', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const genres = JSON.parse(result.d).genres;
+                populateGenreDropdown(genres);
+            } else {
+                throw new Error('Failed to load genres');
+            }
+        } catch (error) {
+            console.error('Error loading genres:', error);
+            showError('Failed to load genres');
+        }
+    }
+
+    function populateGenreDropdown(genres) {
+        const dropdown = document.getElementById('editMovieGenre');
+        dropdown.innerHTML = '<option value="">Select Genre</option>';
+
+        genres.forEach(genre => {
+            const option = document.createElement('option');
+            option.value = genre;
+            option.textContent = genre;
+            dropdown.appendChild(option);
+        });
+    }
+
+    // Update the initializePage function
+    async function initializePage() {
+        try {
+            showLoading(true);
+
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateFilter').value = today;
+            currentDate = today;
 
             // Load initial data
-            loadMovies(currentLocation);
+            await loadCinemas();
+            await loadRatings();
+            await loadGenres();
+            await updateShowtimeStatuses(); // Update statuses on page load
 
-            // Setup event listeners
             setupEventListeners();
+            showLoading(false);
+
+            // Update selection info
+            updateSelectionInfo();
+        } catch (error) {
+            console.error('Error initializing page:', error);
+            showError('Failed to initialize page. Please refresh and try again.');
+            showLoading(false);
+        }
+    }
+
+    async function loadCinemas() {
+        try {
+            const response = await fetch('MovieManagement.aspx/GetCinemas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+            });
+
+            const result = await response.json();
+
+            // JavaScriptSerializer wraps the result in a 'd' property
+            let data;
+            if (result.d) {
+                data = JSON.parse(result.d);
+            } else {
+                data = result;
+            }
+
+            if (data.success) {
+                cinemas = data.cinemas;
+                renderCinemaButtons();
+                populateCinemaDropdown();
+
+                // Set first cinema as default
+                if (cinemas.length > 0) {
+                    selectCinema(cinemas[0].id);
+                }
+            } else {
+                throw new Error(data.message || 'Failed to load cinemas');
+            }
+        } catch (error) {
+            console.error('Error loading cinemas:', error);
+            showError('Failed to load cinemas: ' + error.message);
+        }
+    }
+
+    async function loadRatings() {
+        try {
+            const response = await fetch('MovieManagement.aspx/GetRatings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                ratings = JSON.parse(result.d).ratings;
+                populateRatingDropdown();
+            } else {
+                throw new Error('Failed to load ratings');
+            }
+        } catch (error) {
+            console.error('Error loading ratings:', error);
+            showError('Failed to load ratings');
+        }
+    }
+
+    function renderCinemaButtons() {
+        const container = document.getElementById('cinemaButtons');
+        container.innerHTML = '';
+
+        cinemas.forEach(cinema => {
+            const button = document.createElement('button');
+            button.className = 'location-btn';
+            button.dataset.cinemaId = cinema.id;
+            button.textContent = cinema.name;
+            button.addEventListener('click', () => selectCinema(cinema.id));
+            container.appendChild(button);
+        });
+    }
+
+    function populateCinemaDropdown() {
+        const dropdown = document.getElementById('editShowtimeCinema');
+        dropdown.innerHTML = '<option value="">Select Cinema</option>';
+
+        cinemas.forEach(cinema => {
+            const option = document.createElement('option');
+            option.value = cinema.id;
+            option.textContent = cinema.name;
+            dropdown.appendChild(option);
+        });
+    }
+
+    function populateRatingDropdown() {
+        const dropdown = document.getElementById('editMovieRating');
+        dropdown.innerHTML = '<option value="">Select Rating</option>';
+
+        ratings.forEach(rating => {
+            const option = document.createElement('option');
+            option.value = rating;
+            option.textContent = rating;
+            dropdown.appendChild(option);
+        });
+    }
+
+    function selectCinema(cinemaId) {
+        currentCinemaId = cinemaId;
+
+        // Update button states
+        document.querySelectorAll('.location-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.cinemaId == cinemaId);
         });
 
-        // Load movies for a location
-        function loadMovies(location) {
-            currentLocation = location;
-            currentMovies = movieData[location] || [];
+        updateSelectionInfo();
+        loadShowtimes();
+        // Only load movies if we have a current date
+        if (currentDate) {
+            loadMovies();
+        }
+    }
 
-            // Update active location button
-            document.querySelectorAll('.location-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.location === location);
+    async function loadShowtimes() {
+        if (!currentCinemaId || !currentDate) return;
+
+        try {
+            const response = await fetch('MovieManagement.aspx/GetShowtimes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    cinemaId: currentCinemaId,
+                    date: currentDate
+                })
             });
 
-            // Render movies
-            renderMovies(currentMovies);
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const showtimes = JSON.parse(result.d).showtimes;
+                updateShowtimeOptions(showtimes);
+            } else {
+                updateShowtimeOptions([]);
+            }
+        } catch (error) {
+            console.error('Error loading showtimes:', error);
+            updateShowtimeOptions([]);
+        }
+    }
+
+    function updateShowtimeOptions(showtimes) {
+        const dropdown = document.getElementById('showtimeFilter');
+        dropdown.innerHTML = '<option value="">All Showtimes</option>';
+
+        showtimes.forEach(showtime => {
+            const option = document.createElement('option');
+            option.value = showtime.id;
+            option.textContent = `${showtime.startTime} - ${showtime.endTime} | ${showtime.movieTitle} (${showtime.duration}min) [${showtime.status}]`;
+            dropdown.appendChild(option);
+        });
+    }
+
+    async function loadMovies() {
+        if (!currentCinemaId) {
+            renderMovies([]);
+            updateMovieCount(0);
+            return;
         }
 
-        // Render movies to the grid
-        function renderMovies(movies) {
-            const grid = document.getElementById('moviesGrid');
-            grid.innerHTML = '';
+        // Use current date if not set
+        if (!currentDate) {
+            currentDate = new Date().toISOString().split('T')[0];
+            document.getElementById('dateFilter').value = currentDate;
+        }
 
-            if (movies.length === 0) {
-                grid.innerHTML = '<div class="no-movies">No movies found for this location</div>';
+        try {
+            showLoading(true);
+
+            const searchTerm = document.getElementById('movieSearch').value.trim();
+
+            const response = await fetch('MovieManagement.aspx/GetMovies', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    cinemaId: currentCinemaId,
+                    date: currentDate,
+                    showtimeId: currentShowtimeId || null,
+                    search: searchTerm || ""
+                })
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const movies = JSON.parse(result.d).movies;
+                renderMovies(movies);
+                updateMovieCount(movies.length);
+            } else {
+                renderMovies([]);
+                updateMovieCount(0);
+            }
+        } catch (error) {
+            console.error('Error loading movies:', error);
+            renderMovies([]);
+            updateMovieCount(0);
+            showError('Failed to load movies: ' + error.message);
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function renderMovies(movies) {
+        const grid = document.getElementById('moviesGrid');
+
+        if (movies.length === 0) {
+            grid.innerHTML = `
+                <div class="no-movies">
+                    <i class="fas fa-film"></i>
+                    <h3>No movies found</h3>
+                    <p>Try adjusting your filters or add new movies.</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Clear the grid first
+        grid.innerHTML = '';
+
+        // Create a document fragment to avoid multiple DOM manipulations
+        const fragment = document.createDocumentFragment();
+
+        movies.forEach(movie => {
+            const movieCard = createMovieCard(movie);
+            fragment.appendChild(movieCard);
+        });
+
+        // Append all cards at once
+        grid.appendChild(fragment);
+    }
+
+    function createMovieCard(movie) {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.dataset.movieId = movie.id;
+
+        const status = movie.status || 'Unknown';
+        const statusClass = status.toLowerCase().replace(' ', '-');
+
+        card.innerHTML = `
+        <div class="movie-poster-container">
+            <img src="${movie.posterUrl || '/Images/placeholder-poster.jpg'}" alt="${movie.title}" class="movie-poster">
+            <div class="movie-overlay">
+                <div class="movie-actions">
+                    <button type="button" class="action-btn view-btn" data-action="view" data-movie-id="${movie.id}" title="View Details">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button type="button" class="action-btn edit-btn" data-action="edit" data-movie-id="${movie.id}" title="Edit Movie">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button type="button" class="action-btn delete-btn" data-action="delete" data-movie-id="${movie.id}" title="Delete Movie">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="movie-info">
+            <h3 class="movie-title">${movie.title}</h3>
+            <div class="movie-tags">
+                <span class="tag duration">${movie.duration} min</span>
+                <span class="tag genre">${movie.genre}</span>
+                <span class="tag hall">${movie.hallName}</span>
+            </div>
+            <div class="movie-status">
+                <span class="status-badge ${statusClass}">${status}</span>
+            </div>
+        </div>
+    `;
+
+        console.log('Created movie card with ID:', movie.id); // Debug log
+        return card;
+    }
+
+    function updateMovieCount(count) {
+        document.getElementById('movieCount').textContent = `Movies: ${count}`;
+    }
+
+    function updateSelectionInfo() {
+        const cinema = cinemas.find(c => c.id == currentCinemaId);
+        document.getElementById('selectedCinema').textContent = `Cinema: ${cinema ? cinema.name : 'None Selected'}`;
+        document.getElementById('selectedDate').textContent = `Date: ${currentDate || 'None Selected'}`;
+    }
+
+    function setupEventListeners() {
+        // Date filter
+        document.getElementById('dateFilter').addEventListener('change', function () {
+            currentDate = this.value;
+            updateSelectionInfo();
+            loadShowtimes();
+            // Don't auto-load movies here, let user click apply filters
+        });
+
+        // Showtime filter
+        document.getElementById('showtimeFilter').addEventListener('change', function () {
+            currentShowtimeId = this.value || null;
+            // Don't auto-load here, let user click apply filters
+        });
+
+        // Apply filters button
+        document.getElementById('applyFiltersBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            loadMovies();
+        });
+
+        // Search with proper debouncing and error handling
+        let searchTimeout;
+        document.getElementById('movieSearch').addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            const searchValue = this.value.trim();
+
+            searchTimeout = setTimeout(() => {
+                try {
+                    loadMovies();
+                } catch (error) {
+                    console.error('Search error:', error);
+                    showError('Search failed: ' + error.message);
+                }
+            }, 500);
+        });
+
+        // Add new movie
+        document.getElementById('addMovieBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            openAddMovieModal();
+        });
+
+        // Modal close buttons
+        document.getElementById('viewMovieClose').addEventListener('click', function (e) {
+            e.preventDefault();
+            closeModals();
+        });
+
+        document.getElementById('editMovieClose').addEventListener('click', function (e) {
+            e.preventDefault();
+            closeModals();
+        });
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            confirmDeleteMovie();
+        });
+
+        document.getElementById('deleteMovieClose').addEventListener('click', function (e) {
+            e.preventDefault();
+            closeModals();
+        });
+
+        document.getElementById('cancelMovieBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            closeModals();
+        });
+
+        document.getElementById('cancelDeleteBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            closeModals();
+        });
+
+        // Save movie button
+        document.getElementById('saveMovieBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            saveMovie();
+        });
+
+        // Cinema selection for showtime assignment
+        document.getElementById('editShowtimeCinema').addEventListener('change', function () {
+            loadHallsForCinema(this.value);
+        });
+
+        // Duration and start time changes for end time calculation
+        document.getElementById('editMovieDuration').addEventListener('input', function () {
+            calculateEndTime();
+            checkTimeConflict();
+        });
+
+        document.getElementById('editShowtimeStart').addEventListener('change', function () {
+            calculateEndTime();
+            checkTimeConflict();
+        });
+
+        // Hall and date changes for time conflict checking
+        document.getElementById('editShowtimeHall').addEventListener('change', checkTimeConflict);
+        document.getElementById('editShowtimeDate').addEventListener('change', checkTimeConflict);
+
+        // FIXED: Handle movie actions through event delegation
+        document.getElementById('moviesGrid').addEventListener('click', function (e) {
+            console.log('Grid clicked, target:', e.target);
+            console.log('Closest action-btn:', e.target.closest('.action-btn'));
+
+            const button = e.target.closest('.action-btn');
+            if (!button) {
+                console.log('No action button found');
                 return;
             }
 
-            movies.forEach(movie => {
-                const movieCard = document.createElement('div');
-                movieCard.className = 'movie-card';
+            e.preventDefault();
+            e.stopPropagation();
 
-                movieCard.innerHTML = `
-                    <div class="movie-poster">
-                        <img src="${movie.image}" alt="${movie.title}">
-                        <div class="movie-overlay"></div>
-                        <div class="movie-actions">
-                            <button class="action-btn view-btn" data-id="${movie.id}"><i class="fas fa-eye"></i></button>
-                            <button class="action-btn edit-btn" data-id="${movie.id}"><i class="fas fa-edit"></i></button>
-                            <button class="action-btn delete-btn" data-id="${movie.id}"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                    <div class="movie-info">
-                        <h4 class="movie-title">${movie.title}</h4>
-                        <div class="movie-tags">
-                            <span class="tag language">${movie.language}</span>
-                            <span class="tag genre">${movie.genre}</span>
-                        </div>
-                        <div class="shows-count"><i class="fas fa-ticket-alt"></i> ${movie.shows} shows/day</div>
-                    </div>
-                `;
-                grid.appendChild(movieCard);
-            });
-        }
+            const action = button.dataset.action;
+            const movieId = parseInt(button.dataset.movieId);
 
-        // Setup event listeners
-        function setupEventListeners() {
-            // Location buttons
-            document.querySelectorAll('.location-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    loadMovies(this.dataset.location);
-                });
-            });
+            console.log('Action:', action, 'MovieID:', movieId, 'Button element:', button);
 
-            // Search functionality
-            document.getElementById('movieSearch').addEventListener('input', function () {
-                const searchTerm = this.value.toLowerCase();
-                if (searchTerm === '') {
-                    renderMovies(currentMovies);
-                } else {
-                    const filtered = currentMovies.filter(movie =>
-                        movie.title.toLowerCase().includes(searchTerm)
-                    );
-                    renderMovies(filtered);
-                }
-            });
-
-            // Add new movie button
-            document.getElementById('addMovieBtn').addEventListener('click', function () {
-                isEditing = false;
-                currentMovieId = null;
-                document.getElementById('editModalTitle').textContent = 'Add New Movie';
-                resetEditForm();
-                document.getElementById('editMovieModal').style.display = 'block';
-            });
-
-            // View buttons (using event delegation)
-            document.getElementById('moviesGrid').addEventListener('click', function (e) {
-                if (e.target.closest('.view-btn')) {
-                    const movieId = parseInt(e.target.closest('.view-btn').dataset.id);
-                    showViewModal(movieId);
-                }
-            });
-
-            // Edit buttons
-            document.getElementById('moviesGrid').addEventListener('click', function (e) {
-                if (e.target.closest('.edit-btn')) {
-                    const movieId = parseInt(e.target.closest('.edit-btn').dataset.id);
-                    showEditModal(movieId);
-                }
-            });
-
-            // Delete buttons
-            document.getElementById('moviesGrid').addEventListener('click', function (e) {
-                if (e.target.closest('.delete-btn')) {
-                    const movieId = parseInt(e.target.closest('.delete-btn').dataset.id);
-                    showDeleteModal(movieId);
-                }
-            });
-
-            // Save movie
-            document.querySelector('#editMovieModal .save-btn').addEventListener('click', saveMovie);
-
-            // Confirm delete
-            document.querySelector('#deleteMovieModal .delete-btn').addEventListener('click', function () {
-                deleteMovie();
-            });
-
-            // Close modals
-            document.querySelectorAll('.close-modal, .close-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    document.getElementById('viewMovieModal').style.display = 'none';
-                    document.getElementById('editMovieModal').style.display = 'none';
-                    document.getElementById('deleteMovieModal').style.display = 'none';
-                    document.getElementById('scheduleShowModal').style.display = 'none';
-                });
-            });
-
-            // Manage seat button
-            document.querySelector('.manage-btn')?.addEventListener('click', function () {
-                const movieId = currentMovieId;
-                const movie = currentMovies.find(m => m.id === movieId);
-                if (!movie || !selectedShowTime) {
-                    alert('Please select a showtime first.');
-                    return;
-                }
-
-                // Redirect to SeatManagement page with parameters
-                const params = new URLSearchParams();
-                params.append('movieId', movieId);
-                params.append('movieTitle', movie.title);
-                params.append('date', selectedShowTime.date);
-                params.append('time', selectedShowTime.time);
-                params.append('hall', selectedShowTime.hall);
-                params.append('location', currentLocation);
-
-                window.location.href = `SeatManagement.aspx?${params.toString()}`;
-            });
-
-            // Show times input when shows per day changes
-            document.getElementById('editMovieShows').addEventListener('change', function () {
-                const shows = parseInt(this.value);
-                const container = document.getElementById('showTimesInputs');
-                container.innerHTML = '';
-
-                if (shows > 0) {
-                    document.getElementById('showTimesContainer').style.display = 'block';
-
-                    for (let i = 0; i < shows; i++) {
-                        const div = document.createElement('div');
-                        div.className = 'form-group';
-                        div.innerHTML = `
-                            <label>Show ${i + 1}</label>
-                            <div class="show-time-inputs">
-                                <input type="date" class="form-control show-date" min="${new Date().toISOString().split('T')[0]}" required>
-                                <select class="form-control show-time" required>
-                                    <option value="10:00">10:00 AM</option>
-                                    <option value="13:00">1:00 PM</option>
-                                    <option value="16:00">4:00 PM</option>
-                                    <option value="19:00">7:00 PM</option>
-                                    <option value="22:00">10:00 PM</option>
-                                </select>
-                            </div>
-                        `;
-                        container.appendChild(div);
-                    }
-                } else {
-                    document.getElementById('showTimesContainer').style.display = 'none';
-                }
-            });
-
-            // Close when clicking outside modal
-            window.addEventListener('click', function (event) {
-                if (event.target === document.getElementById('viewMovieModal')) {
-                    document.getElementById('viewMovieModal').style.display = 'none';
-                }
-                if (event.target === document.getElementById('editMovieModal')) {
-                    document.getElementById('editMovieModal').style.display = 'none';
-                }
-                if (event.target === document.getElementById('deleteMovieModal')) {
-                    document.getElementById('deleteMovieModal').style.display = 'none';
-                }
-                if (event.target === document.getElementById('scheduleShowModal')) {
-                    document.getElementById('scheduleShowModal').style.display = 'none';
-                }
-            });
-        }
-
-        // Show view modal
-        function showViewModal(movieId) {
-            const movie = currentMovies.find(m => m.id === movieId);
-            if (!movie) return;
-
-            currentMovieId = movieId;
-            selectedShowTime = null;
-
-            document.getElementById('viewMovieTitle').textContent = movie.title;
-            document.getElementById('viewMovieImage').src = movie.image;
-            document.getElementById('viewMovieImage').alt = movie.title;
-            document.getElementById('viewMovieLocation').textContent = getLocationName(currentLocation);
-            document.getElementById('viewMovieShows').textContent = movie.shows;
-            document.getElementById('viewMovieHall').textContent = movie.hall;
-            document.getElementById('viewMovieLanguage').textContent = movie.language;
-            document.getElementById('viewMovieGenre').textContent = movie.genre;
-            document.getElementById('viewMovieDuration').textContent = `${movie.duration} minutes`;
-            document.getElementById('viewMovieRating').textContent = movie.rating;
-            document.getElementById('viewMovieDescription').textContent = movie.description;
-
-            // Show times
-            const showTimesContainer = document.getElementById('viewMovieShowTimes');
-            showTimesContainer.innerHTML = '';
-
-            if (movie.showTimes.length > 0) {
-                movie.showTimes.forEach(st => {
-                    const showTimeElement = document.createElement('div');
-                    showTimeElement.className = 'show-time-item';
-                    showTimeElement.innerHTML = `
-                        <span>${formatDate(st.date)} at ${formatTime(st.time)} in ${st.hall}</span>
-                    `;
-
-                    // Make the show time clickable
-                    showTimeElement.addEventListener('click', function () {
-                        // Remove active class from all show times
-                        document.querySelectorAll('.show-time-item').forEach(item => {
-                            item.classList.remove('active');
-                        });
-
-                        // Add active class to clicked show time
-                        this.classList.add('active');
-
-                        // Store the selected show time
-                        selectedShowTime = st;
-                    });
-
-                    showTimesContainer.appendChild(showTimeElement);
-                });
-            } else {
-                showTimesContainer.innerHTML = '<p>No shows scheduled yet</p>';
+            if (!movieId || isNaN(movieId)) {
+                console.error('Invalid movie ID:', movieId);
+                showError('Invalid movie ID');
+                return;
             }
 
-            document.getElementById('viewMovieModal').style.display = 'block';
+            // Handle each action differently - only close modals when needed
+            switch (action) {
+                case 'view':
+                    console.log('Calling viewMovie');
+                    closeModals(); // Close other modals first
+                    viewMovie(movieId);
+                    break;
+                case 'edit':
+                    console.log('Calling editMovie');
+                    closeModals(); // Close other modals first
+                    editMovie(movieId);
+                    break;
+                case 'delete':
+                    console.log('Calling showDeleteModal');
+                    // DON'T close modals here - directly show delete modal
+                    showDeleteModal(movieId);
+                    break;
+                default:
+                    console.log('Unknown action:', action);
+            }
+        });
+
+        // Synopsis character counter
+        document.getElementById('editMovieSynopsis').addEventListener('input', function () {
+            document.getElementById('synopsisCount').textContent = this.value.length;
+        });
+
+        // URL preview for poster and banner
+        document.getElementById('editMoviePosterUrl').addEventListener('input', function () {
+            previewImageFromUrl(this.value, 'poster');
+        });
+
+        document.getElementById('editMovieBannerUrl').addEventListener('input', function () {
+            previewImageFromUrl(this.value, 'banner');
+        });
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function (event) {
+            if (event.target.classList.contains('modal')) {
+                closeModals();
+            }
+        });
+    }
+
+    function showDeleteModal(movieId) {
+        console.log('showDeleteModal called with movieId:', movieId);
+
+        if (!movieId || isNaN(movieId)) {
+            console.error('Invalid movie ID provided:', movieId);
+            showError('Invalid movie ID');
+            return;
         }
 
-        // Show edit modal
-        function showEditModal(movieId) {
-            const movie = currentMovies.find(m => m.id === movieId);
-            if (!movie) return;
+        // Close other modals explicitly (but not the delete modal)
+        document.getElementById('viewMovieModal').style.display = 'none';
+        document.getElementById('editMovieModal').style.display = 'none';
 
+        // Set the current movie ID
+        currentMovieId = movieId;
+        console.log('Set currentMovieId to:', currentMovieId);
+
+        // Find movie title from the grid
+        const movieElement = document.querySelector(`.movie-card[data-movie-id="${movieId}"]`);
+        let movieTitle = 'Unknown Movie';
+
+        if (movieElement) {
+            const titleElement = movieElement.querySelector('.movie-title');
+            if (titleElement) {
+                movieTitle = titleElement.textContent.trim();
+            }
+        }
+
+        console.log('Setting movie title:', movieTitle);
+
+        // Update modal content
+        const deleteMovieNameElement = document.getElementById('deleteMovieName');
+        if (deleteMovieNameElement) {
+            deleteMovieNameElement.textContent = movieTitle;
+        }
+
+        // Force show the delete modal
+        const deleteModal = document.getElementById('deleteMovieModal');
+        if (deleteModal) {
+            deleteModal.style.display = 'block';
+            console.log('Delete modal display set to:', deleteModal.style.display);
+        } else {
+            console.error('Delete modal element not found');
+        }
+    }
+
+    function previewImageFromUrl(url, type) {
+        const preview = document.getElementById(`${type}Preview`);
+        const previewImg = document.getElementById(`${type}PreviewImg`);
+
+        if (url && url.trim() !== '') {
+            previewImg.src = url;
+            previewImg.onload = function () {
+                preview.style.display = 'block';
+            };
+            previewImg.onerror = function () {
+                preview.style.display = 'none';
+            };
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+
+    function isValidImageUrl(url) {
+        try {
+            const urlObj = new URL(url);
+            const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
+            const pathname = urlObj.pathname.toLowerCase();
+            return imageExtensions.some(ext => pathname.endsWith(ext)) ||
+                url.includes('image') ||
+                pathname.includes('poster') ||
+                pathname.includes('banner');
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function loadHallsForCinema(cinemaId) {
+        if (!cinemaId) {
+            document.getElementById('editShowtimeHall').innerHTML = '<option value="">Select Hall</option>';
+            return;
+        }
+
+        try {
+            const response = await fetch('MovieManagement.aspx/GetHalls', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cinemaId: parseInt(cinemaId) })
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const halls = JSON.parse(result.d).halls;
+                const dropdown = document.getElementById('editShowtimeHall');
+                dropdown.innerHTML = '<option value="">Select Hall</option>';
+
+                halls.forEach(hall => {
+                    const option = document.createElement('option');
+                    option.value = hall.id;
+                    option.textContent = hall.name;
+                    dropdown.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading halls:', error);
+            showError('Failed to load halls');
+        }
+    }
+
+    function calculateEndTime() {
+        const duration = parseInt(document.getElementById('editMovieDuration').value);
+        const startTime = document.getElementById('editShowtimeStart').value;
+
+        if (duration && startTime) {
+            const [hours, minutes] = startTime.split(':').map(Number);
+            const startDate = new Date();
+            startDate.setHours(hours, minutes, 0, 0);
+
+            const endDate = new Date(startDate.getTime() + duration * 60000);
+            const endTime = endDate.toTimeString().slice(0, 5);
+
+            document.getElementById('editShowtimeEnd').value = endTime;
+        }
+    }
+
+    async function checkTimeConflict() {
+        const hallId = document.getElementById('editShowtimeHall').value;
+        const date = document.getElementById('editShowtimeDate').value;
+        const startTime = document.getElementById('editShowtimeStart').value;
+        const duration = document.getElementById('editMovieDuration').value;
+
+        if (!hallId || !date || !startTime || !duration) {
+            document.getElementById('timeConflictWarning').style.display = 'none';
+            return;
+        }
+
+        try {
+            const response = await fetch('MovieManagement.aspx/CheckTimeConflict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hallId: parseInt(hallId),
+                    date: date,
+                    startTime: startTime,
+                    duration: parseInt(duration)
+                })
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const data = JSON.parse(result.d);
+                const warning = document.getElementById('timeConflictWarning');
+
+                if (data.hasConflict) {
+                    warning.style.display = 'block';
+                    warning.querySelector('span').textContent = data.message;
+                } else {
+                    warning.style.display = 'none';
+                }
+            }
+        } catch (error) {
+            console.error('Error checking time conflict:', error);
+        }
+    }
+
+    function openAddMovieModal() {
+        isEditing = false;
+        currentMovieId = null;
+
+        document.getElementById('editModalTitle').innerHTML = '<i class="fas fa-plus"></i> Add New Movie';
+        resetMovieForm();
+
+        // Show showtime section for new movies
+        document.getElementById('showtimeSection').style.display = 'block';
+
+        // Set minimum date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('editShowtimeDate').min = tomorrow.toISOString().split('T')[0];
+
+        document.getElementById('editMovieModal').style.display = 'block';
+    }
+
+    async function viewMovie(movieId) {
+        try {
+            const response = await fetch('MovieManagement.aspx/GetMovieDetails', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    movieId: movieId,
+                    cinemaId: currentCinemaId,
+                    date: currentDate
+                })
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const data = JSON.parse(result.d).data;
+                populateViewModal(data);
+                document.getElementById('viewMovieModal').style.display = 'block';
+            } else {
+                showError('Failed to load movie details');
+            }
+        } catch (error) {
+            console.error('Error loading movie details:', error);
+            showError('Failed to load movie details');
+        }
+    }
+
+    async function editMovie(movieId) {
+        try {
             isEditing = true;
             currentMovieId = movieId;
-            document.getElementById('editModalTitle').textContent = `Edit ${movie.title}`;
 
-            // Fill form with movie data
-            document.getElementById('editMovieName').value = movie.title;
-            document.getElementById('editMovieLocation').value = currentLocation;
-            document.getElementById('editMovieShows').value = movie.shows;
-            document.getElementById('editMovieHall').value = movie.hall;
-            document.getElementById('editMovieLanguage').value = movie.language;
-            document.getElementById('editMovieGenre').value = movie.genre;
-            document.getElementById('editMovieDuration').value = movie.duration;
-            document.getElementById('editMovieRating').value = movie.rating;
-            document.getElementById('editMovieImage').value = movie.image;
-            document.getElementById('editMovieDescription').value = movie.description;
-            document.getElementById('editMovieStartDate').value = movie.startDate;
-            document.getElementById('editMovieEndDate').value = movie.endDate;
+            const response = await fetch('MovieManagement.aspx/GetMovieDetails', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    movieId: movieId,
+                    cinemaId: null,
+                    date: null
+                })
+            });
 
-            // Trigger shows per day change to populate show times
-            document.getElementById('editMovieShows').dispatchEvent(new Event('change'));
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const data = JSON.parse(result.d).data;
+                const movie = data.movie;
 
-            // Fill show times if they exist
-            if (movie.showTimes.length > 0) {
-                const showDateInputs = document.querySelectorAll('.show-date');
-                const showTimeInputs = document.querySelectorAll('.show-time');
+                document.getElementById('editModalTitle').innerHTML = '<i class="fas fa-edit"></i> Edit Movie';
 
-                movie.showTimes.forEach((st, index) => {
-                    if (index < showDateInputs.length) {
-                        showDateInputs[index].value = st.date;
-                        showTimeInputs[index].value = st.time;
-                    }
-                });
-            }
+                // Populate form with movie data
+                document.getElementById('editMovieTitle').value = movie.title || '';
+                document.getElementById('editMovieDuration').value = movie.duration || '';
+                document.getElementById('editMovieGenre').value = movie.genre || '';
+                document.getElementById('editMovieRating').value = movie.rating || '';
+                document.getElementById('editMovieSynopsis').value = movie.synopsis || '';
+                document.getElementById('editMoviePosterUrl').value = movie.posterUrl || '';
+                document.getElementById('editMovieBannerUrl').value = movie.bannerUrl || '';
 
-            document.getElementById('editMovieModal').style.display = 'block';
-        }
+                // Update character count
+                document.getElementById('synopsisCount').textContent = (movie.synopsis || '').length;
 
-        // Reset edit form
-        function resetEditForm() {
-            document.getElementById('editMovieName').value = '';
-            document.getElementById('editMovieLocation').value = currentLocation;
-            document.getElementById('editMovieShows').value = 1;
-            document.getElementById('editMovieHall').value = 'Hall 1';
-            document.getElementById('editMovieLanguage').value = 'English';
-            document.getElementById('editMovieGenre').value = 'Action';
-            document.getElementById('editMovieDuration').value = 120;
-            document.getElementById('editMovieRating').value = 'PG-13';
-            document.getElementById('editMovieImage').value = 'https://via.placeholder.com/300x450?text=Movie+Poster';
-            document.getElementById('editMovieDescription').value = '';
-
-            const today = new Date();
-            const tomorrow = new Date(today);
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            const tomorrowStr = tomorrow.toISOString().split('T')[0];
-
-            document.getElementById('editMovieStartDate').value = tomorrowStr;
-            document.getElementById('editMovieEndDate').value = tomorrowStr;
-
-            // Trigger shows per day change
-            document.getElementById('editMovieShows').dispatchEvent(new Event('change'));
-        }
-
-        // Save movie (add or edit)
-        function saveMovie() {
-            // Get form values
-            const title = document.getElementById('editMovieName').value.trim();
-            const location = document.getElementById('editMovieLocation').value;
-            const shows = parseInt(document.getElementById('editMovieShows').value);
-            const hall = document.getElementById('editMovieHall').value;
-            const language = document.getElementById('editMovieLanguage').value;
-            const genre = document.getElementById('editMovieGenre').value;
-            const duration = parseInt(document.getElementById('editMovieDuration').value);
-            const rating = document.getElementById('editMovieRating').value;
-            const image = document.getElementById('editMovieImage').value.trim();
-            const description = document.getElementById('editMovieDescription').value.trim();
-            const startDate = document.getElementById('editMovieStartDate').value;
-            const endDate = document.getElementById('editMovieEndDate').value;
-
-            // Get show times
-            const showTimes = [];
-            const showDateInputs = document.querySelectorAll('.show-date');
-            const showTimeInputs = document.querySelectorAll('.show-time');
-
-            showDateInputs.forEach((dateInput, index) => {
-                if (dateInput.value && showTimeInputs[index].value) {
-                    showTimes.push({
-                        date: dateInput.value,
-                        time: showTimeInputs[index].value,
-                        hall: hall
-                    });
+                // Show previews if URLs exist
+                if (movie.posterUrl) {
+                    previewImageFromUrl(movie.posterUrl, 'poster');
                 }
-            });
+                if (movie.bannerUrl) {
+                    previewImageFromUrl(movie.bannerUrl, 'banner');
+                }
 
-            // Validate
-            if (!title || !image || !startDate || !endDate) {
-                alert('Please fill in all required fields');
-                return;
+                // Hide showtime section for editing existing movies
+                document.getElementById('showtimeSection').style.display = 'none';
+
+                document.getElementById('editMovieModal').style.display = 'block';
+            } else {
+                showError('Failed to load movie details for editing');
             }
+        } catch (error) {
+            console.error('Error loading movie for edit:', error);
+            showError('Failed to load movie details for editing');
+        }
+    }
 
-            // Validate show times
-            if (showTimes.length !== shows) {
-                alert(`Please select all ${shows} show times`);
-                return;
-            }
+    function populateViewModal(data) {
+        const movie = data.movie;
+        const showtimes = data.showtimes;
 
-            // Check for hall conflicts
-            const isConflict = showTimes.some(st => {
-                return movieData[location].some(m => {
-                    if (isEditing && m.id === currentMovieId) return false;
-                    return m.showTimes.some(mst =>
-                        mst.date === st.date &&
-                        mst.time === st.time &&
-                        mst.hall === st.hall
-                    );
-                });
-            });
+        document.getElementById('viewMovieTitle').textContent = movie.title;
+        document.getElementById('viewMovieImage').src = movie.posterUrl || '/Images/placeholder-poster.jpg';
+        document.getElementById('viewMovieGenre').textContent = movie.genre;
+        document.getElementById('viewMovieDuration').textContent = `${movie.duration} minutes`;
+        document.getElementById('viewMovieRating').textContent = movie.rating;
+        document.getElementById('viewMovieSynopsis').textContent = movie.synopsis || 'No synopsis available.';
 
-            if (isConflict) {
-                alert('One or more show times conflict with existing shows in the same hall');
-                return;
-            }
+        // Update filtered info
+        const cinema = cinemas.find(c => c.id == currentCinemaId);
+        document.getElementById('viewCinemaTag').textContent = cinema ? cinema.name : 'Unknown Cinema';
+        document.getElementById('viewDateTag').textContent = currentDate;
 
-            const movieDataObj = {
-                title,
-                shows,
-                hall,
-                language,
-                genre,
-                duration,
-                rating,
-                image,
-                description,
-                startDate,
-                endDate,
-                showTimes
-            };
+        // Update movie status - use the status from the movie object
+        updateMovieStatusInModal(movie.status || 'Unknown');
 
-            if (isEditing) {
-                // Update existing movie
-                const movieIndex = currentMovies.findIndex(m => m.id === currentMovieId);
-                if (movieIndex !== -1) {
-                    // Keep the same ID
-                    movieDataObj.id = currentMovieId;
-                    currentMovies[movieIndex] = movieDataObj;
+        // Populate showtimes with real-time status
+        populateShowtimesList(showtimes);
+    }
 
-                    // Also update in the main data structure
-                    const mainMovieIndex = movieData[location].findIndex(m => m.id === currentMovieId);
-                    if (mainMovieIndex !== -1) {
-                        movieData[location][mainMovieIndex] = movieDataObj;
+    function updateMovieStatusInModal(status) {
+        const statusBadge = document.getElementById('viewMovieStatus');
+        statusBadge.textContent = status;
+
+        const statusClass = status.toLowerCase().replace(' ', '-');
+        statusBadge.className = `status-badge ${statusClass}`;
+    }
+
+    function populateShowtimesList(showtimes) {
+        const container = document.getElementById('viewMovieShowtimes');
+
+        if (showtimes.length === 0) {
+            container.innerHTML = '<p class="no-showtimes">No showtimes scheduled for this date.</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+        showtimes.forEach(showtime => {
+            const showtimeElement = createShowtimeElement(showtime);
+            container.appendChild(showtimeElement);
+        });
+    }
+
+    function createShowtimeElement(showtime) {
+        const element = document.createElement('div');
+        element.className = 'showtime-item';
+
+        // Use status from database instead of calculating
+        const status = showtime.status || 'Unknown';
+        const statusClass = status.toLowerCase().replace(' ', '-');
+
+        element.innerHTML = `
+            <div class="showtime-info">
+                <div class="showtime-time">
+                    <span class="date">${formatDate(showtime.date)}</span>
+                    <span class="time-range">${showtime.startTime} - ${showtime.endTime}</span>
+                </div>
+                <div class="showtime-details">
+                    <span class="cinema">${showtime.cinemaName}</span>
+                    <span class="hall">${showtime.hallName}</span>
+                </div>
+            </div>
+            <div class="showtime-status">
+                <span class="status-badge ${statusClass}">${status}</span>
+            </div>
+        `;
+
+        return element;
+    }
+
+    async function confirmDeleteMovie() {
+        console.log('confirmDeleteMovie called with movieId:', currentMovieId);
+
+        if (!currentMovieId || isNaN(currentMovieId)) {
+            console.error('No movie selected for deletion. currentMovieId:', currentMovieId);
+            showError('No movie selected for deletion');
+
+            // Try to get movieId from the modal if currentMovieId is not set
+            const deleteMovieName = document.getElementById('deleteMovieName').textContent;
+            if (deleteMovieName && deleteMovieName !== 'Unknown Movie') {
+                // Try to find the movie ID from the visible cards
+                const movieCards = document.querySelectorAll('.movie-card');
+                for (let card of movieCards) {
+                    const titleElement = card.querySelector('.movie-title');
+                    if (titleElement && titleElement.textContent.trim() === deleteMovieName) {
+                        currentMovieId = parseInt(card.dataset.movieId);
+                        console.log('Found movieId from card:', currentMovieId);
+                        break;
                     }
+                }
+            }
+
+            if (!currentMovieId) {
+                closeModals();
+                return;
+            }
+        }
+
+        try {
+            // Show loading state on delete button
+            const deleteBtn = document.getElementById('confirmDeleteBtn');
+            const originalText = deleteBtn.innerHTML;
+            deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+            deleteBtn.disabled = true;
+
+            const response = await fetch('MovieManagement.aspx/DeleteMovie', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ movieId: currentMovieId })
+            });
+
+            const result = await response.json();
+            console.log('Delete response:', result);
+
+            // Restore button state
+            deleteBtn.innerHTML = originalText;
+            deleteBtn.disabled = false;
+
+            if (result.d) {
+                const data = JSON.parse(result.d);
+                if (data.success) {
+                    showSuccess(data.message);
+                    closeModals();
+                    currentMovieId = null; // Reset the current movie ID
+                    loadMovies(); // Refresh the list
+                } else {
+                    showError(data.message || 'Failed to delete movie');
                 }
             } else {
-                // Add new movie
-                const newId = Math.max(...movieData[location].map(m => m.id), 0) + 1;
-                movieDataObj.id = newId;
-                currentMovies.push(movieDataObj);
-                movieData[location].push(movieDataObj);
+                showError('Invalid response from server');
+            }
+        } catch (error) {
+            console.error('Error deleting movie:', error);
+            showError('Failed to delete movie: ' + error.message);
+
+            // Restore button state on error
+            const deleteBtn = document.getElementById('confirmDeleteBtn');
+            deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Delete Showtime';
+            deleteBtn.disabled = false;
+        }
+    }
+    async function saveMovie() {
+        try {
+            // Show loading state
+            const saveBtn = document.getElementById('saveMovieBtn');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            saveBtn.disabled = true;
+
+            // Validate form
+            if (!validateMovieForm()) {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+                return;
             }
 
-            // Re-render movies
-            renderMovies(currentMovies);
+            // Check for time conflicts on new movies
+            if (!isEditing) {
+                const hallId = document.getElementById('editShowtimeHall').value;
+                const date = document.getElementById('editShowtimeDate').value;
+                const startTime = document.getElementById('editShowtimeStart').value;
+                const duration = document.getElementById('editMovieDuration').value;
 
-            // Close modal
-            document.getElementById('editMovieModal').style.display = 'none';
+                const conflictResponse = await fetch('MovieManagement.aspx/CheckTimeConflict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        hallId: parseInt(hallId),
+                        date: date,
+                        startTime: startTime,
+                        duration: parseInt(duration)
+                    })
+                });
 
-            // Show success message
-            alert(`Movie ${isEditing ? 'updated' : 'added'} successfully!`);
-        }
+                const conflictResult = await conflictResponse.json();
+                if (conflictResult.d && JSON.parse(conflictResult.d).success) {
+                    const conflictData = JSON.parse(conflictResult.d);
+                    if (conflictData.hasConflict) {
+                        showError('Cannot save: Time slot conflicts with existing showtime!');
+                        saveBtn.innerHTML = originalText;
+                        saveBtn.disabled = false;
+                        return;
+                    }
+                }
+            }
 
-        // Show delete confirmation modal
-        function showDeleteModal(movieId) {
-            const movie = currentMovies.find(m => m.id === movieId);
-            if (!movie) return;
-
-            currentMovieId = movieId;
-            document.getElementById('deleteMovieName').textContent = movie.title;
-            document.getElementById('deleteMovieModal').style.display = 'block';
-        }
-
-        // Delete movie
-        function deleteMovie() {
-            if (!currentMovieId) return;
-
-            // Remove from current movies
-            currentMovies = currentMovies.filter(m => m.id !== currentMovieId);
-
-            // Remove from the main data structure
-            movieData[currentLocation] = movieData[currentLocation].filter(m => m.id !== currentMovieId);
-
-            // Re-render movies
-            renderMovies(currentMovies);
-
-            // Close modal
-            document.getElementById('deleteMovieModal').style.display = 'none';
-            currentMovieId = null;
-
-            // Show success message
-            alert('Movie deleted successfully!');
-        }
-
-        // Helper function to get location name
-        function getLocationName(locationKey) {
-            const locations = {
-                setapak: "Setapak",
-                sunway: "Sunway Pyramid",
-                midvalley: "Mid Valley",
-                pavilion: "Pavilion KL"
+            // Prepare movie data
+            const movieData = {
+                MovieID: isEditing ? currentMovieId : 0,
+                Title: document.getElementById('editMovieTitle').value.trim(),
+                Duration: parseInt(document.getElementById('editMovieDuration').value),
+                Genre: document.getElementById('editMovieGenre').value,
+                Rating: document.getElementById('editMovieRating').value,
+                Synopsis: document.getElementById('editMovieSynopsis').value.trim(),
+                PosterUrl: document.getElementById('editMoviePosterUrl').value.trim(),
+                BannerUrl: document.getElementById('editMovieBannerUrl').value.trim()
             };
-            return locations[locationKey] || locationKey;
+
+            // Prepare showtime data (for new movies only)
+            let showtimeData = null;
+            if (!isEditing) {
+                showtimeData = {
+                    HallID: parseInt(document.getElementById('editShowtimeHall').value),
+                    Date: document.getElementById('editShowtimeDate').value,
+                    StartTime: document.getElementById('editShowtimeStart').value,
+                    Price: parseFloat(document.getElementById('editShowtimePrice').value)
+                };
+            }
+
+            // Save movie
+            const response = await fetch('MovieManagement.aspx/SaveMovie', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    movieData: JSON.stringify(movieData),
+                    showtimeData: showtimeData ? JSON.stringify(showtimeData) : null
+                })
+            });
+
+            const result = await response.json();
+            if (result.d && JSON.parse(result.d).success) {
+                const responseData = JSON.parse(result.d);
+                showSuccess(responseData.message);
+                closeModals();
+                loadMovies(); // Refresh the list
+            } else {
+                const error = JSON.parse(result.d);
+                showError(error.message || 'Failed to save movie');
+            }
+
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+
+        } catch (error) {
+            console.error('Error saving movie:', error);
+            showError('Failed to save movie: ' + error.message);
+
+            const saveBtn = document.getElementById('saveMovieBtn');
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Movie';
+            saveBtn.disabled = false;
+        }
+    }
+
+    function validateMovieForm() {
+        const requiredFields = [
+            { id: 'editMovieTitle', name: 'Movie Title' },
+            { id: 'editMovieDuration', name: 'Duration' },
+            { id: 'editMovieGenre', name: 'Genre' },
+            { id: 'editMovieRating', name: 'Rating' }
+        ];
+
+        // Check if it's a new movie (not editing)
+        if (!isEditing) {
+            requiredFields.push(
+                { id: 'editShowtimeCinema', name: 'Cinema' },
+                { id: 'editShowtimeHall', name: 'Hall' },
+                { id: 'editShowtimeDate', name: 'Date' },
+                { id: 'editShowtimeStart', name: 'Start Time' },
+                { id: 'editShowtimePrice', name: 'Seat Price' }
+            );
         }
 
-        // Format date
-        function formatDate(dateStr) {
-            const date = new Date(dateStr);
-            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        for (let field of requiredFields) {
+            const element = document.getElementById(field.id);
+            if (!element.value.trim()) {
+                showError(`${field.name} is required`);
+                element.focus();
+                return false;
+            }
         }
 
-        // Format time
-        function formatTime(timeStr) {
-            const [hours, minutes] = timeStr.split(':');
-            const hour = parseInt(hours);
-            const period = hour >= 12 ? 'PM' : 'AM';
-            const displayHour = hour % 12 || 12;
-            return `${displayHour}:${minutes} ${period}`;
+        // Validate duration
+        const duration = parseInt(document.getElementById('editMovieDuration').value);
+        if (duration < 60 || duration > 300) {
+            showError('Duration must be between 60 and 300 minutes');
+            return false;
         }
-    </script>
+
+        // Validate price for new movies
+        if (!isEditing) {
+            const price = parseFloat(document.getElementById('editShowtimePrice').value);
+            if (price < 5 || price > 50) {
+                showError('Seat price must be between RM 5.00 and RM 50.00');
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function resetMovieForm() {
+        // Reset all form fields
+        document.getElementById('editMovieTitle').value = '';
+        document.getElementById('editMovieDuration').value = '';
+        document.getElementById('editMovieGenre').value = '';
+        document.getElementById('editMovieRating').value = '';
+        document.getElementById('editMovieSynopsis').value = '';
+        document.getElementById('editMoviePosterUrl').value = '';
+        document.getElementById('editMovieBannerUrl').value = '';
+
+        // Reset showtime fields
+        document.getElementById('editShowtimeCinema').value = '';
+        document.getElementById('editShowtimeHall').value = '';
+        document.getElementById('editShowtimeDate').value = '';
+        document.getElementById('editShowtimeStart').value = '';
+        document.getElementById('editShowtimeEnd').value = '';
+        document.getElementById('editShowtimePrice').value = '';
+
+        // Reset character counter
+        document.getElementById('synopsisCount').textContent = '0';
+
+        // Hide warnings and previews
+        document.getElementById('timeConflictWarning').style.display = 'none';
+        document.getElementById('posterPreview').style.display = 'none';
+        document.getElementById('bannerPreview').style.display = 'none';
+    }
+
+    function closeModals() {
+        // Hide all modals explicitly
+        const modals = ['viewMovieModal', 'editMovieModal', 'deleteMovieModal'];
+        modals.forEach(modalId => {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                console.log(`Closed modal: ${modalId}`); // Debug log
+            }
+        });
+    }
+
+    function showLoading(show) {
+        const grid = document.getElementById('moviesGrid');
+
+        if (show) {
+            grid.innerHTML = `
+                <div class="loading-spinner" style="display: flex;">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Loading movies...</span>
+                </div>
+            `;
+        } else {
+            // Only clear if it's showing the loading spinner
+            const spinner = grid.querySelector('.loading-spinner');
+            if (spinner) {
+                grid.innerHTML = '';
+            }
+        }
+    }
+
+    function showError(message) {
+        // Create a better notification system
+        const notification = document.createElement('div');
+        notification.className = 'notification error';
+        notification.innerHTML = `
+            <i class="fas fa-exclamation-circle"></i>
+            <span>${message}</span>
+            <button class="close-notification" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        document.body.appendChild(notification);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+
+    function showSuccess(message) {
+        // Create a better notification system
+        const notification = document.createElement('div');
+        notification.className = 'notification success';
+        notification.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            <span>${message}</span>
+            <button class="close-notification" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        document.body.appendChild(notification);
+
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 3000);
+    }
+
+    function formatDate(dateStr) {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+</script>
 
     <style>
-        /* Movie Management Styles */
-        .movie-management-container {
-            padding: 20px;
-            height: calc(100vh - 100px);
-            overflow-y: auto;
-            padding-right: 30px;
-        }
-        
-        .movie-management-container::-webkit-scrollbar {
-            width: 8px;
-        }
 
-        .movie-management-container::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-        }
+       body {
+           background: linear-gradient(135deg, rgba(30, 30, 46, 0.95), rgba(41, 39, 40, 0.95));
+           color: var(--text-color);
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+           margin: 0;
+           padding: 0;
+       }
 
-        .movie-management-container::-webkit-scrollbar-thumb {
-            background: var(--primary-gradient);
-            border-radius: 10px;
-        }
-        
-        /* Location Filter */
+       .movie-management-container {
+           padding: 25px;
+           min-height: calc(100vh - 100px);
+           background: transparent;
+       }
+
+       /* Page Header */
+       .page-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: flex-end;
+           margin-bottom: 30px;
+           flex-wrap: wrap;
+           gap: 20px;
+       }
+
+       .page-title {
+           margin: 0;
+           color: var(--text-color);
+           font-size: 30px;
+           font-weight: 600;
+       }
+
+        /* Location Filter Section */
         .location-filter-section {
-            background-color: var(--card-bg);
+            background: var(--card-bg);
             border-radius: var(--border-radius);
-            padding: 20px;
-            margin-bottom: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
             border: 1px solid var(--border-color);
         }
-        
-        .location-filter-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        
+
         .location-filter-header h3 {
-            margin: 0;
             color: var(--text-color);
-            font-size: 18px;
+            margin: 0 0 1rem 0;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 0.5rem;
         }
-        
+
         .location-filter-header i {
             color: var(--primary-red);
         }
-        
+
         .location-buttons {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
-        
+
         .location-btn {
             padding: 10px 20px;
-            background-color: var(--darker-bg);
+            background: var(--darker-bg);
             border: 1px solid var(--border-color);
             color: var(--text-color);
             border-radius: var(--border-radius);
             cursor: pointer;
             transition: all 0.3s ease;
         }
-        
+
         .location-btn:hover {
-            background-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.1);
         }
-        
+
         .location-btn.active {
             background: var(--primary-gradient);
             border-color: transparent;
             color: white;
         }
-        
+
+        /* Filters Section */
+        .filters-section {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: end;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .date-picker::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(0.8);
+            cursor: pointer;
+            opacity: 1;
+        }
+        .date-picker, .showtime-dropdown {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--darker-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .date-picker:focus, .showtime-dropdown:focus {
+            outline: none;
+            border-color: var(--primary-red);
+        }
+
+        .apply-filters-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .apply-filters-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Selection Info */
+        .selection-info {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.1), rgba(131, 56, 236, 0.1));
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
         /* Action Bar */
         .action-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 2rem;
+            gap: 1rem;
         }
-        
+
         .search-box {
             position: relative;
-            width: 300px;
+            flex: 1;
+            max-width: 400px;
         }
-        
+
         .search-box i {
             position: absolute;
             left: 12px;
@@ -1190,221 +1726,238 @@
             transform: translateY(-50%);
             color: var(--text-muted);
         }
-        
+
         .search-box input {
             width: 100%;
-            padding: 10px 15px 10px 40px;
-            background-color: var(--darker-bg);
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            background: var(--darker-bg);
             border: 1px solid var(--border-color);
             border-radius: var(--border-radius);
             color: var(--text-color);
+            font-size: 0.95rem;
         }
-        
+
         .search-box input:focus {
             outline: none;
             border-color: var(--primary-red);
         }
-        
+
         .add-movie-btn {
-            padding: 10px 20px;
-            background: var(--primary-gradient);
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-mint);
             color: white;
             border: none;
             border-radius: var(--border-radius);
             cursor: pointer;
-            font-weight: 500;
+            font-weight: 600;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 0.5rem;
             transition: all 0.3s ease;
+            white-space: nowrap;
         }
-        
+
         .add-movie-btn:hover {
             opacity: 0.9;
-            transform: translateY(-2px);
+            transform: translateY(-1px);
         }
-        
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12vw;
+            color: var(--text-muted);
+            gap: 1rem;
+        }
+
+        .loading-spinner i {
+            font-size: 2rem;
+            color: var(--primary-red);
+        }
+
         /* Movies Grid */
         .movies-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
         }
-        
+
         .no-movies {
             grid-column: 1 / -1;
             text-align: center;
-            padding: 40px;
+            padding: 4rem;
             color: var(--text-muted);
         }
 
+        .no-movies i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .no-movies h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Movie Card */
         .movie-card {
-            background-color: var(--card-bg);
+            background: var(--card-bg);
             border-radius: var(--border-radius);
             overflow: hidden;
             border: 1px solid var(--border-color);
             transition: all 0.3s ease;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
-        
+
         .movie-card:hover {
-            box-shadow: 0 8px 30px rgba(255, 77, 77, 0.3);
             transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 77, 77, 0.3);
             border-color: var(--primary-red);
         }
-        
-        .movie-poster {
+
+        .movie-poster-container {
             position: relative;
-            height: 0;
-            padding-bottom: 120%;
+            height: 400px;
             overflow: hidden;
         }
-        
-        .movie-poster img {
-            position: absolute;
-            top: 0;
-            left: 0;
+
+        .movie-poster {
             width: 100%;
             height: 100%;
             object-fit: cover;
             transition: all 0.3s ease;
         }
-        
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+            filter: blur(2px);
+        }
+
         .movie-overlay {
             position: absolute;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.3);
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: all 0.3s ease;
         }
-        
+
         .movie-card:hover .movie-overlay {
             opacity: 1;
         }
-        
+
         .movie-actions {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
             display: flex;
-            gap: 10px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 2;
+            gap: 0.75rem;
         }
-        
-        .movie-card:hover .movie-actions {
-            opacity: 1;
-        }
-        
-        .movie-actions .action-btn {
-            width: 36px;
-            height: 36px;
+
+        .action-btn {
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
-            background-color: rgba(0, 0, 0, 0.7);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             color: white;
-            border: none;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: all 0.3s ease;
         }
-        
-        .movie-actions .action-btn:hover {
-            background-color: var(--primary-red);
+
+        .action-btn:hover {
+            background: var(--primary-red);
             transform: scale(1.1);
         }
-        
+
         .movie-info {
-            padding: 16px;
-            background: linear-gradient(135deg, rgba(30, 30, 30, 0.8), rgba(20, 20, 20, 0.9));
+            padding: 1.25rem;
         }
-        
+
         .movie-title {
-            margin: 0 0 8px 0;
-            font-size: 18px;
-            font-weight: 600;
-            white-space: normal;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            min-height: 30px;
             color: var(--text-color);
-            line-height: 1.3;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 0.75rem 0;
+            line-height: 1.4;
         }
-        
+
         .movie-tags {
             display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 12px;
         }
-        
+
         .tag {
-            padding: 4px 10px;
-            border-radius: var(--border-radius);
-            font-size: 11px;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        
-        .tag.language {
-            background-color: rgba(6, 214, 160, 0.2);
-            background: linear-gradient(135deg, rgba(6, 214, 160, 0.3), rgba(6, 214, 160, 0.1));
-            color: var(--primary-mint);
-            border: 1px solid rgba(6, 214, 160, 0.4);
+
+        .tag.duration {
+            background: rgba(33, 158, 188, 0.2);
+            color: var(--primary-blue);
+            border: 1px solid rgba(33, 158, 188, 0.4);
         }
-        
+
         .tag.genre {
-            background: linear-gradient(135deg, rgba(131, 56, 236, 0.3), rgba(131, 56, 236, 0.1));
+            background: rgba(131, 56, 236, 0.2);
             color: var(--primary-purple);
             border: 1px solid rgba(131, 56, 236, 0.4);
         }
-        
-        .shows-count {
-            font-size: 15px;
-            color: var(--primary-red);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 600;
-            padding: 6px 0;
-            border-top: 1px solid rgba(255, 77, 77, 0.2);
-            margin-top: 8px;
-            padding-top: 12px;
-        }
-        
-        .shows-count i {
-            color: var(--primary-red);
+
+        .tag.hall {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--primary-mint);
+            border: 1px solid rgba(6, 214, 160, 0.4);
         }
 
-                /* Fix calendar icon color for date inputs */
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            opacity: 0.8;
+        .movie-status {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 77, 77, 0.2);
         }
-        
-        input[type="date"]::-webkit-calendar-picker-indicator:hover {
-            opacity: 1;
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
-        
-        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            opacity: 0.8;
+
+        .status-badge.ended {
+            background: rgba(255, 77, 77, 0.2);
+            color: #ff4d4f;
+            border: 1px solid rgba(255, 77, 77, 0.4);
         }
-        
-        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
-            opacity: 1;
+
+        .status-badge.upcoming {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--primary-mint);
+            border: 1px solid rgba(6, 214, 160, 0.4);
         }
-        
+
+        .status-badge.on-show {
+            background: rgba(131, 56, 236, 0.2);
+            color: var(--primary-purple);
+            border: 1px solid rgba(131, 56, 236, 0.4);
+        }
+
         /* Modal Styles */
         .modal {
             display: none;
@@ -1414,320 +1967,670 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
         }
-        
+
         .modal-content {
-            background-color: var(--card-bg);
-            margin: 5% auto;
+            background: var(--card-bg);
+            margin: 2% auto;
             border-radius: var(--border-radius);
-            width: 60%;
-            max-width: 800px;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
+            width: 90%;
+            max-width: 900px;
             max-height: 90vh;
             overflow-y: auto;
+            border: 1px solid var(--border-color);
         }
-        
+
         .modal-content.small {
-            width: 40%;
             max-width: 500px;
         }
-        
+
+        .modal-content.large {
+            max-width: 1200px;
+        }
+
         .modal-header {
-            padding: 15px 20px;
-            background-color: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        
+
         .modal-header h4 {
             margin: 0;
             color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
-        
+
         .close-modal {
             color: var(--text-muted);
-            font-size: 24px;
+            font-size: 1.5rem;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
+            padding: 0.25rem;
         }
-        
+
         .close-modal:hover {
             color: var(--text-color);
         }
-        
+
         .modal-body {
-            padding: 20px;
+            padding: 2rem;
         }
-        
+
+        /* View Movie Details */
         .movie-details-container {
             display: flex;
-            gap: 20px;
+            gap: 2rem;
+            margin-bottom: 2rem;
         }
-        
+
         .movie-poster-large {
             flex: 0 0 300px;
         }
-        
+
         .movie-poster-large img {
             width: 100%;
             border-radius: var(--border-radius);
         }
-        
-        .movie-info {
+
+        .movie-info-details {
             flex: 1;
+        }
+
+        .movie-info-details h2 {
+            color: var(--text-color);
+            margin: 0 0 1.5rem 0;
+            font-size: 2rem;
+        }
+
+        .movie-meta {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
         }
-        
-        .info-row {
-            margin-bottom: 10px;
-        }
-        
-        .info-row.full-width {
-            grid-column: 1 / -1;
-        }
-        
-        .info-label {
-            display: block;
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 3px;
-        }
-        
-        .info-value {
-            font-weight: 500;
-        }
-        
-        .show-times {
+
+        .meta-row {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-top: 5px;
+            gap: 0.25rem;
         }
-        
-        .show-time-item {
-            padding: 8px;
-            background-color: rgba(255, 255, 255, 0.05);
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.05s ease;
-        }
-        
-        .show-time-item:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        
-        .show-time-item.active {
-            background-color: rgba(255, 91, 102, 0.2);
-            border-left: 3px solid var(--primary-red);
-        }
-        
-        .text-warning {
-            color: var(--primary-red);
-            font-size: 14px;
-            margin-top: 10px;
-        }
-        
-        .modal-footer {
-            padding: 15px 20px;
-            background-color: rgba(255, 255, 255, 0.05);
-            border-top: 1px solid var(--border-color);
+
+        .meta-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
             display: flex;
-            justify-content: flex-end;
-            gap: 10px;
+            align-items: center;
+            gap: 0.5rem;
         }
-        
-        .modal-btn {
-            padding: 8px 20px;
+
+        .meta-value {
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .synopsis-section h4 {
+            color: var(--text-color);
+            margin: 0 0 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .synopsis-section p {
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .filtered-info {
+            background: rgba(255, 77, 77, 0.1);
+            border: 1px solid rgba(255, 77, 77, 0.3);
             border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filtered-info h4 {
+            color: var(--text-color);
+            margin: 0 0 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 77, 77, 0.2);
+            border: 1px solid rgba(255, 77, 77, 0.4);
+            border-radius: 20px;
+            color: var(--primary-red);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .scheduled-showtimes h4 {
+            color: var(--text-color);
+            margin: 0 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .showtimes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .showtime-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .showtime-info {
+            flex: 1;
+        }
+
+        .showtime-time {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .date {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .time-range {
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .showtime-details {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .showtime-status {
+            flex: 0 0 auto;
+        }
+
+        .no-showtimes {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        /* Form Styles */
+        .form-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-section h3 {
+            color: var(--text-color);
+            margin: 0 0 1.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group.full-width {
+            flex: 0 0 100%;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--darker-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            color: var(--text-color);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(255, 77, 77, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .character-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .file-upload-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .file-upload-btn {
+            padding: 0.75rem 1.25rem;
+            background: var(--primary-gradient);
+            color: white;
             border: none;
+            border-radius: var(--border-radius);
             cursor: pointer;
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .file-upload-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 77, 77, 0.3);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(0.8);
+            cursor: pointer;
+            opacity: 1;
+        }
+
+        .file-upload-btn:active {
+            transform: translateY(0);
+            opacity: 0.8;
+        }
+
+        .file-name {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-style: italic;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* Replace the image-upload-section styles with: */
+        .image-url-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .url-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .url-group label {
+            color: var(--text-color);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .url-group label i {
+            font-size: 1.1rem;
+        }
+
+        .url-group .form-control {
+            margin-bottom: 1rem;
+        }
+
+        .image-preview {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            text-align: center;
             transition: all 0.3s ease;
         }
-        
-        .modal-btn.manage-btn {
-            background: var(--primary-purple);
-            color: white;
+
+        .image-preview:hover {
+            border-color: var(--primary-blue);
+            background: rgba(33, 158, 188, 0.05);
         }
-        
+
+        .image-preview img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: calc(var(--border-radius) - 2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 992px) {
+            .image-url-section {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: slideInRight 0.3s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.9), rgba(17, 153, 142, 0.9));
+            border-left: 4px solid var(--primary-mint);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, rgba(255, 77, 77, 0.9), rgba(220, 38, 38, 0.9));
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .notification i {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .notification span {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .close-notification {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .close-notification:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive notifications */
+        @media (max-width: 768px) {
+            .notification {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                width: auto;
+                min-width: auto;
+            }
+        }
+        /* Warning Messages */
+        .warning-message {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .warning-text {
+            color: var(--primary-red);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal Footer */
+        .modal-footer {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .modal-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
         .modal-btn.save-btn {
             background: var(--primary-mint);
             color: white;
         }
-        
+
         .modal-btn.delete-btn {
             background: var(--primary-red);
             color: white;
         }
-        
-        .modal-btn.proceed-btn {
-            background: var(--primary-red);
-            color: white;
-        }
-        
+
         .modal-btn.close-btn {
             background: var(--darker-bg);
             border: 1px solid var(--border-color);
             color: var(--text-color);
         }
-        
-        /* Form Styles */
-        .form-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
+
+        .modal-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
         }
-        
-        .form-column {
-            flex: 1;
-            min-width: 250px;
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .file-upload-area {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+    
+            .file-upload-btn {
+                min-width: auto;
+                width: 100%;
+            }
+    
+            .file-name {
+                text-align: center;
+                min-width: auto;
+            }
         }
-        
-        .form-column.full-width {
-            flex: 0 0 100%;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-        
-        .form-control {
-            width: 100%;
-            padding: 10px;
-            background-color: var(--darker-bg);
-            border: 1px solid var(--border-color);
-            border-radius: var(--border-radius);
-            color: var(--text-color);
-        }
-        
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary-red);
-        }
-        
-        textarea.form-control {
-            resize: vertical;
-            min-height: 100px;
-        }
-        
-        .show-time-inputs {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .show-time-inputs .form-control {
-            flex: 1;
-        }
-        
-        .error-message {
-            margin-top: 10px;
-            font-size: 14px;
-        }
-        
         @media (max-width: 1200px) {
             .movies-grid {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             }
-            
-            .modal-content {
-                width: 80%;
-            }
-            
-            .modal-content.small {
-                width: 60%;
-            }
-            
+        }
+
+        @media (max-width: 992px) {
             .movie-details-container {
                 flex-direction: column;
             }
-            
+
             .movie-poster-large {
                 flex: 0 0 auto;
                 max-width: 300px;
                 margin: 0 auto;
             }
-        }
 
-        .modal-content::-webkit-scrollbar {
-            width: 8px;
-        }
+            .movie-meta {
+                grid-template-columns: 1fr;
+            }
 
-        .modal-content::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-        }
+            .form-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
 
-        .modal-content::-webkit-scrollbar-thumb {
-            background: var(--primary-gradient);
-            border-radius: 10px;
-        }
-        
-        @media (max-width: 992px) {
-            .movies-grid {
-                grid-template-columns: repeat(2, 1fr);
+            .image-upload-section {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
             }
         }
-        
+
         @media (max-width: 768px) {
             .action-bar {
                 flex-direction: column;
-                gap: 15px;
+                align-items: stretch;
             }
-            
+
             .search-box {
-                width: 100%;
+                max-width: none;
             }
-            
-            .add-movie-btn {
-                width: 100%;
-                justify-content: center;
+
+            .filter-row {
+                flex-direction: column;
+                gap: 1rem;
             }
-            
+
+            .selection-info {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
             .modal-content {
                 width: 95%;
-                margin: 10% auto;
+                margin: 5% auto;
             }
-            
-            .modal-content.small {
-                width: 90%;
-            }
-            
-            .movie-info {
-                grid-template-columns: 1fr;
+
+            .modal-body {
+                padding: 1.5rem;
             }
         }
-        
+
         @media (max-width: 576px) {
             .movies-grid {
                 grid-template-columns: 1fr;
             }
-            
+
             .location-buttons {
                 flex-direction: column;
             }
-            
+
             .location-btn {
-                width: 100%;
                 text-align: center;
             }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .modal-content::-webkit-scrollbar,
+        .movie-management-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track,
+        .movie-management-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb,
+        .movie-management-container::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 10px;
         }
     </style>
 </asp:Content>

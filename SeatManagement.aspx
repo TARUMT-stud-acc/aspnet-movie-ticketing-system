@@ -5,1078 +5,1876 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="show-management-container">
-    <div class="page-title-container">
-        <h1 class="page-title">Seat Management</h1>
-    </div>
-    
-    <!-- Location Header -->
-    <div class="location-header">
-        <h3><i class="fas fa-map-marker-alt"></i> Setapak Central Cinema</h3>
-    </div>
-    
-    <!-- Show Details -->
-    <div class="show-details-card">
-        <div class="show-header">
-        </div>
-        
-        <div class="show-content">
-            <div class="show-poster">
-                <img src="/Image/movie1.jpg" alt="Movie Poster">
-            </div>
-            
-            <div class="show-info">
-                <h3 class="movie-title">Avengers: Endgame</h3>
-                <div class="show-meta">
-                    <span>Hall 1</span>
-                    <span>02:00 PM (18 Feb 2025)</span>
-                </div>
-                <div class="movie-tags">
-                    <span class="tag">Action</span>
-                    <span class="tag">English</span>
-                    <span class="tag">PG-13</span>
-                    <span class="tag">181 min</span>
-                </div>
-                <div class="movie-rating">
-                    <div class="stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </div>
-                    <span>4.5/5</span>
-                </div>
-                <div class="movie-description">After the devastating events of Avengers: Infinity War, the universe is in ruins. With the help of remaining allies, the Avengers assemble once more in order to reverse Thanos' actions and restore balance to the universe.</div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Seat Management -->
-    <div class="seat-management">
-        <div class="seat-container">
-            <!-- Screen -->
-            <div class="screen">SCREEN</div>
-            
-            <!-- Seat Price Controls -->
-            <div class="price-control-container">
-                <div class="seat-price-controls">
-                    <div class="price-control">
-                        <label> Seat Price (RM):</label>
-                        <div class="price-input">
-                            <asp:Label ID="lblRegularPrice" runat="server" Text="15.00" CssClass="price-display"></asp:Label>
-                            <i class="fas fa-edit edit-price-icon" id="regularEditIcon" onclick="editPrice('regular')"></i>
-                        </div>
-                        <div class="price-edit" id="regularPriceEdit" style="display:none;">
-                            <asp:TextBox ID="txtRegularPrice" runat="server" Text="15.00" CssClass="price-input-box" TextMode="Number" step="0.01"></asp:TextBox>
-                            <asp:Button ID="btnSaveRegular" runat="server" Text="Save" CssClass="save-price-btn" OnClientClick="saveRegularPrice(); return false;" OnClick="btnSaveRegular_Click" />
-                            <asp:Button ID="btnCancelRegular" runat="server" Text="Cancel" CssClass="cancel-price-btn" OnClientClick="cancelRegularEdit(); return false;" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Seats Grid -->
-            <div class="seats-grid">
-                <asp:PlaceHolder ID="phSeatGrid" runat="server"></asp:PlaceHolder>
-            </div>
-            
-            <!-- Seat Controls -->
-            <div class="seat-controls">
-                <asp:Button ID="btnAddSeat" runat="server" Text="Add Seats" CssClass="control-btn add-btn" OnClick="btnAddSeat_Click" />
-                <asp:Button ID="btnEditSeat" runat="server" Text="Edit Seat" CssClass="control-btn edit-btn" OnClick="btnEditSeat_Click" />
-                <asp:Button ID="btnDeleteSeat" runat="server" Text="Delete Seats" CssClass="control-btn delete-btn" OnClick="btnDeleteSeat_Click" />
-            </div>
-            
-            <!-- Seat Statistics -->
-            <div class="seat-statistics-container">
-                <div class="seat-statistics">
-                    <div class="stat-item">
-                        <span class="stat-label">Total Seats:</span>
-                        <asp:Label ID="lblTotalSeats" runat="server" CssClass="stat-value" Text="40"></asp:Label>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Available:</span>
-                        <asp:Label ID="lblAvailableSeats" runat="server" CssClass="stat-value" Text="0"></asp:Label>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Reserved:</span>
-                        <asp:Label ID="lblReservedSeats" runat="server" CssClass="stat-value" Text="0"></asp:Label>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">In Progress:</span>
-                        <asp:Label ID="lblInProgressSeats" runat="server" CssClass="stat-value" Text="0"></asp:Label>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Disabled:</span>
-                        <asp:Label ID="lblDisabledSeats" runat="server" CssClass="stat-value" Text="0"></asp:Label>
-                    </div>
-                </div>
-            </div>
-            <br />
 
+    <div class="seat-management-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-left">
+                <h1 class="page-title">Seat Management</h1>
+            </div>
+        </div>
+
+        <!-- Smart Filter Panel -->
+        <div class="smart-filter-panel">
+            <div class="filter-header">
+                <i class="fas fa-filter"></i>
+                <span>Apply Filters</span>
+            </div>
             
-            <!-- Legend -->
-            <div class="seat-legend">
-                <div class="legend-section">
-                    <h4>Seat Status</h4>
-                    <div class="legend-items-horizontal">
-                        <div class="legend-item">
-                            <div class="seat-sample available-regular"></div>
-                            <span>Available - RM <asp:Label ID="lblRegularPriceDisplay" runat="server" Text="15.00"></asp:Label></span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="seat-sample reserved"></div>
-                            <span>Reserved</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="seat-sample selected"></div>
-                            <span>In Progress</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="seat-sample disabled"></div>
-                            <span>Disabled</span>
-                        </div>
-                    </div>
+            <div class="filter-grid">
+                <div class="filter-item">
+                    <label for="ddlCinema">
+                        <i class="fas fa-building"></i>
+                        Cinema Location
+                    </label>
+                    <asp:DropDownList ID="ddlCinema" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlCinema_SelectedIndexChanged">
+                    </asp:DropDownList>
+                </div>
+
+                <div class="filter-item">
+                    <label for="txtDate">
+                        <i class="fas fa-calendar-alt"></i>
+                        Select Date
+                    </label>
+                    <asp:TextBox ID="txtDate" runat="server" CssClass="form-control date-input" TextMode="Date" AutoPostBack="true" OnTextChanged="txtDate_TextChanged"></asp:TextBox>
+                </div>
+
+                <div class="filter-item">
+                    <label for="ddlShowtime">
+                        <i class="fas fa-film"></i>
+                        Movie Showtime
+                    </label>
+                    <asp:DropDownList ID="ddlShowtime" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlShowtime_SelectedIndexChanged">
+                    </asp:DropDownList>
                 </div>
             </div>
 
-            <!-- Back Button -->
-            <div class="back-button-container">
-                <asp:Button ID="btnBack" runat="server" Text="Back" CssClass="back-button" PostBackUrl="~/MovieManagement.aspx" />
-            </div>
-
-        </div>
-    </div>
-</div>
-
-<!-- Add Seats Modal -->
-<div id="addSeatsModal" class="modal" runat="server">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h4>Add New Seats</h4>
-            <span class="close-modal" onclick="closeAddModal()">&times;</span>
-        </div>
-        <div class="modal-body">
-            <p>Maximum 40 seats allowed. Current seats: <asp:Label ID="lblCurrentSeats" runat="server"></asp:Label></p>
-            <p>Available slots: <asp:Label ID="lblAvailableSlots" runat="server"></asp:Label></p>
-            <div class="form-group">
-                <label for="txtSeatsToAdd">Number of seats to add:</label>
-                <asp:TextBox ID="txtSeatsToAdd" runat="server" CssClass="form-control" TextMode="Number" min="1"></asp:TextBox>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <asp:Button ID="btnConfirmAdd" runat="server" Text="Add Seats" CssClass="modal-btn confirm-add-btn" OnClick="btnConfirmAdd_Click" />
-            <asp:Button ID="btnCancelAdd" runat="server" Text="Cancel" CssClass="modal-btn close-btn" OnClientClick="closeAddModal(); return false;" />
-        </div>
-    </div>
-</div>
-
-<!-- Edit Seat Modal -->
-<div id="editSeatModal" class="modal" runat="server">
-    <div class="modal-content large">
-        <div class="modal-header">
-            <h4>Edit Seat Status</h4>
-            <span class="close-modal" onclick="closeEditModal()">&times;</span>
-        </div>
-        <div class="modal-body">
-            <div class="edit-seat-selection">
-                <h5>Select Seat to Edit:</h5>
-                <div class="edit-seats-grid">
-                    <asp:PlaceHolder ID="phEditSeatGrid" runat="server"></asp:PlaceHolder>
+            <!-- No Showtimes Message -->
+            <asp:Panel ID="pnlNoShowtimes" runat="server" Visible="false" CssClass="no-showtimes-message">
+                <div class="no-showtimes-content">
+                    <i class="fas fa-calendar-times"></i>
+                    <h4>No Movies Assigned</h4>
+                    <p>There are currently no movies scheduled for this date. Please assign movies first or select a different date.</p>
                 </div>
+            </asp:Panel>
+        </div>
+
+        <!-- Context Banner -->
+        <asp:Panel ID="pnlContextBanner" runat="server" Visible="false">
+            <div id="contextBanner" class="context-banner" runat="server">
+                <div class="context-icon">
+                    <i id="contextIcon" runat="server" class="fas fa-clock"></i>
+                </div>
+                <div class="context-info">
+                    <div class="context-title">
+                        <asp:Label ID="lblContextTitle" runat="server" Text=""></asp:Label>
+                    </div>
+                    <div class="context-subtitle">
+                        <asp:Label ID="lblContextSubtitle" runat="server" Text=""></asp:Label>
+                    </div>
+                </div>
+                <asp:Panel ID="pnlContextActions" runat="server" CssClass="context-actions">
+                    <div class="quick-stats">
+                        <span class="stat"><asp:Label ID="lblQuickAvailable" runat="server" Text="0"></asp:Label> Available</span>
+                        <span class="stat"><asp:Label ID="lblQuickReserved" runat="server" Text="0"></asp:Label> Booked</span>
+                        <asp:Panel ID="pnlQuickInProgress" runat="server" Visible="false">
+                            <span class="stat locked"><asp:Label ID="lblQuickInProgress" runat="server" Text="0"></asp:Label> In Progress</span>
+                        </asp:Panel>
+                    </div>
+                </asp:Panel>
+            </div>
+        </asp:Panel>
+
+        <!-- Movie Showcase Card -->
+        <asp:Panel ID="pnlMovieShowcase" runat="server" Visible="false" CssClass="movie-showcase-card">
+            <div class="showcase-backdrop">
+                <asp:Image ID="imgBackdrop" runat="server" CssClass="backdrop-image" />
+                <div class="backdrop-overlay"></div>
             </div>
             
-            <div id="editSeatControls" style="display:none;">
+            <div class="showcase-content">
+                <div class="movie-poster-section">
+                    <div class="poster-frame">
+                        <asp:Image ID="imgMoviePoster" runat="server" CssClass="poster-image" />
+                        <div class="poster-shine"></div>
+                    </div>
+                </div>
+                
+                <div class="movie-details-section">
+                    <div class="movie-header">
+                        <h2 class="movie-title"><asp:Label ID="lblMovieTitle" runat="server"></asp:Label></h2>
+                        <div class="movie-metadata">
+                            <span class="showtime-badge">
+                                <i class="fas fa-clock"></i>
+                                <asp:Label ID="lblShowTime" runat="server"></asp:Label>
+                            </span>
+                            <span class="hall-badge">
+                                <i class="fas fa-door-open"></i>
+                                <asp:Label ID="lblHallName" runat="server"></asp:Label>
+                            </span>
+                            <span class="date-badge">
+                                <i class="fas fa-calendar"></i>
+                                <asp:Label ID="lblShowDate" runat="server"></asp:Label>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="movie-tags">
+                        <span class="tag genre"><asp:Label ID="lblGenre" runat="server"></asp:Label></span>
+                        <span class="tag duration"><asp:Label ID="lblDuration" runat="server"></asp:Label></span>
+                        <span class="tag rating"><asp:Label ID="lblRating" runat="server"></asp:Label></span>
+                    </div>
+                    
+                    <div class="movie-description">
+                        <p><asp:Label ID="lblSynopsis" runat="server"></asp:Label></p>
+                    </div>
+                    
+                    <div class="capacity-info">
+                        <div class="capacity-bar">
+                            <div class="capacity-fill" id="capacityFill" runat="server"></div>
+                        </div>
+                        <div class="capacity-text">
+                            <asp:Label ID="lblCapacityText" runat="server"></asp:Label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </asp:Panel>
+
+        <!-- Main Seat Management Interface -->
+        <asp:Panel ID="pnlSeatInterface" runat="server" Visible="false" CssClass="seat-management-interface">
+            <div class="interface-header">
+                <h3 class="interface-title">
+                    <i class="fas fa-th"></i>
+                    Seat Layout Management
+                </h3>
+                
+                <asp:Panel ID="pnlInterfaceControls" runat="server" CssClass="interface-controls">
+                    <div class="action-controls">
+                        <button type="button" class="control-btn add-seats" onclick="openAddSeatsModal()">
+                            <i class="fas fa-plus"></i>
+                            Add Seats
+                        </button>
+                        <button type="button" class="control-btn edit-seat" onclick="openEditSeatModal()">
+                            <i class="fas fa-edit"></i>
+                            Edit Seat
+                        </button>
+                        <button type="button" class="control-btn delete-seats" onclick="openDeleteSeatsModal()">
+                            <i class="fas fa-trash"></i>
+                            Delete Seats
+                        </button>
+                    </div>
+                </asp:Panel>
+            </div>
+
+            <!-- Cinema Screen -->
+            <div class="cinema-screen">
+                <div class="screen-text">SCREEN</div>
+                <div class="screen-glow"></div>
+            </div>
+
+            <!-- Seat Grid -->
+            <div class="seat-grid-container">
+                <asp:Panel ID="pnlSeatGrid" runat="server" CssClass="seat-grid">
+                    <asp:PlaceHolder ID="phSeatGrid" runat="server"></asp:PlaceHolder>
+                </asp:Panel>
+
+                <!-- Empty Seat Grid Message -->
+                <asp:Panel ID="pnlEmptySeatGrid" runat="server" Visible="false" CssClass="empty-seat-grid">
+                    <div class="empty-icon">
+                        <i class="fas fa-chair"></i>
+                    </div>
+                    <h4>No Seats Available</h4>
+                    <p>No seats found for this showtime configuration.</p>
+                    <button type="button" class="control-btn add-seats" onclick="openAddSeatsModal()">
+                        <i class="fas fa-plus"></i>
+                        Add First Seats
+                    </button>
+                </asp:Panel>
+            </div>
+
+            <!-- Statistics Panel -->
+            <div class="statistics-panel">
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-icon">
+                            <i class="fas fa-chair"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number"><asp:Label ID="lblTotalSeats" runat="server" Text="0"></asp:Label></div>
+                            <div class="stat-label">Total Seats</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card available">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number"><asp:Label ID="lblAvailableSeats" runat="server" Text="0"></asp:Label></div>
+                            <div class="stat-label">Available</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card reserved">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number"><asp:Label ID="lblReservedSeats" runat="server" Text="0"></asp:Label></div>
+                            <div class="stat-label">Booked</div>
+                        </div>
+                    </div>
+                    
+                    <asp:Panel ID="pnlInProgressStat" runat="server" CssClass="stat-card in-progress">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number"><asp:Label ID="lblInProgressSeats" runat="server" Text="0"></asp:Label></div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                    </asp:Panel>
+                    
+                    <asp:Panel ID="pnlDisabledStat" runat="server" CssClass="stat-card disabled">
+                        <div class="stat-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number"><asp:Label ID="lblDisabledSeats" runat="server" Text="0"></asp:Label></div>
+                            <div class="stat-label">Disabled</div>
+                        </div>
+                    </asp:Panel>
+                </div>
+            </div>
+
+            <!-- Legend Section -->
+            <div class="legend-section">
+                <h4 class="legend-title">
+                    <i class="fas fa-info-circle"></i>
+                    Seat Status Legend
+                </h4>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-seat available"></div>
+                        <span class="legend-text">Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat reserved"></div>
+                        <span class="legend-text">Booked</span>
+                    </div>
+                    <asp:Panel ID="pnlLegendInProgress" runat="server" CssClass="legend-item">
+                        <div class="legend-seat locked">
+                            <div class="legend-lock">
+                            </div>
+                        </div>
+                        <span class="legend-text">In Progress (Locked)</span>
+                    </asp:Panel>
+                    <asp:Panel ID="pnlLegendDisabled" runat="server" CssClass="legend-item">
+                        <div class="legend-seat disabled"></div>
+                        <span class="legend-text">Disabled</span>
+                    </asp:Panel>
+                    <div class="legend-item">
+                        <div class="legend-seat selected"></div>
+                        <span class="legend-text">Selected</span>
+                    </div>
+                </div>
+            </div>
+        </asp:Panel>
+
+        <!-- No Selection State -->
+        <asp:Panel ID="pnlNoSelection" runat="server" Visible="true" CssClass="no-selection-state">
+            <div class="no-selection-content">
+                <div class="no-selection-icon">
+                    <i class="fas fa-theater-masks"></i>
+                </div>
+                <h3>Select Showtime for Seat Management</h3>
+                <p>Choose a cinema, date, and showtime from the filters above to begin managing seats.</p>
+                <div class="selection-guide">
+                    <div class="guide-step">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Select Cinema Location</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Choose Date</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Pick Movie Showtime</div>
+                    </div>
+                </div>
+            </div>
+        </asp:Panel>
+    </div>
+
+    <!-- Hidden Fields -->
+    <asp:HiddenField ID="hdnSelectedSeatId" runat="server" />
+    <asp:HiddenField ID="hdnSelectedSeatNo" runat="server" />
+    <asp:HiddenField ID="hdnCurrentShowtimeId" runat="server" />
+
+    <!-- Add Seats Modal -->
+    <div id="addSeatsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>
+                    <i class="fas fa-plus"></i>
+                    Add New Seats
+                </h4>
+                <button type="button" class="close-modal" onclick="closeModal('addSeatsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Current Seats:</span>
+                            <span class="info-value"><asp:Label ID="lblCurrentSeatCount" runat="server" Text="0"></asp:Label></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Available Slots:</span>
+                            <span class="info-value"><asp:Label ID="lblAvailableSlots" runat="server" Text="0"></asp:Label></span>
+                        </div>
+                    </div>
+                </div>
+            
                 <div class="form-group">
-                    <label for="ddlEditStatus">Change Status To:</label>
+                    <label for="txtSeatsToAdd">
+                        <i class="fas fa-plus-circle"></i>
+                        Number of seats to add
+                    </label>
+                    <asp:TextBox ID="txtSeatsToAdd" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
+                </div>
+            
+                <div class="modal-note">
+                    <i class="fas fa-info-circle"></i>
+                    New seats will be added following the standard layout pattern (8 seats per row).
+                </div>
+            </div>
+            <div class="modal-footer">
+                <asp:Button ID="btnConfirmAdd" runat="server" Text="Add Seats" CssClass="modal-btn primary" 
+                    OnClick="btnConfirmAdd_Click" OnClientClick="return validateAddForm();" UseSubmitBehavior="true" />
+                <button type="button" class="modal-btn secondary" onclick="closeModal('addSeatsModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Seat Modal -->
+    <div id="editSeatModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>
+                    <i class="fas fa-edit"></i>
+                    Edit Seat Status
+                </h4>
+                <button type="button" class="close-modal" onclick="closeModal('editSeatModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="selected-seat-info">
+                    <div class="seat-preview">
+                        <div class="seat-visual" id="seatVisualPreview" runat="server"></div>
+                        <div class="seat-details">
+                            <div class="seat-number-display"><asp:Label ID="lblSelectedSeatDisplay" runat="server"></asp:Label></div>
+                            <div class="seat-current-status"><asp:Label ID="lblCurrentSeatStatus" runat="server"></asp:Label></div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="form-group">
+                    <label for="ddlEditStatus">
+                        <i class="fas fa-toggle-on"></i>
+                        Change Status To
+                    </label>
                     <asp:DropDownList ID="ddlEditStatus" runat="server" CssClass="form-control">
                         <asp:ListItem Value="Available">Available</asp:ListItem>
                         <asp:ListItem Value="Disabled">Disabled</asp:ListItem>
                     </asp:DropDownList>
                 </div>
+            
                 <div class="form-group">
-                    <label for="txtEditReason">Reason (optional):</label>
-                    <asp:TextBox ID="txtEditReason" runat="server" CssClass="form-control" placeholder="Enter reason"></asp:TextBox>
+                    <label for="txtEditReason">
+                        <i class="fas fa-comment"></i>
+                        Reason (Optional)
+                    </label>
+                    <asp:TextBox ID="txtEditReason" runat="server" CssClass="form-control" placeholder="Enter reason for status change"></asp:TextBox>
+                </div>
+            
+                <div class="modal-note">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Booked status is managed automatically by user bookings and cannot be set manually.
                 </div>
             </div>
-            <asp:HiddenField ID="hdnSelectedSeatToEdit" runat="server" />
-        </div>
-        <div class="modal-footer">
-            <asp:Button ID="btnConfirmEdit" runat="server" Text="Save Changes" CssClass="modal-btn confirm-edit-btn" OnClick="btnConfirmEdit_Click" style="display:none;" />
-            <asp:Button ID="btnCancelEdit" runat="server" Text="Cancel" CssClass="modal-btn close-btn" OnClientClick="closeEditModal(); return false;" />
+            <div class="modal-footer">
+                <asp:Button ID="btnConfirmEdit" runat="server" Text="Save Changes" CssClass="modal-btn primary" 
+                    OnClick="btnConfirmEdit_Click" OnClientClick="return validateEditForm();" UseSubmitBehavior="true" />
+                <button type="button" class="modal-btn secondary" onclick="closeModal('editSeatModal')">Cancel</button>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- Delete Seats Modal -->
-<div id="deleteSeatsModal" class="modal" runat="server">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h4>Delete Seats</h4>
-            <span class="close-modal" onclick="closeDeleteModal()">&times;</span>
-        </div>
-        <div class="modal-body">
-            <p>Current seats: <asp:Label ID="lblCurrentSeatsCount" runat="server"></asp:Label></p>
-            <div class="form-group">
-                <label for="txtSeatsToDelete">Number of seats to delete:</label>
-                <asp:TextBox ID="txtSeatsToDelete" runat="server" CssClass="form-control" TextMode="Number" min="1"></asp:TextBox>
+    <!-- Delete Seats Modal -->
+    <div id="deleteSeatsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>
+                    <i class="fas fa-trash"></i>
+                    Delete Seats
+                </h4>
+                <button type="button" class="close-modal" onclick="closeModal('deleteSeatsModal')">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <div class="form-group">
-                <label for="ddlDeleteReason">Reason for deletion:</label>
-                <asp:DropDownList ID="ddlDeleteReason" runat="server" CssClass="form-control">
-                    <asp:ListItem Value="Maintenance">Maintenance</asp:ListItem>
-                    <asp:ListItem Value="Damaged">Damaged</asp:ListItem>
-                    <asp:ListItem Value="Renovation">Renovation</asp:ListItem>
-                    <asp:ListItem Value="Other">Other</asp:ListItem>
-                </asp:DropDownList>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Current Seats:</span>
+                            <span class="info-value"><asp:Label ID="lblCurrentSeatCountDelete" runat="server" Text="0"></asp:Label></span>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="form-group">
+                    <label for="txtSeatsToDelete">
+                        <i class="fas fa-minus-circle"></i>
+                        Number of seats to delete
+                    </label>
+                    <asp:TextBox ID="txtSeatsToDelete" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
+                </div>
+            
+                <div class="form-group">
+                    <label for="ddlDeleteReason">
+                        <i class="fas fa-clipboard-list"></i>
+                        Reason for deletion
+                    </label>
+                    <asp:DropDownList ID="ddlDeleteReason" runat="server" CssClass="form-control">
+                        <asp:ListItem Value="Maintenance">Maintenance</asp:ListItem>
+                        <asp:ListItem Value="Damaged">Damaged</asp:ListItem>
+                        <asp:ListItem Value="Renovation">Renovation</asp:ListItem>
+                        <asp:ListItem Value="Safety">Safety Concerns</asp:ListItem>
+                        <asp:ListItem Value="Other">Other</asp:ListItem>
+                    </asp:DropDownList>
+                </div>
+            
+                <div class="modal-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This action cannot be undone. Seats will be permanently removed from the layout.
+                </div>
             </div>
-            <div class="form-group">
-                <label for="txtOtherReason">Other reason (if selected above):</label>
-                <asp:TextBox ID="txtOtherReason" runat="server" CssClass="form-control" placeholder="Enter other reason"></asp:TextBox>
+            <div class="modal-footer">
+                <asp:Button ID="btnConfirmDelete" runat="server" Text="Delete Seats" CssClass="modal-btn danger" OnClick="btnConfirmDelete_Click" />
+                <button type="button" class="modal-btn secondary" onclick="closeModal('deleteSeatsModal')">Cancel</button>
             </div>
-        </div>
-        <div class="modal-footer">
-            <asp:Button ID="btnConfirmDelete" runat="server" Text="Delete Seats" CssClass="modal-btn confirm-delete-btn" OnClick="btnConfirmDelete_Click" />
-            <asp:Button ID="btnCancelDelete" runat="server" Text="Cancel" CssClass="modal-btn close-btn" OnClientClick="closeDeleteModal(); return false;" />
         </div>
     </div>
-</div>
 
-<script>
-    function editPrice(type) {
-        if (type === 'regular') {
-            document.getElementById('regularEditIcon').style.display = 'none';
-            document.getElementById('regularPriceEdit').style.display = 'flex';
-            document.getElementById('<%= lblRegularPrice.ClientID %>').style.display = 'none';
-        }
-    }
+    <!-- Notification System -->
+    <div id="notificationContainer"></div>
 
-    function saveRegularPrice() {
-        var newPrice = document.getElementById('<%= txtRegularPrice.ClientID %>').value;
-    if (newPrice && parseFloat(newPrice) >= 0) {
-        // Update displays immediately
-        document.getElementById('<%= lblRegularPrice.ClientID %>').innerText = parseFloat(newPrice).toFixed(2);
-        document.getElementById('<%= lblRegularPriceDisplay.ClientID %>').innerText = parseFloat(newPrice).toFixed(2);
+    <script>
+        // Global variables
+        let selectedSeatElement = null;
+        let currentShowtimeId = '<%= hdnCurrentShowtimeId.ClientID %>';
+        let isToday = <%= IsToday.ToString().ToLower() %>;
+        let isPastDate = <%= IsPastDate.ToString().ToLower() %>;
 
-        // Show original display and hide edit
-        document.getElementById('<%= lblRegularPrice.ClientID %>').style.display = 'block';
-        document.getElementById('regularPriceEdit').style.display = 'none';
-        document.getElementById('regularEditIcon').style.display = 'inline';
+        // Seat selection for edit mode - NO POSTBACK
+        function selectSeatForEdit(seatElement, seatIdentity, seatNo, status) {
+            if (status === 'Reserved' || status === 'Locked') {
+                return false;
+            }
 
-        // Trigger server-side update via AJAX
-        __doPostBack('<%= btnSaveRegular.UniqueID %>', '');
-        return false; // Prevent full postback
-    }
-    return false;
-}        
+            if (selectedSeatElement) {
+                selectedSeatElement.classList.remove('selected-for-edit');
+            }
 
-    function cancelRegularEdit() {
-        document.getElementById('<%= lblRegularPrice.ClientID %>').style.display = 'block';
-        document.getElementById('regularPriceEdit').style.display = 'none';
-        document.getElementById('regularEditIcon').style.display = 'inline';
-        return false;
-    }
+            selectedSeatElement = seatElement;
+            seatElement.classList.add('selected-for-edit');
 
-    function closeAddModal() {
-        document.getElementById('<%= addSeatsModal.ClientID %>').style.display = 'none';
-    }
+            document.getElementById('<%= hdnSelectedSeatId.ClientID %>').value = seatIdentity;
+            document.getElementById('<%= hdnSelectedSeatNo.ClientID %>').value = seatNo;
 
-    function closeEditModal() {
-        document.getElementById('<%= editSeatModal.ClientID %>').style.display = 'none';
-        // Reset edit controls
-        document.getElementById('editSeatControls').style.display = 'none';
-        document.getElementById('<%= btnConfirmEdit.ClientID %>').style.display = 'none';
-        document.getElementById('<%= hdnSelectedSeatToEdit.ClientID %>').value = '';
-        // Remove selection highlight
-        var buttons = document.querySelectorAll('.edit-seat-btn');
-        buttons.forEach(function (btn) {
-            btn.style.backgroundColor = '';
-            btn.style.color = '';
-        });
-    }
-
-    function closeDeleteModal() {
-        document.getElementById('<%= deleteSeatsModal.ClientID %>').style.display = 'none';
-    }
-
-    function selectSeatForEdit(seatId, button) {
-        document.getElementById('<%= hdnSelectedSeatToEdit.ClientID %>').value = seatId;
-        // Highlight selected seat
-        var buttons = document.querySelectorAll('.edit-seat-btn');
-        buttons.forEach(function (btn) {
-            btn.style.backgroundColor = '';
-            btn.style.color = '';
-        });
-        button.style.backgroundColor = '#e53e3e';
-        button.style.color = 'white';
-
-        // Show edit controls
-        document.getElementById('editSeatControls').style.display = 'block';
-        document.getElementById('<%= btnConfirmEdit.ClientID %>').style.display = 'inline-block';
-    }
-
-    // Close modal when clicking outside
-    window.onclick = function (event) {
-        var addModal = document.getElementById('<%= addSeatsModal.ClientID %>');
-        var editModal = document.getElementById('<%= editSeatModal.ClientID %>');
-        var deleteModal = document.getElementById('<%= deleteSeatsModal.ClientID %>');
-
-        if (event.target == addModal) {
-            closeAddModal();
-        } else if (event.target == editModal) {
-            closeEditModal();
-        } else if (event.target == deleteModal) {
-            closeDeleteModal();
-        }
-    }
-</script>
-
-<style>
-    /* Show Management Styles */
-    .show-management-container {
-        padding: 20px;
-        height: calc(100vh - 100px);
-        overflow-y: auto;
-    }
-
-    .show-management-container::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    .show-management-container::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
-    }
-
-    .show-management-container::-webkit-scrollbar-thumb {
-        background: var(--primary-gradient);
-        border-radius: 10px;
-    }
-    
-    /* Page Title */
-    .page-title-container {
-        margin-bottom: 20px;
-    }
-    
-    .page-title {
-        margin: 0;
-    }
-    
-    /* Location Header */
-    .location-header {
-        background-color: var(--card-bg, #2d3748);
-        border-radius: var(--border-radius);
-        padding: 15px 20px;
-        margin-bottom: 20px;
-        border: 1px solid var(--border-color, #4a5568);
-        color: white;
-    }
-    
-    .location-header h3 {
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .location-header i {
-        color: var(--primary-red, #e53e3e);
-    }
-    
-    /* Show Details Card */
-    .show-details-card {
-        background-color: var(--card-bg, #2d3748);
-        border-radius: var(--border-radius);
-        padding: 20px;
-        margin-bottom: 20px;
-        border: 1px solid var(--border-color, #4a5568);
-        color: white;
-    }
-    
-    .show-header {
-        margin-bottom: 20px;
-    }
-    
-    .show-header h2 {
-        margin: 0 0 5px 0;
-        color: white;
-        font-size: 24px;
-    }
-    
-    .show-meta {
-        display: flex;
-        gap: 15px;
-        color: #a0aec0;
-        font-size: 14px;
-        margin-bottom: 15px;
-    }
-    
-    .show-content {
-        display: flex;
-        gap: 20px;
-    }
-    
-    .show-poster {
-        flex: 0 0 200px;
-    }
-    
-    .show-poster img {
-        width: 100%;
-        border-radius: var(--border-radius);
-    }
-    
-    .show-info {
-        flex: 1;
-    }
-    
-    .movie-title {
-        margin: 0 0 6px 0;
-        color: white;
-        font-size: 22px;
-    }
-    
-    .movie-tags {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 15px;
-        flex-wrap: wrap;
-    }
-    
-    .movie-tags .tag {
-        padding: 5px 10px;
-        border-radius: var(--border-radius);
-        font-size: 14px;
-        background-color: rgba(255, 255, 255, 0.1);
-    }
-    
-    .movie-description {
-        color: #a0aec0;
-        line-height: 1.6;
-        margin-bottom: 15px;
-    }
-    
-    .movie-rating {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .movie-rating .stars {
-        color: #ffc107;
-    }
-    
-    /* Seat Management */
-    .seat-management {
-        display: flex;
-        gap: 30px;
-    }
-    
-    .seat-container {
-        flex: 1;
-        background-color: var(--card-bg, #2d3748);
-        border-radius: var(--border-radius);
-        padding: 20px;
-        border: 1px solid var(--border-color, #4a5568);
-        color: white;
-    }
-    
-    .screen {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        text-align: center;
-        padding: 10px;
-        margin-bottom: 30px;
-        border-radius: var(--border-radius);
-        font-weight: bold;
-        letter-spacing: 2px;
-    }
-    
-    /* Price Control Container */
-    .price-control-container {
-        display: flex;
-        justify-content: center;
-        margin-bottom: 30px;
-    }
-    
-    .seat-price-controls {
-        background-color: rgba(255, 255, 255, 0.05);
-        border-radius: var(--border-radius);
-        padding: 20px;
-        display: inline-block;
-    }
-    
-    /* Enhanced Seats Grid */
-    .seats-grid {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        margin-bottom: 30px;
-        padding: 20px;
-        background-color: var(--card-bg, #2d3748);
-        border-radius: var(--border-radius);
-    }
-    
-    .seat-row {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        margin-bottom: 4px;
-    }
-    
-    .row-label {
-        font-weight: bold;
-        color: white;
-        font-size: 16px;
-        width: 40px;
-        text-align: center;
-        margin-right: 10px;
-    }
-    
-    .seat {
-        width: 70px;
-        height: 60px;
-        border-radius: var(--border-radius);
-        transition: all 0.2s ease;
-        border: 2px solid transparent;
-        font-size: 16px;
-        font-weight: bold;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 1px;
-        position: relative;
-        cursor: default !important;
-        pointer-events: none;
-    }
-    
-    /* Regular Seats */
-    .seat.available {
-        background-color: #ffffff;
-        color: #000000;
-        border-color: #e2e8f0;
-    }
-    
-    .seat.selected {
-        background-color: #e53e3e;
-        color: white;
-        border-color: #c53030;
-    }
-    
-    .seat.reserved {
-        background-color: #718096;
-        color: white;
-        border-color: #4a5568;
-    }
-    
-    .seat.disabled {
-        background-color: #1a202c;
-        color: #4a5568;
-        border-color: #2d3748;
-    }
-    
-    .aisle {
-        width: 40px;
-    }
-    
-    /* Enhanced Price Controls */
-    .price-control {
-        display: flex;
-        flex-direction: column;
-        min-width: 200px;
-    }
-    
-    .price-control label {
-        font-size: 14px;
-        color: #a0aec0;
-        margin-bottom: 10px;
-        font-weight: 500;
-    }
-    
-    .price-input {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-    
-    .price-display {
-        font-weight: bold;
-        font-size: 18px;
-        min-width: 60px;
-        color: white;
-    }
-    
-    .edit-price-icon {
-        color: #4299e1;
-        cursor: pointer;
-        font-size: 16px;
-        transition: all 0.2s ease;
-    }
-    
-    .edit-price-icon:hover {
-        color: #3182ce;
-        transform: scale(1.1);
-    }
-    
-    .price-edit {
-        display: none;
-        align-items: center;
-        gap: 10px;
-        margin-top: 10px;
-    }
-    
-    .price-input-box {
-        width: 100px;
-        padding: 8px 12px;
-        background-color: #1a202c;
-        border: 1px solid #4a5568;
-        border-radius: var(--border-radius);
-        color: white;
-        font-size: 14px;
-    }
-    
-    .save-price-btn, .cancel-price-btn {
-        padding: 8px 15px;
-        border: 1px solid #4a5568;
-        border-radius: var(--border-radius);
-        cursor: pointer;
-        font-size: 12px;
-        font-weight: 500;
-        transition: all 0.2s ease;
-    }
-    
-    .save-price-btn {
-        background-color: #48bb78;
-        color: white;
-        border-color: #38a169;
-    }
-    
-    .save-price-btn:hover {
-        background-color: #38a169;
-    }
-    
-    .cancel-price-btn {
-        background-color: #e53e3e;
-        color: white;
-        border-color: #c53030;
-    }
-    
-    .cancel-price-btn:hover {
-        background-color: #c53030;
-    }
-    
-    /* Seat Controls */
-    .seat-controls {
-        display: flex;
-        gap: 15px;
-        justify-content: center;
-        margin-bottom: 30px;
-    }
-    
-    .control-btn {
-        padding: 12px 25px;
-        border-radius: var(--border-radius);
-        border: none;
-        cursor: pointer;
-        font-weight: bold;
-        font-size: 14px;
-        transition: all 0.2s ease;
-    }
-    
-    .add-btn {
-        background-color: #48bb78;
-        color: white;
-    }
-    
-    .add-btn:hover {
-        background-color: #38a169;
-        transform: translateY(-1px);
-    }
-    
-    .edit-btn {
-        background-color: #4299e1;
-        color: white;
-    }
-    
-    .edit-btn:hover {
-        background-color: #3182ce;
-        transform: translateY(-1px);
-    }
-    
-    .delete-btn {
-        background-color: #e53e3e;
-        color: white;
-    }
-    
-    .delete-btn:hover {
-        background-color: #c53030;
-        transform: translateY(-1px);
-    }
-    
-    /* Enhanced Seat Statistics */
-    .seat-statistics-container {
-        display: flex;
-        justify-content: center;
-        margin-bottom: 1px;
-    }
-    
-    .seat-statistics {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        justify-content: center;
-    }
-    
-    .stat-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 15px 20px;
-        background-color: rgba(255, 255, 255, 0.05);
-        border-radius: var(--border-radius);
-        min-width: 120px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    
-    .stat-label {
-        font-size: 12px;
-        color: #a0aec0;
-        margin-bottom: 8px;
-        text-align: center;
-    }
-    
-    .stat-value {
-        font-weight: bold;
-        font-size: 20px;
-        color: white;
-    }
-    
-    /* Back Button Container */
-    .back-button-container {
-        display: flex;
-        justify-content: center;
-        margin-bottom: 20px;
-        padding-top:30px;
-    }
-    
-    .back-button {
-        background-color: #e53e3e;
-        color: white;
-        border: none;
-        padding: 12px 25px;
-        border-radius: var(--border-radius);
-        cursor: pointer;
-        font-weight: bold;
-        font-size: 14px;
-        transition: all 0.2s ease;
-    }
-    
-    .back-button:hover {
-        background-color: #c53030;
-        transform: translateY(-1px);
-    }
-
-    .seat-legend {
-        display: flex;
-        gap: 30px;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-    
-    /* Seat status section    */
-    .legend-section {
-        background-color: rgba(255, 255, 255, 0.05);
-        padding: 20px;
-        border-radius: var(--border-radius);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    
-    .legend-section h4 {
-        margin: 0 0 15px 0;
-        color: white;
-        font-size: 16px;
-        text-align: center;
-    }
-    
-    .legend-items-horizontal {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-        justify-content: center;
-    }
-    
-    .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 14px;
-        color: #a0aec0;
-    }
-    
-    .seat-sample {
-        width: 50px;
-        height: 45px;
-        border-radius: var(--border-radius);
-        border: 2px solid transparent;
-    }
-    
-    /* Regular seat samples */
-    .seat-sample.available-regular {
-        background-color: #ffffff;
-        border-color: #e2e8f0;
-    }
-    
-    .seat-sample.reserved {
-        background-color: #718096;
-        border-color: #4a5568;
-    }
-    
-    .seat-sample.selected {
-        background-color: #e53e3e;
-        border-color: #c53030;
-    }
-    
-    .seat-sample.disabled {
-        background-color: #1a202c;
-        border-color: #2d3748;
-    }
-    
-    /* Modal Styles */
-    .modal {
-        display: none;
-        position: fixed;
-        z-index: 1000;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.7);
-    }
-    
-    .modal-content {
-        background-color: var(--card-bg, #2d3748);
-        margin: 5% auto;
-        border-radius: var(--border-radius);
-        width: 50%;
-        max-width: 600px;
-        border: 1px solid var(--border-color, #4a5568);
-        overflow: hidden;
-        max-height: 90vh;
-        overflow-y: auto;
-        color: white;
-    }
-    
-    .modal-content.large {
-        width: 70%;
-        max-width: 800px;
-    }
-    
-    .modal-header {
-        padding: 15px 20px;
-        background-color: rgba(255, 255, 255, 0.05);
-        border-bottom: 1px solid #4a5568;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    
-    .modal-header h4 {
-        margin: 0;
-        color: white;
-    }
-    
-    .close-modal {
-        color: #a0aec0;
-        font-size: 24px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    
-    .close-modal:hover {
-        color: white;
-    }
-    
-    .modal-body {
-        padding: 20px;
-    }
-    
-    .modal-body p {
-        color: #a0aec0;
-        margin-bottom: 15px;
-    }
-    
-    .form-group {
-        margin-bottom: 15px;
-    }
-    
-    .form-group label {
-        display: block;
-        margin-bottom: 5px;
-        color: #a0aec0;
-    }
-    
-    .form-control {
-        width: 100%;
-        padding: 8px 12px;
-        background-color: #1a202c;
-        border: 1px solid #4a5568;
-        border-radius: var(--border-radius);
-        color: white;
-        box-sizing: border-box;
-    }
-    
-    .modal-footer {
-        padding: 15px 20px;
-        background-color: rgba(255, 255, 255, 0.05);
-        border-top: 1px solid #4a5568;
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-    }
-    
-    .modal-btn {
-        padding: 8px 20px;
-        border-radius: var(--border-radius);
-        border: none;
-        cursor: pointer;
-        font-weight: 500;
-    }
-    
-    .modal-btn.confirm-add-btn {
-        background: #48bb78;
-        color: white;
-    }
-    
-    .modal-btn.confirm-edit-btn {
-        background: #4299e1;
-        color: white;
-    }
-    
-    .modal-btn.confirm-delete-btn {
-        background: #e53e3e;
-        color: white;
-    }
-    
-    .modal-btn.close-btn {
-        background: #4a5568;
-        color: white;
-        border: 1px solid #4a5568;
-    }
-    
-    /* Edit seats grid */
-    .edit-seat-selection {
-        margin: 20px 0;
-    }
-    
-    .edit-seats-grid {
-        margin-top: 15px;
-    }
-    
-    .edit-seat-btn {
-        width: 70px;
-        height: 60px;
-        border-radius: var(--border-radius);
-        border: 2px solid #e2e8f0;
-        font-size: 16px;
-        font-weight: bold;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 2px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        background-color: #ffffff;
-        color: #000000;
-        text-decoration: none !important;
-    }
-
-        .edit-seat-btn:hover {
-            background-color: #f7fafc;
-            transform: scale(1.05);
-            border-color: #4299e1;
+            updateSeatPreview(seatNo, status);
+            return false;
         }
 
-        /* Edit seats grid styles */
-        .edit-seat-btn.disabled {
-            background-color: #4a5568; /* Dark grey for disabled seats */
-            color: white;
-            border-color: #4a5568;
-            cursor: pointer;
+        function updateSeatPreview(seatNo, status) {
+            const preview = document.getElementById('<%= seatVisualPreview.ClientID %>');
+            const display = document.getElementById('<%= lblSelectedSeatDisplay.ClientID %>');
+            const statusLabel = document.getElementById('<%= lblCurrentSeatStatus.ClientID %>');
+
+            if (preview) {
+                preview.className = 'seat-visual ' + status.toLowerCase();
+            }
+            if (display) {
+                display.innerText = 'Seat ' + seatNo;
+            }
+            if (statusLabel) {
+                statusLabel.innerText = 'Current Status: ' + status;
+            }
         }
 
-        .edit-seat-btn.reserved {
-            background-color: #a0aec0; /* Light grey for reserved */
-            color: white;
-            border-color: #a0aec0;
-            cursor: not-allowed;
+        // Modal functions
+        function openAddSeatsModal() {
+            if (isPastDate) {
+                showNotification('Cannot add seats for past dates', 'error');
+                return;
+            }
+
+            // Update modal data before showing
+            updateAddModalData();
+            openModal('addSeatsModal');
         }
 
-        .edit-seat-btn.selected {
-            background-color:  #a0aec0; /* in-progress */
-            color: white;
-            border-color: #4a5568;
-            cursor: not-allowed;
+        function openEditSeatModal() {
+            if (!selectedSeatElement) {
+                showNotification('Please select a seat first by clicking on it', 'warning');
+                return;
+            }
+            openModal('editSeatModal');
         }
 
-        .edit-seat-btn:hover {
-            transform: scale(1.05);
+        function openDeleteSeatsModal() {
+            if (isPastDate) {
+                showNotification('Cannot delete seats for past dates', 'error');
+                return;
+            }
+
+            // Update modal data before showing
+            updateDeleteModalData();
+            openModal('deleteSeatsModal');
         }
 
-        .edit-seat-btn.disabled:hover {
-            background-color: #5a6474;
-            border-color: #5a6474;
+        function updateAddModalData() {
+            // This will be populated by server-side code when the page loads
+            console.log('Add modal opened');
         }
-    
-    @media (max-width: 1200px) {
-        .seat-management {
-            flex-direction: column;
+
+        function updateDeleteModalData() {
+            // This will be populated by server-side code when the page loads
+            console.log('Delete modal opened');
         }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
         
-        .seat-legend {
-            flex-direction: column;
-            align-items: center;
+            if (modalId === 'editSeatModal') {
+                clearSeatSelection();
+            }
         }
-    }
+
+        function clearSeatSelection() {
+            if (selectedSeatElement) {
+                selectedSeatElement.classList.remove('selected-for-edit');
+                selectedSeatElement = null;
+            }
+            document.getElementById('<%= hdnSelectedSeatId.ClientID %>').value = '';
+            document.getElementById('<%= hdnSelectedSeatNo.ClientID %>').value = '';
     
-    @media (max-width: 768px) {
-        .show-content {
-            flex-direction: column;
+            // Reset edit modal form
+            const editStatus = document.getElementById('<%= ddlEditStatus.ClientID %>');
+            const editReason = document.getElementById('<%= txtEditReason.ClientID %>');
+            if (editStatus) editStatus.selectedIndex = 0;
+            if (editReason) editReason.value = '';
         }
+
+        window.addEventListener('click', function (event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                // Only allow closing if not disabled by postback
+                if (event.target === modal && modal.style.pointerEvents !== 'none') {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                    if (modal.id === 'editSeatModal') {
+                        clearSeatSelection();
+                    }
+                }
+            });
+        });
+
+        function showNotification(message, type) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type} show`;
         
-        .show-poster {
+            const iconClass = type === 'success' ? 'fa-check-circle' : 
+                             type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+        
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas ${iconClass}"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+        
+            container.appendChild(notification);
+        
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.getElementById('<%= txtDate.ClientID %>');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+        });
+
+
+        function validateAddForm() {
+            const seatsToAdd = document.getElementById('<%= txtSeatsToAdd.ClientID %>').value;
+            if (!seatsToAdd || seatsToAdd <= 0) {
+                showNotification('Please enter a valid number of seats to add', 'error');
+                return false;
+            }
+    
+            // Prevent modal from closing during postback
+            const modal = document.getElementById('addSeatsModal');
+            if (modal) {
+                modal.style.pointerEvents = 'none';
+            }
+    
+            return true;
+        }
+
+        function validateEditForm() {
+            const selectedSeat = document.getElementById('<%= hdnSelectedSeatId.ClientID %>').value;
+            if (!selectedSeat) {
+                showNotification('Please select a seat first', 'error');
+                return false;
+            }
+
+            // Prevent modal from closing during postback
+            const modal = document.getElementById('editSeatModal');
+            if (modal) {
+                modal.style.pointerEvents = 'none';
+            }
+
+            return true;
+        }
+    </script>
+
+    <style>
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .showcase-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .interface-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .seat-management-container {
+                padding: 15px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .seat {
+                width: 40px;
+                height: 40px;
+                font-size: 13px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .modal-content {
+                width: calc(100vw - 20px);
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+            }
+        }
+
+        /* Empty seat grid */
+        .empty-seat-grid {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 64px;
             margin-bottom: 20px;
+            opacity: 0.6;
         }
-        
-        .seat {
-            width: 60px;
-            height: 50px;
-            font-size: 14px;
+
+        .empty-seat-grid h4 {
+            font-size: 24px;
+            color: var(--text-white);
+            margin-bottom: 12px;
         }
-        
-        .seat-price-controls {
+
+        .empty-seat-grid p {
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        /* No showtimes message */
+        .no-showtimes-message {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(255, 91, 102, 0.1), rgba(231, 76, 60, 0.05));
+            border: 1px solid rgba(255, 91, 102, 0.3);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            margin: 30px auto;
+            width: 60%;
+        }
+
+        .no-showtimes-content i {
+            font-size: 48px;
+            color: var(--primary-red);
+            margin-bottom: 15px;
+        }
+
+        .no-showtimes-content h4 {
+            color: var(--text-white);
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .no-showtimes-content p {
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        :root {
+            --primary-red: #FF5B66;
+            --secondary-red: #e74c3c;
+            --dark-red: #c0392b;
+            --primary-black: #1a1a1a;
+            --secondary-black: #2d2d2d;
+            --light-black: #3a3a3a;
+            --text-white: #ffffff;
+            --text-gray: #b0b0b0;
+            --text-muted: #808080;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(26, 26, 26, 0.9);
+            --darker-bg: #1a1a1a;
+            --border-radius: 12px;
+            --red-gradient: linear-gradient(135deg, var(--primary-red), var(--secondary-red));
+            --primary-blue: #3a86ff;
+            --primary-purple: #8338ec;
+            --primary-mint: #06d6a0;
+        }
+
+        /* Base Styles */
+        .seat-management-container {
+            padding: 20px;
+            background: var(--primary-black);
+            min-height: 100vh;
+            color: var(--text-white);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--text-white);
+        }
+
+        .back-btn {
+            padding: 14px 24px;
+            background: var(--red-gradient);
+            border: none;
+            border-radius: var(--border-radius);
+            color: var(--text-white);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 91, 102, 0.3);
+        }
+
+        /* Smart Filter Panel */
+        .smart-filter-panel {
+            background: linear-gradient(135deg, var(--card-bg), rgba(255, 255, 255, 0.02));
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: var(--text-white);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-item {
+            display: flex;
             flex-direction: column;
+        }
+
+        .filter-item label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-white);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            background: var(--secondary-black);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: #ffffff !important;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(58, 134, 255, 0.1);
+            background: #2d3748 !important;
+        }
+
+        /* Context Banner */
+        .context-banner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid;
+        }
+
+        .context-banner.past {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.1), rgba(255, 193, 7, 0.05));
+            border-color: rgba(255, 167, 38, 0.3);
+            color: #ffa726;
+        }
+
+        .context-banner.today {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(129, 199, 132, 0.05));
+            border-color: rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+        }
+
+        .context-banner.future {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.1), rgba(100, 181, 246, 0.05));
+            border-color: rgba(33, 150, 243, 0.3);
+            color: #2196f3;
+        }
+
+        .context-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .context-info {
+            flex: 1;
+        }
+
+        .context-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .context-subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .context-actions .quick-stats {
+            display: flex;
             gap: 15px;
         }
-        
-        .modal-content {
-            width: 90%;
+
+        .quick-stats .stat {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
         }
-        
-        .modal-content.large {
-            width: 95%;
+
+        /* Movie Showcase Card */
+        .movie-showcase-card {
+            position: relative;
+            background: linear-gradient(135deg, var(--card-bg), rgba(255, 255, 255, 0.02));
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
         }
-        
-        .seat-controls {
+
+        .showcase-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .backdrop-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(20px) brightness(0.3);
+        }
+
+        .backdrop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6));
+        }
+
+        .showcase-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: 30px;
+            padding: 40px;
+            align-items: flex-start;
+            background: linear-gradient(135deg, var(--card-bg), rgba(255, 255, 255, 0.02));
+        }
+
+        .poster-frame {
+            position: relative;
+            width: 240px;
+            height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .poster-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-details-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .movie-title {
+            margin: 0 0 15px 0;
+            color: var(--text-white);
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .movie-metadata {
+            display: flex;
+            gap: 15px;
             flex-wrap: wrap;
         }
-        
-        .control-btn {
-            flex: 1;
-            min-width: 120px;
+
+        .showtime-badge, .hall-badge, .date-badge {
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-    }
-</style>
+
+        .showtime-badge {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--primary-blue);
+            border: 1px solid rgba(58, 134, 255, 0.3);
+        }
+
+        .hall-badge {
+            background: rgba(131, 56, 236, 0.2);
+            color: var(--primary-purple);
+            border: 1px solid rgba(131, 56, 236, 0.3);
+        }
+
+        .date-badge {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--primary-mint);
+            border: 1px solid rgba(6, 214, 160, 0.3);
+        }
+
+        .movie-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag.genre {
+            background: rgba(131, 56, 236, 0.2);
+            color: var(--primary-purple);
+            border: 1px solid rgba(131, 56, 236, 0.3);
+        }
+
+        .tag.duration, .tag.rating {
+            background: rgba(255, 91, 102, 0.2);
+            color: var(--primary-red);
+            border: 1px solid rgba(255, 91, 102, 0.3);
+        }
+
+        .movie-description p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .capacity-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .capacity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-mint), var(--primary-blue));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .capacity-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Seat Management Interface */
+        .seat-management-interface {
+            background: linear-gradient(135deg, var(--card-bg), rgba(255, 255, 255, 0.02));
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .interface-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .interface-title {
+            margin: 0;
+            color: var(--text-white);
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-btn.add-seats {
+            background: var(--primary-mint);
+            color: white;
+        }
+
+        .control-btn.edit-seat {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .control-btn.delete-seats {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Cinema Screen */
+        .cinema-screen {
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin: 0 auto 40px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 3px;
+            width: 80%;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Seat Grid */
+        .seat-grid-container {
+            margin: 40px 0;
+        }
+
+        .seat-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1));
+            border-radius: 20px;
+        }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .row-label {
+            font-weight: 800;
+            color: var(--primary-blue);
+            font-size: 18px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .row-seats {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .seat {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .seat.available {
+            background: linear-gradient(135deg, #ffffff, #f7fafc);
+            color: #2d3748;
+            border-color: #e2e8f0;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .seat.reserved {
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            color: white;
+            border-color: #1a202c;
+            cursor: not-allowed;
+        }
+
+        /* Update locked seat colors */
+        .seat.locked {
+            background: linear-gradient(135deg, var(--primary-red), rgba(255, 91, 102, 0.8));
+            color: white;
+            border-color: rgba(255, 107, 53, 0.5);
+            animation: pulse-lock 2s infinite;
+            cursor: not-allowed;
+        }
+
+        .legend-seat.locked {
+            background: linear-gradient(135deg, #ff6b35, rgba(255, 107, 53, 0.8));
+            color: white;
+            border-color: rgba(255, 107, 53, 0.5);
+        }
+
+        .stat-card.in-progress .stat-icon {
+            background: linear-gradient(135deg, #ff6b35, rgba(255, 107, 53, 0.8));
+            color: white;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.8;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group .form-control {
+            width: 100% !important;
+            background: rgba(0, 0, 0, 0.4) !important;
+            border: 2px solid rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+
+        .selected-seat-info {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .seat.disabled {
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            color: #4a5568;
+            border-color: #2d3748;
+            opacity: 0.6;
+        }
+
+        .seat.selected-for-edit {
+            background: linear-gradient(135deg, var(--primary-blue), rgba(58, 134, 255, 0.8)) !important;
+            color: white !important;
+            border-color: var(--primary-blue) !important;
+            box-shadow: 0 0 0 4px rgba(58, 134, 255, 0.3) !important;
+            transform: translateY(-3px) scale(1.1) !important;
+        }
+
+        .seat:hover:not(.reserved):not(.locked) {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        @keyframes pulse-lock {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.98); }
+        }
+
+        .aisle-space {
+            width: 20px;
+        }
+
+        /* Statistics Panel */
+        .statistics-panel {
+            margin: 30px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .stat-card.total .stat-icon {
+            background: var(--red-gradient);
+            color: white;
+        }
+
+        .stat-card.available .stat-icon {
+            background: linear-gradient(135deg, #48bb78, rgba(72, 187, 120, 0.8));
+            color: white;
+        }
+
+        .stat-card.reserved .stat-icon {
+            background: var(--red-gradient);
+            color: white;
+        }
+
+        .stat-card.in-progress .stat-icon {
+            background: linear-gradient(135deg, var(--secondary-red), var(--dark-red));
+            color: white;
+        }
+
+        .stat-card.disabled .stat-icon {
+            background: linear-gradient(135deg, var(--secondary-black), var(--light-black));
+            color: var(--text-muted);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Legend Section */
+        .legend-section {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .legend-title {
+            margin: 0 0 20px 0;
+            color: var(--text-white);
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .legend-seat {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            position: relative;
+            border: 2px solid;
+        }
+
+        .legend-seat.available {
+            background: linear-gradient(135deg, #ffffff, #f7fafc);
+            color: #2d3748;
+            border-color: #e2e8f0;
+        }
+
+        .legend-seat.reserved {
+            color: white;
+            border: 1px solid;
+        }
+
+        .legend-seat.locked {
+            background: linear-gradient(135deg, var(--primary-red), rgba(255, 91, 102, 0.8));
+            color: white;
+            border-color: rgba(255, 91, 102, 0.5);
+        }
+
+        .legend-seat.disabled {
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            color: #4a5568;
+            border-color: #2d3748;
+            opacity: 0.6;
+        }
+
+        .legend-seat.selected {
+            background: linear-gradient(135deg, var(--primary-blue), rgba(58, 134, 255, 0.8));
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .legend-text {
+            color: var(--text-white);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* No Selection State */
+        .no-selection-state {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            background: linear-gradient(135deg, var(--card-bg), rgba(255, 255, 255, 0.02));
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .no-selection-content {
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .no-selection-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            opacity: 0.8;
+            color: var(--primary-red);
+        }
+
+        .no-selection-content h3 {
+            font-size: 28px;
+            color: var(--text-white);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .no-selection-content p {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .selection-guide {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .guide-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--red-gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .step-text {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85) !important;
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d) !important;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5) !important;
+            border-radius: 20px;
+            width: calc(100vw - 40px);
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: modalSlideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-info {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: var(--text-white);
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--text-white);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-info {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--text-white);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group .form-control {
+            width: 100% !important;
+            background: rgba(0, 0, 0, 0.4) !important;
+            border: 2px solid rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-white);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selected-seat-info {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .seat-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .seat-visual {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            border: 2px solid;
+        }
+
+        .seat-number-display {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 4px;
+        }
+
+        .seat-current-status {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .modal-note, .modal-warning {
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            background: rgba(255, 167, 38, 0.1);
+            border: 1px solid rgba(255, 167, 38, 0.2);
+            color: #ffa726;
+        }
+
+        .modal-footer {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 14px 24px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-btn.primary {
+            background: var(--primary-mint);
+            color: black;
+        }
+
+        .modal-btn.danger {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: var(--darker-bg);
+            color: var(--text-white);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Notification System */
+        #notificationContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+
+        .notification {
+            background: linear-gradient(135deg, var(--primary-black), rgba(0, 0, 0, 0.9));
+            border-radius: 12px;
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification-content {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+        }
+
+        .notification.success .notification-content {
+            border-color: var(--primary-mint);
+            color: var(--primary-mint);
+        }
+
+        .notification.error .notification-content {
+            border-color: var(--primary-red);
+            color: var(--primary-red);
+        }
+
+        .notification-content span {
+            flex: 1;
+            color: var(--text-white);
+            font-weight: 500;
+        }
+
+        .notification-content button {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+    </style>
 </asp:Content>

@@ -4,69 +4,144 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using static MovieTicketingSystem.MovieList;
+using System.Data.SqlClient;
+using System.Data;
+using System.Configuration;
 
 namespace MovieTicketingSystem
 {
     public partial class WebForm2 : System.Web.UI.Page
     {
+        // Connection string from web.config
+        private string connectionString = ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
                 string idStr = Request.QueryString["id"];
-                if (!string.IsNullOrEmpty(idStr))
+                if (!string.IsNullOrEmpty(idStr) && int.TryParse(idStr, out int id))
                 {
-                    // Hardcoded movie list (same as MovieList.aspx)
-                    List<Movie> movies = new List<Movie>
-               {
-            new Movie { MovieId = 1, Title = "Avengers", Category = "Action", Language = "English", Rating = "PG-13", PosterUrl = "Image/advPos.jpg", BanUrl = "Image/advPos.jpg" , Duration="1h30m"},
-            new Movie { MovieId = 2, Title = "Show What I Have", Category = "Comedy", Language = "Korean", Rating = "PG-13", PosterUrl = "Image/ivePos.jpeg", BanUrl = "Image/iveban.jpg" , Duration="1h30m"},
-            new Movie { MovieId = 3, Title = "Journey", Category = "Drama", Language = "Chinese", Rating = "PG-13", PosterUrl = "Image/tokPos.jpg", BanUrl = "Image/iveban.jpg", Duration="1h30m" }
-        };
-
-                    // Find the matching movie
-                    if (!string.IsNullOrEmpty(idStr) && int.TryParse(idStr, out int id))
-                    {
-                        Movie selected = movies.FirstOrDefault(m => m.MovieId == id);
-                        if (selected != null)
-                        {
-                            lblBannerTitle.Text = selected.Title;
-                            bannerSection.Style["background-image"] = $"url('{selected.BanUrl}')";
-                            lblBannerCategory.Text = selected.Category;
-                            detailsPos.ImageUrl = selected.PosterUrl;
-                            lblBannerLang.Text = selected.Language;
-                            lblDur.Text = selected.Duration;
-                            lblRating.Text = selected.Rating;
-                        }
-                    }
+                    LoadMovieDetails(id);
+                    // Load show dates for this specific movie with future showtimes only
+                    LoadShowDates(id);
                 }
-
-                // Load show dates after loading movie details
-                LoadShowDates();
             }
         }
 
-        private void LoadShowDates()
+        private void LoadMovieDetails(int movieId)
         {
-            // Create sample show dates (replace with your database logic)
-            var showDates = new List<object>();
-            for (int i = 0; i < 7; i++) // Show next 7 days
+            try
             {
-                DateTime date = DateTime.Today.AddDays(i);
-                showDates.Add(new
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 {
-                    ShowDate = date.ToString("yyyy-MM-dd"),
-                    DayNumber = date.Day.ToString(),
-                    MonthName = date.ToString("MMM").ToUpper(),
-                    IsFirst = i == 0 // Mark the first date
-                });
-            }
-            rptShowDates.DataSource = showDates;
-            rptShowDates.DataBind();
+                    conn.Open();
+                    string query = @"SELECT MovieID, Title, Genre, Duration, Rating, 
+                                   PosterUrl, BannerUrl, Synopsis 
+                                   FROM Movies 
+                                   WHERE MovieID = @MovieID";
 
-            // Auto-select the first date (today) after binding
-            AutoSelectFirstDate();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MovieID", movieId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                lblBannerTitle.Text = reader["Title"]?.ToString() ?? "";
+                                lblBannerCategory.Text = reader["Genre"]?.ToString() ?? "";
+                                lblBannerLang.Text = "English"; // Default language since not in database
+                                lblDur.Text = (reader["Duration"]?.ToString() ?? "") + "Mins";
+                                lblRating.Text = reader["Rating"]?.ToString() ?? "";
+                                lblDesc.Text = reader["Synopsis"]?.ToString() ?? "";
+
+                                string posterUrl = reader["PosterUrl"]?.ToString() ?? "";
+                                string bannerUrl = reader["BannerUrl"]?.ToString() ?? "";
+
+                                detailsPos.ImageUrl = posterUrl;
+                                bannerSection.Style["background-image"] = $"url('{bannerUrl}')";
+
+                                // You can also set the movie description if you have it
+                                // movieDesc would need to be a server control (runat="server")
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+               
+                // Handle error - you might want to show an error message
+                System.Diagnostics.Debug.WriteLine("Error loading movie details: " + ex.Message);
+
+                Session["ErrorMessage"] = "Sorry, we are unable to load movie details right now. Please try again later.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+            }
+        }
+
+        private void LoadShowDates(int movieId)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    // Get distinct dates that have future showtimes for this movie
+                    // Updated query to join through Halls table
+                    string query = @"SELECT DISTINCT CAST(s.ShowtimeDate AS DATE) as ShowDate
+                                   FROM Showtimes s
+                                   INNER JOIN Halls h ON s.HallID = h.HallID
+                                   WHERE s.MovieID = @MovieID 
+                                   AND s.ShowtimeDate > @CurrentDateTime
+                                   ORDER BY CAST(s.ShowtimeDate AS DATE)";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MovieID", movieId);
+                        cmd.Parameters.AddWithValue("@CurrentDateTime", DateTime.Now);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            var showDates = new List<object>();
+                            int index = 0;
+
+                            while (reader.Read())
+                            {
+                                DateTime date = Convert.ToDateTime(reader["ShowDate"]);
+                                showDates.Add(new
+                                {
+                                    ShowDate = date.ToString("yyyy-MM-dd"),
+                                    DayNumber = date.Day.ToString(),
+                                    MonthName = date.ToString("MMM").ToUpper(),
+                                    IsFirst = index == 0 // Mark the first date
+                                });
+                                index++;
+                            }
+
+                            rptShowDates.DataSource = showDates;
+                            rptShowDates.DataBind();
+
+                            // Auto-select the first date if there are any dates
+                            if (showDates.Count > 0)
+                            {
+                                AutoSelectFirstDate();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+               
+                System.Diagnostics.Debug.WriteLine("Error loading show dates: " + ex.Message);
+                Session["ErrorMessage"] = "Sorry, we are unable to load show dates right now. Please try again later.";
+
+                // Redirect to error page
+                Response.Redirect("~/error.aspx");
+            }
         }
 
         private void AutoSelectFirstDate()
@@ -80,16 +155,24 @@ namespace MovieTicketingSystem
                 // Set it as selected
                 firstDateBtn.CssClass = "date-item selected";
 
-                // Store the first date
-                string firstDate = DateTime.Today.ToString("yyyy-MM-dd");
-                ViewState["SelectedDate"] = firstDate;
+                // Get the actual first date from the data
+                var firstDateData = rptShowDates.DataSource as List<object>;
+                if (firstDateData != null && firstDateData.Count > 0)
+                {
+                    var firstDate = ((dynamic)firstDateData[0]).ShowDate;
+                    ViewState["SelectedDate"] = firstDate;
 
-                // Show cinema and showtime section
-                selectionSection.Style["display"] = "block";
+                    // Show cinema and showtime section
+                    selectionSection.Style["display"] = "block";
 
-                // Load cinemas
-                LoadCinemas();
-                ClearShowtimes();
+                    // Load cinemas for this date and movie
+                    string movieId = Request.QueryString["id"];
+                    if (!string.IsNullOrEmpty(movieId))
+                    {
+                        LoadCinemas(firstDate, int.Parse(movieId));
+                    }
+                    ClearShowtimes();
+                }
             }
         }
 
@@ -97,7 +180,7 @@ namespace MovieTicketingSystem
         {
             if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
             {
-                // Check if this is the first item (today's date)
+                // Check if this is the first item
                 if (e.Item.ItemIndex == 0)
                 {
                     LinkButton btnDate = (LinkButton)e.Item.FindControl("btnDate");
@@ -129,8 +212,12 @@ namespace MovieTicketingSystem
                 // Show cinema and showtime section
                 selectionSection.Style["display"] = "block";
 
-                // Load cinemas and clear previous selections
-                LoadCinemas();
+                // Load cinemas for this date and movie
+                string movieId = Request.QueryString["id"];
+                if (!string.IsNullOrEmpty(movieId))
+                {
+                    LoadCinemas(selectedDate, int.Parse(movieId));
+                }
                 ClearShowtimes();
             }
         }
@@ -157,9 +244,11 @@ namespace MovieTicketingSystem
 
                 // Load showtimes for selected date and cinema
                 string selectedDate = ViewState["SelectedDate"]?.ToString();
-                if (!string.IsNullOrEmpty(selectedDate))
+                string movieId = Request.QueryString["id"];
+
+                if (!string.IsNullOrEmpty(selectedDate) && !string.IsNullOrEmpty(movieId))
                 {
-                    LoadShowtimes(selectedDate, int.Parse(selectedCinemaId));
+                    LoadShowtimes(selectedDate, int.Parse(selectedCinemaId), int.Parse(movieId));
                 }
             }
         }
@@ -184,77 +273,120 @@ namespace MovieTicketingSystem
                 // Store selected showtime
                 ViewState["SelectedShowtimeId"] = selectedShowtimeId;
 
-                // Get movie ID from query string
+                // Get parameters for redirect
                 string movieId = Request.QueryString["id"];
-                string selectedDate = ViewState["SelectedDate"]?.ToString();
-                string selectedCinemaId = ViewState["SelectedCinemaId"]?.ToString();
+
 
                 // Redirect to seat selection page with all necessary parameters
-                Response.Redirect($"seatSelection.aspx?movieId={movieId}&date={selectedDate}&cinemaId={selectedCinemaId}&showtimeId={selectedShowtimeId}");
+                Response.Redirect($"seatSelection.aspx?showtimeId={selectedShowtimeId}");
             }
         }
 
-        private void LoadCinemas()
+        private void LoadCinemas(string selectedDate, int movieId)
         {
-            var cinemas = new List<object>
-        {
-            new { TheaterId = 1, TheaterName = "GSC Pavilion KL", Location = "Pavilion Kuala Lumpur" },
-            new { TheaterId = 2, TheaterName = "TGV Sunway Pyramid", Location = "Sunway Pyramid" },
-            new { TheaterId = 3, TheaterName = "GSC Mid Valley", Location = "Mid Valley Megamall" },
-            new { TheaterId = 4, TheaterName = "TGV KLCC", Location = "Suria KLCC" }
-        };
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    // Updated query to join through Halls table to get cinemas
+                    string query = @"SELECT DISTINCT c.CinemaID, c.Name, c.Location 
+                                   FROM Cinemas c
+                                   INNER JOIN Halls h ON c.CinemaID = h.CinemaID
+                                   INNER JOIN Showtimes s ON h.HallID = s.HallID
+                                   WHERE s.MovieID = @MovieID 
+                                   AND CAST(s.ShowtimeDate AS DATE) = @SelectedDate
+                                   AND s.ShowtimeDate > @CurrentDateTime
+                                   ORDER BY c.Name";
 
-            rptCinemas.DataSource = cinemas;
-            rptCinemas.DataBind();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MovieID", movieId);
+                        cmd.Parameters.AddWithValue("@SelectedDate", DateTime.Parse(selectedDate).Date);
+                        cmd.Parameters.AddWithValue("@CurrentDateTime", DateTime.Now);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            var cinemas = new List<object>();
+                            while (reader.Read())
+                            {
+                                cinemas.Add(new
+                                {
+                                    TheaterId = Convert.ToInt32(reader["CinemaID"]),
+                                    TheaterName = reader["Name"]?.ToString() ?? "",
+                                    Location = reader["Location"]?.ToString() ?? ""
+                                });
+                            }
+
+                            rptCinemas.DataSource = cinemas;
+                            rptCinemas.DataBind();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Sorry, we are unable to load cinemas right now. Please try again later.";
+                lblError.Visible = true;
+                System.Diagnostics.Debug.WriteLine("Error loading cinemas: " + ex.Message);
+            }
         }
 
-        private void LoadShowtimes(string selectedDate, int cinemaId)
+        private void LoadShowtimes(string selectedDate, int cinemaId, int movieId)
         {
-            var showtimes = new List<object>();
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    // Updated query to join through Halls table
+                    string query = @"SELECT s.ShowtimeID, s.ShowtimeDate, s.Price, h.HallName
+                                   FROM Showtimes s
+                                   INNER JOIN Halls h ON s.HallID = h.HallID
+                                   WHERE s.MovieID = @MovieID 
+                                   AND h.CinemaID = @CinemaID 
+                                   AND CAST(s.ShowtimeDate AS DATE) = @SelectedDate
+                                   AND s.ShowtimeDate > @CurrentDateTime
+                                   ORDER BY s.ShowtimeDate";
 
-            if (cinemaId == 1) // GSC Pavilion KL
-            {
-                showtimes.AddRange(new[]
-                {
-                new { ShowtimeId = 1, ShowTime = "2:00 PM", Price = "15.00" },
-                new { ShowtimeId = 2, ShowTime = "5:00 PM", Price = "18.00" },
-                new { ShowtimeId = 3, ShowTime = "8:00 PM", Price = "20.00" },
-                new { ShowtimeId = 4, ShowTime = "10:30 PM", Price = "18.00" }
-            });
-            }
-            else if (cinemaId == 2) // TGV Sunway Pyramid
-            {
-                showtimes.AddRange(new[]
-                {
-                new { ShowtimeId = 5, ShowTime = "1:30 PM", Price = "14.00" },
-                new { ShowtimeId = 6, ShowTime = "4:30 PM", Price = "17.00" },
-                new { ShowtimeId = 7, ShowTime = "7:30 PM", Price = "19.00" },
-                new { ShowtimeId = 8, ShowTime = "10:00 PM", Price = "17.00" }
-            });
-            }
-            else if (cinemaId == 3) // GSC Mid Valley
-            {
-                showtimes.AddRange(new[]
-                {
-                new { ShowtimeId = 9, ShowTime = "12:00 PM", Price = "13.00" },
-                new { ShowtimeId = 10, ShowTime = "3:00 PM", Price = "16.00" },
-                new { ShowtimeId = 11, ShowTime = "6:00 PM", Price = "19.00" },
-                new { ShowtimeId = 12, ShowTime = "9:00 PM", Price = "19.00" }
-            });
-            }
-            else if (cinemaId == 4) // TGV KLCC
-            {
-                showtimes.AddRange(new[]
-                {
-                new { ShowtimeId = 13, ShowTime = "1:00 PM", Price = "16.00" },
-                new { ShowtimeId = 14, ShowTime = "4:00 PM", Price = "19.00" },
-                new { ShowtimeId = 15, ShowTime = "7:00 PM", Price = "22.00" },
-                new { ShowtimeId = 16, ShowTime = "9:45 PM", Price = "20.00" }
-            });
-            }
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MovieID", movieId);
+                        cmd.Parameters.AddWithValue("@CinemaID", cinemaId);
+                        cmd.Parameters.AddWithValue("@SelectedDate", DateTime.Parse(selectedDate).Date);
+                        cmd.Parameters.AddWithValue("@CurrentDateTime", DateTime.Now);
 
-            rptShowtimes.DataSource = showtimes;
-            rptShowtimes.DataBind();
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            var showtimes = new List<object>();
+                            while (reader.Read())
+                            {
+                                DateTime showDateTime = Convert.ToDateTime(reader["ShowtimeDate"]);
+                                decimal price = Convert.ToDecimal(reader["Price"]);
+
+                                showtimes.Add(new
+                                {
+                                    ShowtimeId = Convert.ToInt32(reader["ShowtimeID"]),
+                                    ShowTime = showDateTime.ToString("h:mm tt"), // Format as "2:00 PM"
+                                    Price = price.ToString("F2"), // Format as "15.00"
+                                    HallName = reader["HallName"]?.ToString() ?? "" // Include hall name
+                                });
+                            }
+
+                            rptShowtimes.DataSource = showtimes;
+                            rptShowtimes.DataBind();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Sorry, we are unable to load show times right now. Please try again later.";
+                lblError.Visible = true;
+                System.Diagnostics.Debug.WriteLine("Error loading showtimes: " + ex.Message);
+                // Clear showtimes if there's an error
+                ClearShowtimes();
+            }
         }
 
         private void ClearShowtimes()

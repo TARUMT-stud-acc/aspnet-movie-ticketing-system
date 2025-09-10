@@ -51,12 +51,7 @@ namespace MovieTicketingSystem
             // Navigate to booking page
             Response.Redirect("~/MovieList.aspx");
         }
-
-        protected void ViewDetails_Click(object sender, EventArgs e)
-        {
-            // Navigate to movie details page
-            Response.Redirect("~/MovieDetails.aspx");
-        }
+ 
 
         protected void NotifyMe_Click(object sender, EventArgs e)
         {

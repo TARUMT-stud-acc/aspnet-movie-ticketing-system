@@ -20,7 +20,6 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            padding: 20px;
         }
 
         .login-title {
@@ -31,6 +30,7 @@
             margin-bottom: 25px;
             letter-spacing: 1.5px;
             text-transform: uppercase;
+            padding-top:40px;
         }
 
         .login-container {
@@ -115,6 +115,26 @@
             margin-top: 4px;
             display: block;
             font-weight: 500;
+        }
+
+        /* Styling for authentication error messages */
+        .error-message {
+            color: #dc143c;
+            background-color: rgba(220, 20, 60, 0.1);
+            border: 1px solid rgba(220, 20, 60, 0.3);
+            border-radius: var(--border-radius);
+            padding: 12px 16px;
+            margin: 15px 0;
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .btn-login {
@@ -232,8 +252,20 @@
             font-weight: bold;
             margin-left: 5px;
         }
+
+        /* Admin form specific styling */
+        .admin-form-note {
+            background-color: rgba(255, 234, 167, 0.1);
+            border-left: 4px solid #ffeaa7;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
     </style>
 </asp:Content>
+
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server"></asp:ScriptManager>
     <h2 class="login-title">LOG IN</h2>
@@ -242,6 +274,12 @@
             <h1>WELCOME TO CINEMAHUB</h1>
             <p>Ready for movie night? Log in to grab your seats!</p>
         </div>
+
+        <!-- General error message label -->
+        <asp:Label ID="lblGeneralError" runat="server" 
+                   CssClass="error-message" 
+                   Visible="false">
+        </asp:Label>
 
         <asp:UpdatePanel ID="UpdatePanel1" runat="server">
             <contenttemplate>
@@ -259,6 +297,12 @@
                 </div>
 
                 <asp:Panel ID="pnlCustomerFields" runat="server" Visible="true">
+                    <!-- Customer login error message -->
+                    <asp:Label ID="lblCustomerError" runat="server" 
+                               CssClass="error-message" 
+                               Visible="false">
+                    </asp:Label>
+
                     <div class="form-group">
                         <label for="<%= txtEmail.ClientID %>" id="lblEmail">Email Address <span style="color: var(--primary-red);">*</span></label>
                          <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"
@@ -294,21 +338,31 @@
                 </asp:Panel>
 
                 <asp:Panel ID="pnlAdminFields" runat="server" Visible="false">
+                    <div class="admin-form-note">
+                        <strong>Admin Access Only:</strong> Use your administrative credentials to access the management dashboard.
+                    </div>
+                    
+                    <!-- Admin login error message -->
+                    <asp:Label ID="lblAdminError" runat="server" 
+                               CssClass="error-message" 
+                               Visible="false">
+                    </asp:Label>
+                    
                     <div class="form-group">
-                        <label for="<%= txtAdminID.ClientID %>" id="lblAdminID">Admin ID <span style="color: var(--primary-red);">*</span></label>
-                        <asp:TextBox ID="txtAdminID" runat="server" CssClass="form-control"
-                            placeholder="Enter your Admin ID">
+                        <label for="<%= txtAdminEmail.ClientID %>" id="lblAdminEmail">Admin Email <span style="color: var(--primary-red);">*</span></label>
+                        <asp:TextBox ID="txtAdminEmail" runat="server" CssClass="form-control"
+                            TextMode="Email" placeholder="Enter your admin email address">
                         </asp:TextBox>
-                        <asp:RequiredFieldValidator ID="rfvAdminID" runat="server"
-                            ControlToValidate="txtAdminID"
-                            ErrorMessage="Admin ID field cannot be empty"
+                        <asp:RequiredFieldValidator ID="rfvAdminEmail" runat="server"
+                            ControlToValidate="txtAdminEmail"
+                            ErrorMessage="Admin email field cannot be empty"
                             CssClass="validation-message"
                             Display="Dynamic"
                             ValidationGroup="AdminLogin" />
-                        <asp:RegularExpressionValidator ID="revAdminID" runat="server"
-                            ControlToValidate="txtAdminID"
-                            ErrorMessage="Invalid Admin ID format"
-                            ValidationExpression="^Admin\d{3}$"
+                        <asp:RegularExpressionValidator ID="revAdminEmail" runat="server"
+                            ControlToValidate="txtAdminEmail"
+                            ErrorMessage="Please enter a valid email address"
+                            ValidationExpression="^[^\s@]+@[^\s@]+\.[^\s@]+$"
                             CssClass="validation-message"
                             Display="Dynamic"
                             ValidationGroup="AdminLogin" />
@@ -338,9 +392,12 @@
             </triggers>
         </asp:UpdatePanel>
 
-        <div class="form-links">
-            <p><a href="forgotPw.aspx">Forgot password?</a></p>
-            <p>Don't have an account? <a href="register.aspx">Register</a></p>
-        </div>
+        <!-- Only show customer links when customer is selected -->
+        <asp:Panel ID="pnlCustomerLinks" runat="server">
+            <div class="form-links">
+                <p><a href="forgotPw.aspx">Forgot password?</a></p>
+                <p>Don't have an account? <a href="register.aspx">Register</a></p>
+            </div>
+        </asp:Panel>
     </div>
 </asp:Content>

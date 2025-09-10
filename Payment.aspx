@@ -4,12 +4,13 @@
     <link href="/Styles/Payment.css" rel="stylesheet" type="text/css" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+     <asp:Label ID="lblError" runat="server" ForeColor="Red" Visible="false"></asp:Label>
     <div id="divMainContent" runat="server" class="container">
     <div class="header">
         <h1 style="color: var(--text-color);">Complete Your Payment</h1>
         <div class="countdown" style="color: var(--primary-red);">
             Time Remaining:
-            <asp:Label ID="lblCountdown" runat="server" Text="05:00" style="color: var(--primary-red);"></asp:Label>
+            <asp:Label ID="lblCountdown" runat="server" Text="00:00" style="color: var(--primary-red);"></asp:Label>
         </div>
         <asp:Button ID="btnTimeoutHidden" runat="server"
     OnClick="BtnTimeoutHidden_Click"
@@ -98,12 +99,6 @@
                     <span style="color: var(--text-color);"><strong>Subtotal:</strong></span>
                     <span style="color: var(--text-color);"><strong>RM
                         <asp:Label ID="lblSubtotal" runat="server" style="color: var(--text-color);"></asp:Label></strong></span>
-                </div>
-
-                <div id="divDiscount" runat="server" visible="false" class="detail-row" style="color: #28a745;">
-                    <span style="color: var(--text-color);">Discount (<asp:Label ID="lblVoucherCode" runat="server" style="color: var(--text-color);"></asp:Label>):</span>
-                    <span style="color: var(--text-color);">-RM
-                        <asp:Label ID="lblDiscountAmount" runat="server" style="color: var(--text-color);"></asp:Label></span>
                 </div>
 
                 <div class="detail-row total">

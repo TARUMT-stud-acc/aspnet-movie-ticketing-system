@@ -277,9 +277,9 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="../TicketHistory.aspx" class="nav-link" id="ticketsLink" runat="server">
-                            <i class="fas fa-ticket-alt"></i>
-                            <span>Ticket History</span>
+                        <a href="../SeatManagement.aspx" class="nav-link" id="seatManagementLink" runat="server">
+                            <i class="fas fa-couch"></i>
+                            <span>Seat Management</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -288,6 +288,13 @@
                             <span>Hall Management</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="../TicketHistory.aspx" class="nav-link" id="ticketsLink" runat="server">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span>Ticket History</span>
+                        </a>
+                    </li>
+
                 </ul>
 
                 <div class="admin-logout">
@@ -322,8 +329,9 @@
                 const links = {
                     'Dashboard.aspx': 'dashboardLink',
                     'MovieManagement.aspx': 'movieManagementLink',
-                    'TicketHistory.aspx': 'ticketsLink',
-                    'Hall.aspx': 'hallLink'
+                    'SeatManagement.aspx': 'seatManagementLink',
+                    'Hall.aspx': 'hallLink',
+                    'TicketHistory.aspx': 'ticketsLink'
                 };
                 // Remove active class from all links first
                 document.querySelectorAll('.nav-link').forEach(link => {

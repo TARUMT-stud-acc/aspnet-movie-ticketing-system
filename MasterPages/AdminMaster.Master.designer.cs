@@ -51,13 +51,13 @@ namespace MovieTicketingSystem
         protected global::System.Web.UI.HtmlControls.HtmlAnchor movieManagementLink;
 
         /// <summary>
-        /// ticketsLink control.
+        /// seatManagementLink control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor ticketsLink;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor seatManagementLink;
 
         /// <summary>
         /// hallLink control.
@@ -67,6 +67,15 @@ namespace MovieTicketingSystem
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlAnchor hallLink;
+
+        /// <summary>
+        /// ticketsLink control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor ticketsLink;
 
         /// <summary>
         /// btnLogout control.
