@@ -350,6 +350,27 @@ namespace MovieTicketingSystem
             return "Just now";
         }
 
+        // Date formatter for comments (matching Forum)
+        public string FormatDate(object date)
+        {
+            if (date == null || date == DBNull.Value)
+                return "";
+
+            DateTime dt = Convert.ToDateTime(date);
+            TimeSpan timeDiff = DateTime.Now - dt;
+
+            if (timeDiff.TotalMinutes < 1)
+                return "Just now";
+            else if (timeDiff.TotalMinutes < 60)
+                return $"{(int)timeDiff.TotalMinutes}m ago";
+            else if (timeDiff.TotalHours < 24)
+                return $"{(int)timeDiff.TotalHours}h ago";
+            else if (timeDiff.TotalDays < 7)
+                return $"{(int)timeDiff.TotalDays}d ago";
+            else
+                return dt.ToString("MMM dd, yyyy");
+        }
+
         // Helper: split multiple image paths into a list, resolving urls
         public List<string> GetPostImages(object imagePathObj)
         {
