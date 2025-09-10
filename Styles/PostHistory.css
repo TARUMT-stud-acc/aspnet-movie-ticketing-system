@@ -731,7 +731,7 @@
 .form-input, .form-textarea, .form-select {
     width: 100%;
     padding: 10px 12px;
-    border: 2px solid #e9ecef;
+    border: 1px solid #6c757d; /* grey */
     border-radius: 6px;
     font-size: 1rem;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -739,8 +739,8 @@
 
 .form-input:focus, .form-textarea:focus, .form-select:focus {
     outline: none;
-    border-color: var(--primary-accent);
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    border-color: #adb5bd; /* lighter grey */
+    box-shadow: 0 0 0 3px rgba(173, 181, 189, 0.2);
 }
 
 /* Image preview functionality */

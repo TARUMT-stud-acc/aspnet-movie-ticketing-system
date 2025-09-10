@@ -20,10 +20,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.addEventListener('click', function(e) {
-        const img = e.target.closest('img.post-image-display');
+        const img = e.target.closest('img.post-image-display, .post-image-container img, .post-image img');
         if (img) {
             const big = overlay.querySelector('img');
-            big.src = img.src;
+            // Normalize path: ensure leading slash works as is
+            big.src = img.getAttribute('src');
             overlay.style.display = 'flex';
         }
     });
