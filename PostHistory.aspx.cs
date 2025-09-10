@@ -384,6 +384,13 @@ namespace MovieTicketingSystem
                 return;
             }
 
+            // Debug: Always log page load
+            System.Diagnostics.Debug.WriteLine($"Page_Load called - IsPostBack: {IsPostBack}");
+            if (IsPostBack)
+            {
+                System.Diagnostics.Debug.WriteLine($"Form keys: {string.Join(", ", Request.Form.AllKeys)}");
+            }
+
             // Handle post operations
             if (IsPostBack)
             {

@@ -1,7 +1,10 @@
 // Post History JavaScript Enhancements
 // This file provides client-side functionality for the post history page
 
+console.log('PostHistory.js loaded successfully');
+
 document.addEventListener('DOMContentLoaded', function () {
+    console.log('DOM Content Loaded - initializing PostHistory');
     // Initialize post history functionality
     initializePostHistory();
 });
@@ -433,9 +436,9 @@ function deletePost() {
     form.submit();
 }
 
-// Test functions
-function testEditOperation() {
-    console.log('Testing edit operation...');
+// Test functions - Make sure they're globally accessible
+window.testEditOperation = function() {
+    console.log('testEditOperation called - Testing edit operation...');
     // Find first post card
     const firstPost = document.querySelector('.post-card');
     if (firstPost) {
@@ -468,10 +471,10 @@ function testEditOperation() {
     } else {
         console.log('No posts found to test with');
     }
-}
+};
 
-function testDeleteOperation() {
-    console.log('Testing delete operation...');
+window.testDeleteOperation = function() {
+    console.log('testDeleteOperation called - Testing delete operation...');
     // Find first post card
     const firstPost = document.querySelector('.post-card');
     if (firstPost) {
@@ -494,7 +497,7 @@ function testDeleteOperation() {
     } else {
         console.log('No posts found to test with');
     }
-}
+};
 
 // Utility functions
 function showNotification(message, type = 'info') {
@@ -540,65 +543,3 @@ function showNotification(message, type = 'info') {
         }, 300);
     }, 3000);
 }
-
-// Add CSS animations
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-    
-    @keyframes slideOut {
-        from {
-            transform: translateX(0);
-            opacity: 1;
-        }
-        to {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-    }
-    
-    .loading-spinner {
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: white;
-        animation: spin 1s ease-in-out infinite;
-        margin-right: 8px;
-    }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-    
-    .posts-list {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-    
-    .posts-list .post-card {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
-    
-    .posts-list .post-content {
-        flex: 1;
-    }
-    
-    .posts-list .post-stats {
-        flex-shrink: 0;
-    }
-`;
-document.head.appendChild(style); 
