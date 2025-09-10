@@ -580,9 +580,13 @@ namespace MovieTicketingSystem
                                 {
                                     getCmd.Parameters.AddWithValue("@PostID", postId);
                                     var current = Convert.ToString(getCmd.ExecuteScalar());
-                                    string combined = string.IsNullOrWhiteSpace(current)
-                                        ? string.Join("|", newPaths)
-                                        : current + "|" + string.Join("|", newPaths);
+                                    // Normalize to semicolon-separated paths for forum compatibility
+                                    var existingList = string.IsNullOrWhiteSpace(current)
+                                        ? new List<string>()
+                                        : current.Split(new[] { ',', '|', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                            .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+                                    existingList.AddRange(newPaths.Select(p => p.Trim()));
+                                    string combined = string.Join(";", existingList);
                                     string updQ = "UPDATE Posts SET ImagePath = @ImagePath WHERE PostID = @PostID";
                                     using (SqlCommand updCmd = new SqlCommand(updQ, conn))
                                     {
@@ -744,7 +748,7 @@ namespace MovieTicketingSystem
                         var deleteKeys = new HashSet<string>(toDelete.Select(fileKey), StringComparer.OrdinalIgnoreCase);
                         var kept = currentList.Where(p => !deleteKeys.Contains(fileKey(p))).ToList();
 
-                        string newValue = kept.Count == 0 ? null : string.Join("|", kept);
+                        string newValue = kept.Count == 0 ? null : string.Join(";", kept);
 
                         string updateQuery = newValue == null
                             ? "UPDATE Posts SET ImagePath = NULL WHERE PostID = @PostID"
