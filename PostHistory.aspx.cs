@@ -407,6 +407,34 @@ namespace MovieTicketingSystem
         }
         #endregion
 
+        // Comments for Post History - reuse Forum logic but simplified
+        public System.Data.DataTable GetPostComments(object postID)
+        {
+            var dt = new System.Data.DataTable();
+            try
+            {
+                int pid;
+                if (postID == null || !int.TryParse(Convert.ToString(postID), out pid)) return dt;
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        SELECT c.CommentID, c.Content, c.CommentDate as CreatedDate, u.UserName as AuthorName
+                        FROM ForumComments c INNER JOIN Users u ON c.UserID = u.UserID
+                        WHERE c.PostID = @PostID AND (c.IsDeleted = 0 OR c.IsDeleted IS NULL) AND c.ParentCommentID IS NULL
+                        ORDER BY c.CommentDate ASC";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PostID", pid);
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    adapter.Fill(dt);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetPostComments error: {ex.Message}");
+            }
+            return dt;
+        }
+
         #region Post Management Operations
         protected void Page_Load(object sender, EventArgs e)
         {

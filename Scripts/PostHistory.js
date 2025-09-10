@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', function () {
     console.log('DOM Content Loaded - initializing PostHistory');
     // Initialize post history functionality
     initializePostHistory();
+    // Default to list view
+    toggleView('list');
 
     // Simple lightbox overlay for enlarging images
     // Create once after DOM ready
@@ -295,6 +297,15 @@ function setupViewToggle() {
             e.preventDefault();
             const view = e.target.getAttribute('data-view');
             toggleView(view);
+        }
+        if (e.target.closest && e.target.closest('a.comment-toggle')) {
+            e.preventDefault();
+            const a = e.target.closest('a.comment-toggle');
+            const postId = a.getAttribute('data-post-id');
+            const panel = document.getElementById('comments-' + postId);
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' || panel.style.display === '' ? 'block' : 'none';
+            }
         }
     });
 }

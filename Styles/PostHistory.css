@@ -260,6 +260,35 @@
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
     gap: 25px;
 }
+/* List view adjustments */
+.posts-list {
+    display: block;
+}
+
+.posts-list .post-card {
+    margin: 12px 0; /* adjusted margin for list view */
+}
+
+.comment-item {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin: 8px 0;
+    background: rgba(255,255,255,0.02);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.comment-text {
+    color: var(--text-color);
+    line-height: 1.5;
+}
 .post-image-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
