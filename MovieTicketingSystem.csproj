@@ -122,6 +122,7 @@
     <Content Include="SeatManagement.aspx" />
     <Content Include="SeatSelection.aspx" />
     <Content Include="Styles\BookingHistory.css" />
+    <Content Include="Styles\ErrorPages.css" />
     <Content Include="Styles\Forum.css" />
     <Content Include="Styles\Home.css" />
     <Content Include="Styles\Payment.css" />
