@@ -59,6 +59,8 @@ namespace MovieTicketingSystem
                     adapter.Fill(dt);
 
                     userPosts = new List<UserPost>();
+                    System.Diagnostics.Debug.WriteLine($"Found {dt.Rows.Count} posts for user {currentUserID}");
+                    
                     foreach (DataRow row in dt.Rows)
                     {
                         var post = new UserPost
@@ -74,6 +76,7 @@ namespace MovieTicketingSystem
                             Hashtags = GetPostHashtags(Convert.ToInt32(row["PostID"]))
                         };
                         userPosts.Add(post);
+                        System.Diagnostics.Debug.WriteLine($"Added post: {post.Title}");
                     }
                 }
             }
@@ -178,10 +181,11 @@ namespace MovieTicketingSystem
 
         private void UpdateStatsDisplay(int totalPosts, int totalLikes, int totalComments, int activePosts)
         {
-            // Update the stats section with real data
-            // This will be handled by the JavaScript or we can use server controls
-            Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateStats", 
-                $"updateStats({totalPosts}, {totalLikes}, {totalComments}, {activePosts});", true);
+            // Update the stats section with real data using server controls
+            this.totalPosts.InnerText = totalPosts.ToString();
+            this.totalLikes.InnerText = totalLikes.ToString();
+            this.totalComments.InnerText = totalComments.ToString();
+            this.activePosts.InnerText = activePosts.ToString();
         }
 
         private void BindPostsToUI()
@@ -189,15 +193,19 @@ namespace MovieTicketingSystem
             if (userPosts == null || userPosts.Count == 0)
             {
                 // Show no posts message
+                PostsRepeater.Visible = false;
                 Page.ClientScript.RegisterStartupScript(this.GetType(), "ShowNoPosts", 
                     "showNoPostsMessage();", true);
                 return;
             }
 
-            // Generate HTML for posts dynamically
-            string postsHtml = GeneratePostsHTML();
-            Page.ClientScript.RegisterStartupScript(this.GetType(), "LoadPosts", 
-                $"loadPostsFromServer('{postsHtml.Replace("'", "\\'")}');", true);
+            // Bind data to repeater
+            PostsRepeater.DataSource = userPosts;
+            PostsRepeater.DataBind();
+            PostsRepeater.Visible = true;
+            
+            // Debug: Log the number of posts
+            System.Diagnostics.Debug.WriteLine($"Bound {userPosts.Count} posts to repeater");
         }
 
         public void RefreshData()
@@ -246,7 +254,17 @@ namespace MovieTicketingSystem
                     }
                     userReader.Close();
                     
-                    return $"Database connection successful! User: {userName} ({userEmail}), Posts: {postCount}";
+                    // Test total posts in database
+                    string totalPostsQuery = "SELECT COUNT(*) FROM Posts";
+                    SqlCommand totalPostsCmd = new SqlCommand(totalPostsQuery, conn);
+                    int totalPostsInDB = Convert.ToInt32(totalPostsCmd.ExecuteScalar());
+                    
+                    // Test all users
+                    string allUsersQuery = "SELECT COUNT(*) FROM Users";
+                    SqlCommand allUsersCmd = new SqlCommand(allUsersQuery, conn);
+                    int totalUsers = Convert.ToInt32(allUsersCmd.ExecuteScalar());
+                    
+                    return $"Database connection successful! User: {userName} ({userEmail}), User Posts: {postCount}, Total Posts in DB: {totalPostsInDB}, Total Users: {totalUsers}";
                 }
             }
             catch (Exception ex)
@@ -319,6 +337,24 @@ namespace MovieTicketingSystem
                 return $"{(int)timeSpan.TotalMinutes} minute{((int)timeSpan.TotalMinutes > 1 ? "s" : "")} ago";
             else
                 return "Just now";
+        }
+
+        // Helper method for the ASPX template
+        public string GetTimeAgo(object dateObj)
+        {
+            if (dateObj == null) return "Unknown";
+            return GetTimeAgo(Convert.ToDateTime(dateObj));
+        }
+
+        // Helper method for the ASPX template
+        public string GetHashtagsHTML(object hashtagsObj)
+        {
+            if (hashtagsObj == null) return "";
+            
+            List<string> hashtags = hashtagsObj as List<string>;
+            if (hashtags == null || hashtags.Count == 0) return "";
+            
+            return string.Join("", hashtags.Select(tag => $"<span class=\"hashtag\">#{tag}</span>"));
         }
 
         #region Test and Debug Operations
@@ -474,7 +510,7 @@ namespace MovieTicketingSystem
                     // Add new hashtags
                     if (!string.IsNullOrEmpty(hashtags))
                     {
-                        string[] tagArray = hashtags.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                        string[] tagArray = hashtags.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                         foreach (string tag in tagArray)
                         {
                             string cleanTag = tag.Trim().Replace("#", "");
