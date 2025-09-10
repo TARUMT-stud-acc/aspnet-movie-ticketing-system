@@ -784,7 +784,6 @@ namespace MovieTicketingSystem
         protected void ClearFilterButton_Click(object sender, EventArgs e)
         {
             // Reset filter controls
-            FilterStatus.SelectedIndex = 0;
             FilterSort.SelectedIndex = 0;
             SearchTextBox.Text = "";
             
@@ -796,10 +795,9 @@ namespace MovieTicketingSystem
         private void ApplyFiltersAndRefresh()
         {
             string searchTerm = SearchTextBox.Text.Trim().ToLower();
-            string status = FilterStatus.SelectedValue;
             string sortBy = FilterSort.SelectedValue;
             
-            var filteredPosts = ApplySearchAndFilter(searchTerm, status, sortBy);
+            var filteredPosts = ApplySearchAndFilter(searchTerm, sortBy);
             
             // Update the userPosts with filtered results
             userPosts = filteredPosts;
@@ -808,7 +806,7 @@ namespace MovieTicketingSystem
             BindPostsToUI();
         }
 
-        private List<UserPost> ApplySearchAndFilter(string searchTerm, string status, string sortBy)
+        private List<UserPost> ApplySearchAndFilter(string searchTerm, string sortBy)
         {
             if (userPosts == null)
             {
@@ -825,12 +823,6 @@ namespace MovieTicketingSystem
                     post.Content.ToLower().Contains(searchTerm) ||
                     post.Hashtags.Any(tag => tag.ToLower().Contains(searchTerm))
                 ).ToList();
-            }
-
-            // Apply status filter
-            if (!string.IsNullOrEmpty(status))
-            {
-                posts = posts.Where(post => post.Status.ToLower() == status.ToLower()).ToList();
             }
 
             // Apply sorting
