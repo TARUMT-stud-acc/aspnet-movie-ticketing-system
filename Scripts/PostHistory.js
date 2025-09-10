@@ -336,6 +336,8 @@ function savePostEdit() {
     const hashtags = document.getElementById('editHashtags').value.trim();
     const status = document.getElementById('editStatus').value;
 
+    console.log('Saving post edit:', { postId, title, content, hashtags, status });
+
     // Validation
     if (!title || !content) {
         showNotification('Please fill in all required fields.', 'error');
@@ -362,8 +364,10 @@ function savePostEdit() {
         input.name = name;
         input.value = value;
         form.appendChild(input);
+        console.log('Added field:', name, '=', value);
     }
 
+    console.log('Submitting form...');
     // Add to page and submit
     document.body.appendChild(form);
     form.submit();
@@ -408,6 +412,8 @@ function setupImagePreview() {
 
 function deletePost() {
     const postId = document.getElementById('deleteModal').getAttribute('data-delete-post-id');
+    
+    console.log('Deleting post:', postId);
 
     // Create hidden form and submit
     const form = document.createElement('form');
@@ -421,9 +427,73 @@ function deletePost() {
     input.value = postId;
     form.appendChild(input);
 
+    console.log('Submitting delete form...');
     // Add to page and submit
     document.body.appendChild(form);
     form.submit();
+}
+
+// Test functions
+function testEditOperation() {
+    console.log('Testing edit operation...');
+    // Find first post card
+    const firstPost = document.querySelector('.post-card');
+    if (firstPost) {
+        const postId = firstPost.getAttribute('data-post-id');
+        console.log('Found post ID:', postId);
+        
+        // Simulate edit form submission
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href;
+        
+        const fields = {
+            'editPostId': postId,
+            'editTitle': 'Test Title Updated',
+            'editContent': 'Test content updated for testing',
+            'editHashtags': 'test updated',
+            'editStatus': 'published'
+        };
+        
+        for (const [name, value] of Object.entries(fields)) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            form.appendChild(input);
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+    } else {
+        console.log('No posts found to test with');
+    }
+}
+
+function testDeleteOperation() {
+    console.log('Testing delete operation...');
+    // Find first post card
+    const firstPost = document.querySelector('.post-card');
+    if (firstPost) {
+        const postId = firstPost.getAttribute('data-post-id');
+        console.log('Found post ID for deletion:', postId);
+        
+        // Simulate delete form submission
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href;
+        
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'deletePostId';
+        input.value = postId;
+        form.appendChild(input);
+        
+        document.body.appendChild(form);
+        form.submit();
+    } else {
+        console.log('No posts found to test with');
+    }
 }
 
 // Utility functions

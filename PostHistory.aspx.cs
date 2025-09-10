@@ -13,26 +13,6 @@ namespace MovieTicketingSystem
         private string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
         private List<UserPost> userPosts;
 
-        protected void Page_Load(object sender, EventArgs e)
-        {
-            // Check if user is logged in
-            if (!SessionManager.IsLoggedIn)
-            {
-                Response.Redirect("~/Login.aspx");
-                return;
-            }
-
-            if (!IsPostBack)
-            {
-                LoadUserPostsFromDatabase();
-                LoadUserStatistics();
-                BindPostsToUI();
-                
-                // Debug: Add a simple message to verify page is working
-                Page.ClientScript.RegisterStartupScript(this.GetType(), "DebugMessage", 
-                    "console.log('PostHistory page loaded successfully');", true);
-            }
-        }
 
         private void LoadUserPostsFromDatabase()
         {
@@ -395,63 +375,105 @@ namespace MovieTicketingSystem
         #endregion
 
         #region Post Management Operations
-        protected void UpdatePost_Click(object sender, EventArgs e)
+        protected void Page_Load(object sender, EventArgs e)
         {
-            try
+            // Check if user is logged in
+            if (!SessionManager.IsLoggedIn)
             {
-                int postId = Convert.ToInt32(Request.Form["editPostId"]);
-                string title = Request.Form["editTitle"];
-                string content = Request.Form["editContent"];
-                string hashtags = Request.Form["editHashtags"];
-                string status = Request.Form["editStatus"];
-
-                if (UpdatePostInDatabase(postId, title, content, hashtags, status))
-                {
-                    // Reload data and refresh the page
-                    LoadUserPostsFromDatabase();
-                    BindPostsToUI();
-                    Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateSuccess", 
-                        "showNotification('Post updated successfully!', 'success');", true);
-                }
-                else
-                {
-                    Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateError", 
-                        "showNotification('Error updating post', 'error');", true);
-                }
+                Response.Redirect("~/Login.aspx");
+                return;
             }
-            catch (Exception ex)
+
+            // Handle post operations
+            if (IsPostBack)
             {
-                System.Diagnostics.Debug.WriteLine($"Error updating post: {ex.Message}");
-                Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateError", 
-                    "showNotification('Error updating post: " + ex.Message + "', 'error');", true);
+                HandlePostOperations();
+            }
+            else
+            {
+                LoadUserPostsFromDatabase();
+                LoadUserStatistics();
+                BindPostsToUI();
+                
+                // Debug: Add a simple message to verify page is working
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "DebugMessage", 
+                    "console.log('PostHistory page loaded successfully');", true);
             }
         }
 
-        protected void DeletePost_Click(object sender, EventArgs e)
+        private void HandlePostOperations()
         {
             try
             {
-                int postId = Convert.ToInt32(Request.Form["deletePostId"]);
-
-                if (DeletePostFromDatabase(postId))
+                System.Diagnostics.Debug.WriteLine("HandlePostOperations called");
+                System.Diagnostics.Debug.WriteLine($"Form keys: {string.Join(", ", Request.Form.AllKeys)}");
+                
+                // Check for update operation
+                if (!string.IsNullOrEmpty(Request.Form["editPostId"]))
                 {
-                    // Reload data and refresh the page
-                    LoadUserPostsFromDatabase();
-                    BindPostsToUI();
-                    Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteSuccess", 
-                        "showNotification('Post deleted successfully!', 'success');", true);
+                    System.Diagnostics.Debug.WriteLine("Processing edit operation");
+                    int postId = Convert.ToInt32(Request.Form["editPostId"]);
+                    string title = Request.Form["editTitle"];
+                    string content = Request.Form["editContent"];
+                    string hashtags = Request.Form["editHashtags"];
+                    string status = Request.Form["editStatus"];
+
+                    System.Diagnostics.Debug.WriteLine($"Edit data: PostID={postId}, Title={title}, Content={content}, Hashtags={hashtags}, Status={status}");
+
+                    if (UpdatePostInDatabase(postId, title, content, hashtags, status))
+                    {
+                        System.Diagnostics.Debug.WriteLine("Post updated successfully");
+                        // Reload data
+                        LoadUserPostsFromDatabase();
+                        BindPostsToUI();
+                        Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateSuccess", 
+                            "showNotification('Post updated successfully!', 'success');", true);
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine("Failed to update post");
+                        Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateError", 
+                            "showNotification('Error updating post', 'error');", true);
+                    }
+                }
+                // Check for delete operation
+                else if (!string.IsNullOrEmpty(Request.Form["deletePostId"]))
+                {
+                    System.Diagnostics.Debug.WriteLine("Processing delete operation");
+                    int postId = Convert.ToInt32(Request.Form["deletePostId"]);
+                    System.Diagnostics.Debug.WriteLine($"Delete PostID: {postId}");
+
+                    if (DeletePostFromDatabase(postId))
+                    {
+                        System.Diagnostics.Debug.WriteLine("Post deleted successfully");
+                        // Reload data
+                        LoadUserPostsFromDatabase();
+                        BindPostsToUI();
+                        Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteSuccess", 
+                            "showNotification('Post deleted successfully!', 'success');", true);
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine("Failed to delete post");
+                        Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteError", 
+                            "showNotification('Error deleting post', 'error');", true);
+                    }
                 }
                 else
                 {
-                    Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteError", 
-                        "showNotification('Error deleting post', 'error');", true);
+                    System.Diagnostics.Debug.WriteLine("Regular postback - reloading data");
+                    // Regular postback, reload data
+                    LoadUserPostsFromDatabase();
+                    LoadUserStatistics();
+                    BindPostsToUI();
                 }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error deleting post: {ex.Message}");
-                Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteError", 
-                    "showNotification('Error deleting post: " + ex.Message + "', 'error');", true);
+                System.Diagnostics.Debug.WriteLine($"Error handling post operations: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "OperationError", 
+                    "showNotification('Error: " + ex.Message + "', 'error');", true);
             }
         }
 
