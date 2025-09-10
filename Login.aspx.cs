@@ -33,8 +33,8 @@ namespace MovieTicketingSystem
                 rfvPassword.Enabled = false;
 
                 // Enable admin validators
-                rfvAdminID.Enabled = true;
-                revAdminID.Enabled = true;
+                rfvAdminEmail.Enabled = true;       // Note: using rfvAdminID
+                revAdminEmail.Enabled = true;       // Note: using revAdminID
                 rfvAdminPassword.Enabled = true;
             }
             else
