@@ -69,8 +69,10 @@
                                 <asp:LinkButton ID="HashtagLink" runat="server" 
                                     CssClass="hashtag-link" 
                                     CommandName="FilterByHashtag" 
-                                    CommandArgument='<%# Eval("Hashtag") %>'
-                                    Text='<%# "#" + Eval("Hashtag") + " " + Eval("PostCount") %>' />
+                                    CommandArgument='<%# Eval("Hashtag") %>'>
+                                    <span class="tag-text">#<%# Eval("Hashtag") %></span>
+                                    <span class="hashtag-count"><%# Eval("PostCount") %></span>
+                                </asp:LinkButton>
                             </li>
                         </ItemTemplate>
                     </asp:Repeater>
