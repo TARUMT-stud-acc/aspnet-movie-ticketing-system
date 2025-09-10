@@ -172,6 +172,10 @@
                                         <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
                                     </div>
                                     <div class="comment-text"><%# Eval("Content") %></div>
+                                    <div class="comment-actions">
+                                        <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
+                                        <asp:LinkButton ID="DeleteCommentBtn" runat="server" CommandName="DeleteComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="delete-btn" Visible='<%# CanDeleteComment(Eval("AuthorID")) %>'>Delete</asp:LinkButton>
+                                    </div>
                                 </div>
                             </ItemTemplate>
                         </asp:Repeater>

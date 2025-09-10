@@ -425,23 +425,9 @@ namespace MovieTicketingSystem
             int commentID = Convert.ToInt32(e.CommandArgument);
             switch (e.CommandName)
             {
-                case "ReplyComment":
-                    // Toggle the reply form visibility
-                    object currentVisible = ViewState["VisibleReplyForm"];
-                    if (currentVisible != null && (int)currentVisible == commentID)
-                    {
-                        // Hide the form if it's already visible
-                        ViewState["VisibleReplyForm"] = null;
-                    }
-                    else
-                    {
-                        // Show the form
-                        ViewState["VisibleReplyForm"] = commentID;
-                    }
-                    // Don't call ToggleReplyFormBySource - let ItemDataBound handle it
-                    break;
-                case "SubmitReply":
-                    SubmitReply(commentID, e.Item);
+                case "DeleteComment":
+                    DeleteCommentById(commentID);
+                    LoadPostsFromDatabase();
                     break;
             }
         }
@@ -467,36 +453,7 @@ namespace MovieTicketingSystem
 
         protected void CommentsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
         {
-            if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
-            {
-                HiddenField commentIdHidden = (HiddenField)e.Item.FindControl("CommentIdHidden");
-                Repeater repliesRepeater = (Repeater)e.Item.FindControl("RepliesRepeater");
-                Panel replyFormPanel = (Panel)e.Item.FindControl("ReplyFormPanel");
-                
-                if (commentIdHidden != null && repliesRepeater != null)
-                {
-                    int commentId;
-                    if (int.TryParse(commentIdHidden.Value, out commentId))
-                    {
-                        repliesRepeater.DataSource = GetCommentReplies(commentId);
-                        repliesRepeater.DataBind();
-                    }
-                }
-                
-                // Check if this comment's reply form should be visible
-                if (commentIdHidden != null && replyFormPanel != null)
-                {
-                    int commentId;
-                    if (int.TryParse(commentIdHidden.Value, out commentId))
-                    {
-                        object visibleReplyForm = ViewState["VisibleReplyForm"];
-                        if (visibleReplyForm != null && (int)visibleReplyForm == commentId)
-                        {
-                            replyFormPanel.Visible = true;
-                        }
-                    }
-                }
-            }
+            // Reply UI removed; nothing to bind here anymore
         }
 
         private void TogglePostLike(int postID)
@@ -982,7 +939,7 @@ namespace MovieTicketingSystem
                     // Build the query with the correct column names
                     string query = $@"
                         SELECT c.CommentID, c.Content, c.CommentDate as CreatedDate,
-                               u.{userNameColumn} as AuthorName
+                               u.{userNameColumn} as AuthorName, u.{userIDColumn} as AuthorID
                         FROM ForumComments c
                         INNER JOIN Users u ON c.UserID = u.{userIDColumn}
                         WHERE c.PostID = @PostID AND (c.IsDeleted = 0 OR c.IsDeleted IS NULL) AND c.ParentCommentID IS NULL
