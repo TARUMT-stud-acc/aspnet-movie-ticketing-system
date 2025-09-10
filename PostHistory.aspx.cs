@@ -68,6 +68,7 @@ namespace MovieTicketingSystem
                             ID = Convert.ToInt32(row["PostID"]),
                             Title = row["Title"].ToString(),
                             Content = row["Content"].ToString(),
+                            ImagePath = row["ImagePath"] != DBNull.Value ? row["ImagePath"].ToString() : "",
                             Status = "published", // All posts in database are published
                             CreatedDate = Convert.ToDateTime(row["CreatedDate"]),
                             LikeCount = Convert.ToInt32(row["LikeCount"]),
@@ -371,7 +372,7 @@ namespace MovieTicketingSystem
             if (string.IsNullOrEmpty(imagePath) || imagePath == "null") 
                 return "";
             
-            return $"<div class=\"post-image\"><img src=\"{imagePath}\" alt=\"Post image\" class=\"post-image\" /></div>";
+            return $"<div class=\"post-image-container\"><img src=\"{imagePath}\" alt=\"Post image\" class=\"post-image-display\" /></div>";
         }
 
         #region Test and Debug Operations
@@ -384,31 +385,183 @@ namespace MovieTicketingSystem
         #endregion
 
         #region Post Management Operations
-        protected void EditPost_Click(object sender, EventArgs e)
+        [System.Web.Services.WebMethod]
+        public static string UpdatePost(int postId, string title, string content, string hashtags, string status)
         {
             try
             {
-                // This would be called from AJAX or postback
-                // Implementation for editing posts
-                Response.Write("Edit functionality would be implemented here");
+                // Get current user ID from session
+                if (!SessionManager.IsLoggedIn)
+                {
+                    return "{\"success\": false, \"message\": \"User not logged in\"}";
+                }
+
+                int currentUserID = Convert.ToInt32(SessionManager.UserID);
+                if (currentUserID == 0)
+                {
+                    return "{\"success\": false, \"message\": \"Invalid user session\"}";
+                }
+
+                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
+                
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        UPDATE Posts 
+                        SET Title = @Title, Content = @Content, CreatedDate = GETDATE()
+                        WHERE PostID = @PostID AND AuthorID = @AuthorID";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PostID", postId);
+                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+                    cmd.Parameters.AddWithValue("@Title", title);
+                    cmd.Parameters.AddWithValue("@Content", content);
+
+                    conn.Open();
+                    int rowsAffected = cmd.ExecuteNonQuery();
+                    
+                    if (rowsAffected > 0)
+                    {
+                        // Update hashtags
+                        UpdatePostHashtagsStatic(postId, hashtags, connectionString);
+                        return "{\"success\": true, \"message\": \"Post updated successfully\"}";
+                    }
+                    else
+                    {
+                        return "{\"success\": false, \"message\": \"Post not found or you don't have permission to edit it\"}";
+                    }
+                }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error editing post: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Error updating post: {ex.Message}");
+                return "{\"success\": false, \"message\": \"Error updating post: " + ex.Message + "\"}";
             }
         }
 
-        protected void DeletePost_Click(object sender, EventArgs e)
+        [System.Web.Services.WebMethod]
+        public static string DeletePost(int postId)
         {
             try
             {
-                // This would be called from AJAX or postback
-                // Implementation for deleting posts
-                Response.Write("Delete functionality would be implemented here");
+                // Get current user ID from session
+                if (!SessionManager.IsLoggedIn)
+                {
+                    return "{\"success\": false, \"message\": \"User not logged in\"}";
+                }
+
+                int currentUserID = Convert.ToInt32(SessionManager.UserID);
+                if (currentUserID == 0)
+                {
+                    return "{\"success\": false, \"message\": \"Invalid user session\"}";
+                }
+
+                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
+                
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    // First delete related data
+                    string deleteCommentsQuery = "DELETE FROM ForumComments WHERE PostID = @PostID";
+                    SqlCommand deleteCommentsCmd = new SqlCommand(deleteCommentsQuery, conn);
+                    deleteCommentsCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    string deleteLikesQuery = "DELETE FROM PostLikes WHERE PostID = @PostID";
+                    SqlCommand deleteLikesCmd = new SqlCommand(deleteLikesQuery, conn);
+                    deleteLikesCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    string deleteHashtagsQuery = "DELETE FROM PostHashtags WHERE PostID = @PostID";
+                    SqlCommand deleteHashtagsCmd = new SqlCommand(deleteHashtagsQuery, conn);
+                    deleteHashtagsCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    string deletePostQuery = "DELETE FROM Posts WHERE PostID = @PostID AND AuthorID = @AuthorID";
+                    SqlCommand deletePostCmd = new SqlCommand(deletePostQuery, conn);
+                    deletePostCmd.Parameters.AddWithValue("@PostID", postId);
+                    deletePostCmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+
+                    conn.Open();
+                    using (SqlTransaction transaction = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            deleteCommentsCmd.Transaction = transaction;
+                            deleteLikesCmd.Transaction = transaction;
+                            deleteHashtagsCmd.Transaction = transaction;
+                            deletePostCmd.Transaction = transaction;
+
+                            deleteCommentsCmd.ExecuteNonQuery();
+                            deleteLikesCmd.ExecuteNonQuery();
+                            deleteHashtagsCmd.ExecuteNonQuery();
+                            int rowsAffected = deletePostCmd.ExecuteNonQuery();
+
+                            transaction.Commit();
+                            
+                            if (rowsAffected > 0)
+                            {
+                                return "{\"success\": true, \"message\": \"Post deleted successfully\"}";
+                            }
+                            else
+                            {
+                                return "{\"success\": false, \"message\": \"Post not found or you don't have permission to delete it\"}";
+                            }
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error deleting post: {ex.Message}");
+                return "{\"success\": false, \"message\": \"Error deleting post: " + ex.Message + "\"}";
+            }
+        }
+
+        private static void UpdatePostHashtagsStatic(int postId, string hashtags, string connectionString)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    // First delete existing hashtags for this post
+                    string deleteQuery = "DELETE FROM PostHashtags WHERE PostID = @PostID";
+                    SqlCommand deleteCmd = new SqlCommand(deleteQuery, conn);
+                    deleteCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    conn.Open();
+                    deleteCmd.ExecuteNonQuery();
+
+                    // Add new hashtags
+                    if (!string.IsNullOrEmpty(hashtags))
+                    {
+                        string[] tagArray = hashtags.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        foreach (string tag in tagArray)
+                        {
+                            string cleanTag = tag.Trim().Replace("#", "");
+                            if (!string.IsNullOrEmpty(cleanTag))
+                            {
+                                // Insert or get hashtag ID
+                                string hashtagQuery = @"
+                                    IF NOT EXISTS (SELECT 1 FROM Hashtags WHERE Hashtag = @Hashtag)
+                                        INSERT INTO Hashtags (Hashtag) VALUES (@Hashtag);
+                                    
+                                    INSERT INTO PostHashtags (PostID, HashtagID)
+                                    SELECT @PostID, HashtagID FROM Hashtags WHERE Hashtag = @Hashtag";
+
+                                SqlCommand hashtagCmd = new SqlCommand(hashtagQuery, conn);
+                                hashtagCmd.Parameters.AddWithValue("@PostID", postId);
+                                hashtagCmd.Parameters.AddWithValue("@Hashtag", cleanTag);
+                                hashtagCmd.ExecuteNonQuery();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating post hashtags: {ex.Message}");
             }
         }
 
@@ -648,6 +801,7 @@ namespace MovieTicketingSystem
         public int ID { get; set; }
         public string Title { get; set; }
         public string Content { get; set; }
+        public string ImagePath { get; set; }
         public string Status { get; set; }
         public DateTime CreatedDate { get; set; }
         public int LikeCount { get; set; }

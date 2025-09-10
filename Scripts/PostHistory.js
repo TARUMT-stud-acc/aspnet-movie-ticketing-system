@@ -335,7 +335,6 @@ function savePostEdit() {
     const content = document.getElementById('editContent').value.trim();
     const hashtags = document.getElementById('editHashtags').value.trim();
     const status = document.getElementById('editStatus').value;
-    const imageFile = document.getElementById('editImageUpload').files[0];
 
     // Validation
     if (!title || !content) {
@@ -343,52 +342,66 @@ function savePostEdit() {
         return;
     }
 
-    // Update post card
-    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
-    if (postCard) {
-        postCard.querySelector('h4').textContent = title;
-        postCard.querySelector('p').textContent = content;
-        postCard.setAttribute('data-status', status);
+    // Show loading state
+    const saveBtn = document.getElementById('saveEdit');
+    const originalText = saveBtn.textContent;
+    saveBtn.textContent = 'Saving...';
+    saveBtn.disabled = true;
 
-        // Update hashtags
-        const hashtagsContainer = postCard.querySelector('.post-hashtags');
-        hashtagsContainer.innerHTML = '';
-        hashtags.split(' ').forEach(tag => {
-            if (tag.trim()) {
-                const hashtagSpan = document.createElement('span');
-                hashtagSpan.className = 'hashtag';
-                hashtagSpan.textContent = `#${tag.trim()}`;
-                hashtagsContainer.appendChild(hashtagSpan);
-            }
-        });
+    // Call web method to update post
+    PageMethods.UpdatePost(postId, title, content, hashtags, status, onUpdateSuccess, onUpdateError);
 
-        // Update status badge
-        const statusBadge = postCard.querySelector('.post-status');
-        statusBadge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-        statusBadge.className = `post-status ${status}`;
+    function onUpdateSuccess(result) {
+        try {
+            const response = JSON.parse(result);
+            if (response.success) {
+                // Update post card
+                const postCard = document.querySelector(`[data-post-id="${postId}"]`);
+                if (postCard) {
+                    postCard.querySelector('h4').textContent = title;
+                    postCard.querySelector('p').textContent = content;
+                    postCard.setAttribute('data-status', status);
 
-        // Handle image update
-        if (imageFile) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const imageContainer = postCard.querySelector('.post-image') || createImageContainer(postCard);
-                const img = imageContainer.querySelector('img') || document.createElement('img');
-                img.src = e.target.result;
-                img.alt = title;
-                img.className = 'post-image';
-                if (!imageContainer.querySelector('img')) {
-                    imageContainer.appendChild(img);
+                    // Update hashtags
+                    const hashtagsContainer = postCard.querySelector('.post-hashtags');
+                    hashtagsContainer.innerHTML = '';
+                    hashtags.split(' ').forEach(tag => {
+                        if (tag.trim()) {
+                            const hashtagSpan = document.createElement('span');
+                            hashtagSpan.className = 'hashtag';
+                            hashtagSpan.textContent = `#${tag.trim()}`;
+                            hashtagsContainer.appendChild(hashtagSpan);
+                        }
+                    });
+
+                    // Update status badge
+                    const statusBadge = postCard.querySelector('.post-status');
+                    statusBadge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                    statusBadge.className = `post-status ${status}`;
                 }
-            };
-            reader.readAsDataURL(imageFile);
+
+                // Close modal
+                document.getElementById('editModal').style.display = 'none';
+
+                // Show success notification
+                showNotification('Post updated successfully!', 'success');
+            } else {
+                showNotification(response.message || 'Error updating post', 'error');
+            }
+        } catch (e) {
+            showNotification('Error parsing server response', 'error');
         }
+        
+        // Reset button
+        saveBtn.textContent = originalText;
+        saveBtn.disabled = false;
     }
 
-    // Close modal
-    document.getElementById('editModal').style.display = 'none';
-
-    // Show success notification
-    showNotification('Post updated successfully!', 'success');
+    function onUpdateError(error) {
+        showNotification('Error updating post: ' + error.get_message(), 'error');
+        saveBtn.textContent = originalText;
+        saveBtn.disabled = false;
+    }
 }
 
 function createImageContainer(postCard) {
@@ -432,28 +445,58 @@ function deletePost() {
     const postId = document.getElementById('deleteModal').getAttribute('data-delete-post-id');
     const postCard = document.querySelector(`[data-post-id="${postId}"]`);
 
-    if (postCard) {
-        // Add fade out animation
-        postCard.style.transition = 'all 0.3s ease';
-        postCard.style.opacity = '0';
-        postCard.style.transform = 'scale(0.8)';
+    // Show loading state
+    const deleteBtn = document.getElementById('confirmDelete');
+    const originalText = deleteBtn.textContent;
+    deleteBtn.textContent = 'Deleting...';
+    deleteBtn.disabled = true;
 
-        setTimeout(() => {
-            postCard.remove();
-            
-            // Check if no posts remain
-            const remainingPosts = document.querySelectorAll('.post-card');
-            if (remainingPosts.length === 0) {
-                document.getElementById('noPostsMessage').style.display = 'block';
+    // Call web method to delete post
+    PageMethods.DeletePost(postId, onDeleteSuccess, onDeleteError);
+
+    function onDeleteSuccess(result) {
+        try {
+            const response = JSON.parse(result);
+            if (response.success) {
+                if (postCard) {
+                    // Add fade out animation
+                    postCard.style.transition = 'all 0.3s ease';
+                    postCard.style.opacity = '0';
+                    postCard.style.transform = 'scale(0.8)';
+
+                    setTimeout(() => {
+                        postCard.remove();
+                        
+                        // Check if no posts remain
+                        const remainingPosts = document.querySelectorAll('.post-card');
+                        if (remainingPosts.length === 0) {
+                            document.getElementById('noPostsMessage').style.display = 'block';
+                        }
+                    }, 300);
+                }
+
+                // Close modal
+                document.getElementById('deleteModal').style.display = 'none';
+
+                // Show success notification
+                showNotification('Post deleted successfully!', 'success');
+            } else {
+                showNotification(response.message || 'Error deleting post', 'error');
             }
-        }, 300);
+        } catch (e) {
+            showNotification('Error parsing server response', 'error');
+        }
+        
+        // Reset button
+        deleteBtn.textContent = originalText;
+        deleteBtn.disabled = false;
     }
 
-    // Close modal
-    document.getElementById('deleteModal').style.display = 'none';
-
-    // Show success notification
-    showNotification('Post deleted successfully!', 'success');
+    function onDeleteError(error) {
+        showNotification('Error deleting post: ' + error.get_message(), 'error');
+        deleteBtn.textContent = originalText;
+        deleteBtn.disabled = false;
+    }
 }
 
 // Utility functions
