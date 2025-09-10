@@ -153,6 +153,13 @@
                                 CssClass="comment-btn" 
                                 Text='<%# Eval("CommentCount") + " Comments" %>' />
                         </div>
+                        <div class="stat-item">
+                            <asp:LinkButton ID="DeletePostButton" runat="server"
+                                CommandName="DeletePost"
+                                CommandArgument='<%# Eval("PostID") %>'
+                                CssClass="delete-btn"
+                                Visible='<%# CanEditPost(Eval("AuthorID")) %>'>Delete</asp:LinkButton>
+                        </div>
                     </div>
                     <asp:Panel ID="CommentsPanel" runat="server">
                     <div class="comments-section" style="display:block;">
@@ -165,25 +172,6 @@
                                         <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
                                     </div>
                                     <div class="comment-text"><%# Eval("Content") %></div>
-                                    <div class="comment-actions">
-                                        <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
-                                        <asp:LinkButton ID="ReplyBtn" runat="server" CommandName="ReplyComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-reply-btn" CausesValidation="false" UseSubmitBehavior="true">Reply</asp:LinkButton>
-                                    </div>
-                                    <asp:Panel ID="ReplyFormPanel" runat="server" Visible="true" CssClass="reply-form">
-                                        <asp:TextBox ID="ReplyTextBox" runat="server" CssClass="comment-input" placeholder="Write a reply..." />
-                                        <asp:Button ID="ReplySubmitButton" runat="server" CommandName="SubmitReply" CommandArgument='<%# Eval("CommentID") %>' CssClass="comment-submit" Text="Reply" />
-                                    </asp:Panel>
-                                    <asp:Repeater ID="RepliesRepeater" runat="server">
-                                        <ItemTemplate>
-                                            <div class="comment-item reply" data-comment-id='<%# Eval("CommentID") %>'>
-                                                <div class="comment-header">
-                                                    <span class="comment-author"><%# Eval("AuthorName") %></span>
-                                                    <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
-                                                </div>
-                                                <div class="comment-text"><%# Eval("Content") %></div>
-                                            </div>
-                                        </ItemTemplate>
-                                    </asp:Repeater>
                                 </div>
                             </ItemTemplate>
                         </asp:Repeater>

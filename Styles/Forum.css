@@ -1,4 +1,16 @@
-﻿.post-image{
+﻿.delete-btn {
+    background: rgba(244, 67, 54, 0.15);
+    color: #f44336;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: rgba(244, 67, 54, 0.25);
+}
+.post-image{
 	max-width:100%;
 	border-radius:8px;
 	margin-top:10px;
