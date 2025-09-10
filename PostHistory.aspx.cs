@@ -178,7 +178,6 @@ namespace MovieTicketingSystem
             this.totalPosts.InnerText = totalPosts.ToString();
             this.totalLikes.InnerText = totalLikes.ToString();
             this.totalComments.InnerText = totalComments.ToString();
-            this.activePosts.InnerText = activePosts.ToString();
             
             // Debug output
             System.Diagnostics.Debug.WriteLine($"Updated stats display - Posts: {totalPosts}, Likes: {totalLikes}, Comments: {totalComments}, Active: {activePosts}");
