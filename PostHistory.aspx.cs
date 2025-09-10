@@ -278,7 +278,7 @@ namespace MovieTicketingSystem
             foreach (var post in userPosts)
             {
                 string statusClass = post.Status.ToLower();
-                string timeAgo = GetTimeAgo(post.CreatedDate);
+                string timeAgo = FormatTimeAgo(post.CreatedDate);
                 string hashtagsHtml = string.Join("", post.Hashtags.Select(tag => $"<span class=\"hashtag\">#{tag}</span>"));
 
                 html.Append($@"
@@ -319,11 +319,34 @@ namespace MovieTicketingSystem
 
             return html.ToString();
         }
-        // Helper method for the ASPX template
+        // Helper method for the ASPX template (object-friendly)
         public string GetTimeAgo(object dateObj)
         {
             if (dateObj == null) return "Unknown";
-            return GetTimeAgo(Convert.ToDateTime(dateObj));
+            return FormatTimeAgo(Convert.ToDateTime(dateObj));
+        }
+
+        // Core formatter to avoid recursion/overload issues
+        private string FormatTimeAgo(DateTime date)
+        {
+            TimeSpan timeSpan = DateTime.Now - date;
+
+            if (timeSpan.TotalDays >= 1)
+            {
+                int days = (int)timeSpan.TotalDays;
+                return $"{days} day{(days > 1 ? "s" : "")} ago";
+            }
+            if (timeSpan.TotalHours >= 1)
+            {
+                int hours = (int)timeSpan.TotalHours;
+                return $"{hours} hour{(hours > 1 ? "s" : "")} ago";
+            }
+            if (timeSpan.TotalMinutes >= 1)
+            {
+                int minutes = (int)timeSpan.TotalMinutes;
+                return $"{minutes} minute{(minutes > 1 ? "s" : "")} ago";
+            }
+            return "Just now";
         }
 
         // Helper method for the ASPX template

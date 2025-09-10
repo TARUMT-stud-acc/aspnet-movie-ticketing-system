@@ -1,4 +1,24 @@
 /* Post History Styles - Enhanced Version */
+/* Provide safe defaults for CSS variables so styling doesn't fall back to white */
+:root {
+    --text-color: #eaeaea;
+    --text-muted: #bdbdbd;
+    --text-secondary: #cfcfcf;
+    --card-bg: #1f1f1f;
+    --darker-bg: #151515;
+    --border-color: #2a2a2a;
+    --button-bg: #232323;
+    --button-hover: #2b2b2b;
+    --primary-accent: #ff6b6b;
+    --primary-accent-dark: #e85a5a;
+    --primary-accent-hover: #ff7f7f;
+    --primary-red: #ff6b6b;
+    --primary-mint: #06d6a0;
+    --primary-blue: #3a86ff;
+    --primary-gradient: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+    --input-bg: #0f0f0f;
+    --input-focus: #121212;
+}
 .post-history-container {
     max-width: 1200px;
     margin: 0 auto;
