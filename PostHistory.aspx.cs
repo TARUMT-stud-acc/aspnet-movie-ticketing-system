@@ -142,16 +142,18 @@ namespace MovieTicketingSystem
                     string query = @"
                         SELECT 
                             COUNT(p.PostID) as TotalPosts,
-                            ISNULL(SUM(pl.LikeCount), 0) as TotalLikes,
-                            ISNULL(SUM(pl.CommentCount), 0) as TotalComments,
+                            (SELECT ISNULL(SUM(pl_count), 0) FROM (
+                                SELECT COUNT(*) as pl_count FROM PostLikes pl 
+                                INNER JOIN Posts p2 ON pl.PostID = p2.PostID 
+                                WHERE p2.AuthorID = @AuthorID
+                            ) likes) as TotalLikes,
+                            (SELECT ISNULL(SUM(fc_count), 0) FROM (
+                                SELECT COUNT(*) as fc_count FROM ForumComments fc 
+                                INNER JOIN Posts p3 ON fc.PostID = p3.PostID 
+                                WHERE p3.AuthorID = @AuthorID AND fc.IsDeleted = 0
+                            ) comments) as TotalComments,
                             COUNT(CASE WHEN p.CreatedDate >= DATEADD(day, -30, GETDATE()) THEN 1 END) as ActivePosts
                         FROM Posts p
-                        LEFT JOIN (
-                            SELECT PostID, COUNT(*) as LikeCount FROM PostLikes GROUP BY PostID
-                        ) pl ON p.PostID = pl.PostID
-                        LEFT JOIN (
-                            SELECT PostID, COUNT(*) as CommentCount FROM ForumComments WHERE IsDeleted = 0 GROUP BY PostID
-                        ) fc ON p.PostID = fc.PostID
                         WHERE p.AuthorID = @AuthorID";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -162,13 +164,15 @@ namespace MovieTicketingSystem
                     
                     if (reader.Read())
                     {
+                        int totalPostsCount = Convert.ToInt32(reader["TotalPosts"]);
+                        int totalLikesCount = Convert.ToInt32(reader["TotalLikes"]);
+                        int totalCommentsCount = Convert.ToInt32(reader["TotalComments"]);
+                        int activePostsCount = Convert.ToInt32(reader["ActivePosts"]);
+                        
+                        System.Diagnostics.Debug.WriteLine($"Statistics - Posts: {totalPostsCount}, Likes: {totalLikesCount}, Comments: {totalCommentsCount}, Active: {activePostsCount}");
+                        
                         // Update the stats display
-                        UpdateStatsDisplay(
-                            Convert.ToInt32(reader["TotalPosts"]),
-                            Convert.ToInt32(reader["TotalLikes"]),
-                            Convert.ToInt32(reader["TotalComments"]),
-                            Convert.ToInt32(reader["ActivePosts"])
-                        );
+                        UpdateStatsDisplay(totalPostsCount, totalLikesCount, totalCommentsCount, activePostsCount);
                     }
                     reader.Close();
                 }
@@ -357,6 +361,19 @@ namespace MovieTicketingSystem
             return string.Join("", hashtags.Select(tag => $"<span class=\"hashtag\">#{tag}</span>"));
         }
 
+        // Helper method for the ASPX template
+        public string GetImageHTML(object imagePathObj)
+        {
+            if (imagePathObj == null || string.IsNullOrEmpty(imagePathObj.ToString())) 
+                return "";
+            
+            string imagePath = imagePathObj.ToString();
+            if (string.IsNullOrEmpty(imagePath) || imagePath == "null") 
+                return "";
+            
+            return $"<div class=\"post-image\"><img src=\"{imagePath}\" alt=\"Post image\" class=\"post-image\" /></div>";
+        }
+
         #region Test and Debug Operations
         protected void TestConnectionButton_Click(object sender, EventArgs e)
         {
@@ -543,22 +560,12 @@ namespace MovieTicketingSystem
         #region Search and Filter Functionality
         protected void SearchButton_Click(object sender, EventArgs e)
         {
-            string searchTerm = SearchTextBox.Text.Trim().ToLower();
-            string status = FilterStatus.SelectedValue;
-            string sortBy = FilterSort.SelectedValue;
-            
-            var filteredPosts = ApplySearchAndFilter(searchTerm, status, sortBy);
-            // In a real application, you would update the UI here
+            ApplyFiltersAndRefresh();
         }
 
         protected void FilterButton_Click(object sender, EventArgs e)
         {
-            string searchTerm = SearchTextBox.Text.Trim().ToLower();
-            string status = FilterStatus.SelectedValue;
-            string sortBy = FilterSort.SelectedValue;
-            
-            var filteredPosts = ApplySearchAndFilter(searchTerm, status, sortBy);
-            // In a real application, you would update the UI here
+            ApplyFiltersAndRefresh();
         }
 
         protected void ClearFilterButton_Click(object sender, EventArgs e)
@@ -568,13 +575,34 @@ namespace MovieTicketingSystem
             FilterSort.SelectedIndex = 0;
             SearchTextBox.Text = "";
             
-            // Display all posts
-            // In a real application, you would update the UI here
+            // Reload all posts
+            LoadUserPostsFromDatabase();
+            BindPostsToUI();
+        }
+
+        private void ApplyFiltersAndRefresh()
+        {
+            string searchTerm = SearchTextBox.Text.Trim().ToLower();
+            string status = FilterStatus.SelectedValue;
+            string sortBy = FilterSort.SelectedValue;
+            
+            var filteredPosts = ApplySearchAndFilter(searchTerm, status, sortBy);
+            
+            // Update the userPosts with filtered results
+            userPosts = filteredPosts;
+            
+            // Rebind the data
+            BindPostsToUI();
         }
 
         private List<UserPost> ApplySearchAndFilter(string searchTerm, string status, string sortBy)
         {
-            var posts = userPosts;
+            if (userPosts == null)
+            {
+                LoadUserPostsFromDatabase();
+            }
+            
+            var posts = userPosts ?? new List<UserPost>();
 
             // Apply search filter
             if (!string.IsNullOrEmpty(searchTerm))

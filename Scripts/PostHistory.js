@@ -57,6 +57,9 @@ function initializePostHistory() {
 
     // Modal functionality
     setupModals();
+    
+    // Image preview functionality
+    setupImagePreview();
 }
 
 // Search and filter functionality
@@ -163,11 +166,33 @@ function openEditModal(postId) {
         .join(' ');
     const status = postCard.getAttribute('data-status');
 
+    // Get image data if available
+    const imageElement = postCard.querySelector('.post-image img');
+    const currentImageSrc = imageElement ? imageElement.src : '';
+    const currentImageAlt = imageElement ? imageElement.alt : '';
+
     // Populate modal
     document.getElementById('editTitle').value = title;
     document.getElementById('editContent').value = content;
     document.getElementById('editHashtags').value = hashtags;
     document.getElementById('editStatus').value = status;
+
+    // Handle current image display
+    const currentImageEl = document.getElementById('editCurrentImage');
+    const noImageEl = document.getElementById('editNoImage');
+    
+    if (currentImageSrc && currentImageSrc !== '') {
+        currentImageEl.src = currentImageSrc;
+        currentImageEl.alt = currentImageAlt;
+        currentImageEl.style.display = 'block';
+        noImageEl.style.display = 'none';
+    } else {
+        currentImageEl.style.display = 'none';
+        noImageEl.style.display = 'block';
+    }
+
+    // Clear file input
+    document.getElementById('editImageUpload').value = '';
 
     // Store post ID for save operation
     document.getElementById('editModal').setAttribute('data-edit-post-id', postId);
@@ -310,6 +335,7 @@ function savePostEdit() {
     const content = document.getElementById('editContent').value.trim();
     const hashtags = document.getElementById('editHashtags').value.trim();
     const status = document.getElementById('editStatus').value;
+    const imageFile = document.getElementById('editImageUpload').files[0];
 
     // Validation
     if (!title || !content) {
@@ -340,6 +366,22 @@ function savePostEdit() {
         const statusBadge = postCard.querySelector('.post-status');
         statusBadge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
         statusBadge.className = `post-status ${status}`;
+
+        // Handle image update
+        if (imageFile) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageContainer = postCard.querySelector('.post-image') || createImageContainer(postCard);
+                const img = imageContainer.querySelector('img') || document.createElement('img');
+                img.src = e.target.result;
+                img.alt = title;
+                img.className = 'post-image';
+                if (!imageContainer.querySelector('img')) {
+                    imageContainer.appendChild(img);
+                }
+            };
+            reader.readAsDataURL(imageFile);
+        }
     }
 
     // Close modal
@@ -347,6 +389,43 @@ function savePostEdit() {
 
     // Show success notification
     showNotification('Post updated successfully!', 'success');
+}
+
+function createImageContainer(postCard) {
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'post-image';
+    const contentDiv = postCard.querySelector('.post-content');
+    contentDiv.insertBefore(imageContainer, contentDiv.querySelector('.post-hashtags'));
+    return imageContainer;
+}
+
+// Image preview functionality
+function setupImagePreview() {
+    const imageUpload = document.getElementById('editImageUpload');
+    if (imageUpload) {
+        imageUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Create or update preview
+                    let preview = document.getElementById('imagePreview');
+                    if (!preview) {
+                        preview = document.createElement('div');
+                        preview.id = 'imagePreview';
+                        preview.className = 'image-preview';
+                        imageUpload.parentNode.appendChild(preview);
+                    }
+                    
+                    preview.innerHTML = `
+                        <h4>Preview:</h4>
+                        <img src="${e.target.result}" alt="Preview" />
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
 }
 
 function deletePost() {
