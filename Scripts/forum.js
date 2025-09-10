@@ -30,6 +30,9 @@ function initializeForum() {
 
     // Comment functionality
     setupCommentFunctionality();
+
+    // Image click-to-zoom
+    setupImageZoom();
 }
 
 // File upload functionality
@@ -121,33 +124,23 @@ function setupSearch() {
     // Add loading state to search button
     if (searchBtn) {
         searchBtn.addEventListener('click', function () {
-            this.innerHTML = '<span class="loading-spinner"></span> Searching...';
-            this.disabled = true;
-
-            // Re-enable after a short delay
+            // let ASP.NET server handler run; just add quick UX feedback
             setTimeout(() => {
                 this.innerHTML = 'Search';
                 this.disabled = false;
-            }, 1000);
+            }, 0);
         });
     }
 }
 
 // Filter enhancement
 function setupFilter() {
-    const filterCategory = document.getElementById('FilterCategory');
     const filterSort = document.getElementById('FilterSort');
     const filterBtn = document.getElementById('FilterButton');
     const clearFilterBtn = document.getElementById('ClearFilterButton');
     const searchInput = document.getElementById('SearchTextBox');
 
     // Add visual feedback for filter changes
-    if (filterCategory) {
-        filterCategory.addEventListener('change', function () {
-            highlightActiveFilter();
-        });
-    }
-
     if (filterSort) {
         filterSort.addEventListener('change', function () {
             highlightActiveFilter();
@@ -157,22 +150,18 @@ function setupFilter() {
     // Add loading state to filter button
     if (filterBtn) {
         filterBtn.addEventListener('click', function () {
-            this.innerHTML = '<span class="loading-spinner"></span> Applying...';
-            this.disabled = true;
-
-            // Re-enable after a short delay (simulating processing)
+            // allow server postback to handle filter
             setTimeout(() => {
                 this.innerHTML = 'Apply Filter';
                 this.disabled = false;
-            }, 1000);
+            }, 0);
         });
     }
 
     // Add confirmation for clear filter
     if (clearFilterBtn) {
         clearFilterBtn.addEventListener('click', function (e) {
-            const hasActiveFilter = (filterCategory && filterCategory.selectedIndex > 0) ||
-                (filterSort && filterSort.selectedIndex > 0) ||
+            const hasActiveFilter = (filterSort && filterSort.selectedIndex > 0) ||
                 (searchInput && searchInput.value.trim() !== '');
 
             if (hasActiveFilter) {
@@ -256,32 +245,8 @@ function setupLikeAnimations() {
 function setupCommentToggles() {
     document.addEventListener('click', function (e) {
         if (e.target.classList.contains('comment-btn') || e.target.closest('.comment-btn')) {
-            const commentBtn = e.target.classList.contains('comment-btn') ? e.target : e.target.closest('.comment-btn');
-            const postItem = commentBtn.closest('.post-item');
-            const commentsPanel = postItem.querySelector('.comments-section');
-
-            if (commentsPanel) {
-                // Smooth toggle animation
-                if (commentsPanel.style.display === 'none' || commentsPanel.style.display === '') {
-                    commentsPanel.style.display = 'block';
-                    commentsPanel.style.opacity = '0';
-                    commentsPanel.style.transform = 'translateY(-10px)';
-
-                    setTimeout(() => {
-                        commentsPanel.style.transition = 'all 0.3s ease';
-                        commentsPanel.style.opacity = '1';
-                        commentsPanel.style.transform = 'translateY(0)';
-                    }, 10);
-                } else {
-                    commentsPanel.style.transition = 'all 0.3s ease';
-                    commentsPanel.style.opacity = '0';
-                    commentsPanel.style.transform = 'translateY(-10px)';
-
-                    setTimeout(() => {
-                        commentsPanel.style.display = 'none';
-                    }, 300);
-                }
-            }
+            // Let ASP.NET server postback handle toggling; avoid client-side DOM toggles that fight server rendering
+            return;
         }
     });
 }
@@ -351,13 +316,17 @@ function setupCommentFunctionality() {
     // Comment submission
     document.addEventListener('click', function (e) {
         if (e.target.classList.contains('comment-submit')) {
-            e.preventDefault();
-            const postId = e.target.getAttribute('data-post-id');
-            const commentInput = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
-
-            if (commentInput && commentInput.value.trim()) {
-                addComment(postId, commentInput.value.trim());
-                commentInput.value = '';
+            // If markup provides server CommandName, let ASP.NET handle it.
+            // Only prevent default if using pure client-side attributes.
+            const hasDataPostId = e.target.hasAttribute('data-post-id');
+            if (hasDataPostId) {
+                e.preventDefault();
+                const postId = e.target.getAttribute('data-post-id');
+                const commentInput = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
+                if (commentInput && commentInput.value.trim()) {
+                    addComment(postId, commentInput.value.trim());
+                    commentInput.value = '';
+                }
             }
         }
     });
@@ -380,6 +349,24 @@ function setupCommentFunctionality() {
             if (submitBtn) {
                 submitBtn.click();
             }
+        }
+    });
+}
+
+function setupImageZoom(){
+    document.addEventListener('click', function(e){
+        if (e.target && e.target.classList && e.target.classList.contains('post-image')){
+            const src = e.target.getAttribute('src');
+            if(!src) return;
+            const backdrop = document.createElement('div');
+            backdrop.className = 'image-modal-backdrop';
+            const img = document.createElement('img');
+            img.src = src;
+            backdrop.appendChild(img);
+            backdrop.addEventListener('click', function(){
+                if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+            });
+            document.body.appendChild(backdrop);
         }
     });
 }
@@ -593,9 +580,107 @@ document.addEventListener('DOMContentLoaded', function () {
     setupHashtagInput();
 });
 
+// Reply form toggle functionality
+function toggleReplyForm(replyButton) {
+    // Find the comment item that contains this reply button
+    const commentItem = replyButton.closest('.comment-item');
+    if (!commentItem) return false;
+    
+    // Find the reply form panel within this comment
+    const replyFormPanel = commentItem.querySelector('.reply-form');
+    if (!replyFormPanel) return false;
+    
+    // Hide all other reply forms first
+    const allReplyForms = document.querySelectorAll('.reply-form');
+    allReplyForms.forEach(form => {
+        if (form !== replyFormPanel) {
+            form.style.display = 'none';
+        }
+    });
+    
+    // Toggle the current reply form
+    if (replyFormPanel.style.display === 'none' || replyFormPanel.style.display === '') {
+        replyFormPanel.style.display = 'flex';
+        // Focus the textbox
+        const textbox = replyFormPanel.querySelector('.comment-input');
+        if (textbox) {
+            setTimeout(() => textbox.focus(), 100);
+        }
+    } else {
+        replyFormPanel.style.display = 'none';
+    }
+    
+    // Prevent the postback
+    return false;
+}
+
+// Reply submission functionality
+function submitReply(submitButton) {
+    // Find the reply form panel
+    const replyFormPanel = submitButton.closest('.reply-form');
+    if (!replyFormPanel) return false;
+    
+    // Get the textbox and comment ID
+    const textbox = replyFormPanel.querySelector('.comment-input');
+    const commentId = submitButton.getAttribute('CommandArgument') || submitButton.getAttribute('data-comment-id');
+    
+    if (!textbox || !commentId) return false;
+    
+    const replyText = textbox.value.trim();
+    if (!replyText) {
+        alert('Please enter a reply.');
+        textbox.focus();
+        return false;
+    }
+    
+    // Show loading state
+    const originalText = submitButton.textContent;
+    submitButton.textContent = 'Submitting...';
+    submitButton.disabled = true;
+    
+    // Submit via AJAX
+    const formData = new FormData();
+    formData.append('commentId', commentId);
+    formData.append('replyText', replyText);
+    
+    fetch(window.location.href, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(data => {
+        // Clear the form and hide it
+        textbox.value = '';
+        replyFormPanel.style.display = 'none';
+        
+        // Show success message
+        showNotification('Reply submitted successfully!', 'success');
+        
+        // Refresh the page to show the new reply
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    })
+    .catch(error => {
+        console.error('Error submitting reply:', error);
+        showNotification('Error submitting reply. Please try again.', 'error');
+        
+        // Restore button state
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    });
+    
+    // Prevent the default postback
+    return false;
+}
+
 // Export functions for use in other scripts
 window.ForumUtils = {
     showNotification,
     formatDate,
-    validateImageFile
+    validateImageFile,
+    toggleReplyForm
 };

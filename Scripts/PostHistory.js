@@ -1,10 +1,85 @@
 // Post History JavaScript Enhancements
 // This file provides client-side functionality for the post history page
 
+console.log('PostHistory.js loaded successfully');
+
 document.addEventListener('DOMContentLoaded', function () {
+    console.log('DOM Content Loaded - initializing PostHistory');
     // Initialize post history functionality
     initializePostHistory();
+    // Default to list view
+    toggleView('list');
+
+    // Simple lightbox overlay for enlarging images
+    // Create once after DOM ready
+    let overlay = document.querySelector('.image-lightbox-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'image-lightbox-overlay';
+        const img = document.createElement('img');
+        overlay.appendChild(img);
+        overlay.addEventListener('click', () => { overlay.style.display = 'none'; });
+        document.body.appendChild(overlay);
+    }
+
+    document.addEventListener('click', function(e) {
+        const img = e.target.closest('img.post-image-display, .post-image-container img, .post-image img, #PostImageBound');
+        if (img) {
+            const big = overlay.querySelector('img');
+            const galleryRoot = img.closest('.post-image-gallery');
+            const galleryImages = galleryRoot ? Array.from(galleryRoot.querySelectorAll('img')) : [img];
+            const sources = galleryImages.map(i => i.getAttribute('src') || i.src).filter(Boolean);
+            let index = Math.max(0, galleryImages.indexOf(img));
+            const update = () => { big.src = sources[index]; };
+            update();
+            overlay.style.display = 'flex';
+            // Keyboard navigation
+            const keyHandler = (ev) => {
+                if (ev.key === 'ArrowRight') { index = (index + 1) % sources.length; update(); }
+                else if (ev.key === 'ArrowLeft') { index = (index - 1 + sources.length) % sources.length; update(); }
+                else if (ev.key === 'Escape') { overlay.style.display = 'none'; document.removeEventListener('keydown', keyHandler); }
+            };
+            document.addEventListener('keydown', keyHandler);
+            overlay.addEventListener('click', () => { overlay.style.display = 'none'; document.removeEventListener('keydown', keyHandler); }, { once: true });
+        }
+    });
 });
+
+// Functions called from server-side code
+function updateStats(totalPosts, totalLikes, totalComments, activePosts) {
+    const totalPostsEl = document.getElementById('totalPosts');
+    const totalLikesEl = document.getElementById('totalLikes');
+    const totalCommentsEl = document.getElementById('totalComments');
+    const activePostsEl = document.getElementById('activePosts');
+
+    if (totalPostsEl) totalPostsEl.textContent = totalPosts;
+    if (totalLikesEl) totalLikesEl.textContent = totalLikes;
+    if (totalCommentsEl) totalCommentsEl.textContent = totalComments;
+    if (activePostsEl) activePostsEl.textContent = activePosts;
+}
+
+function loadPostsFromServer(postsHtml) {
+    const postsContainer = document.getElementById('postsContainer');
+    if (postsContainer) {
+        postsContainer.innerHTML = postsHtml;
+        
+        // Re-initialize event listeners for dynamically loaded posts
+        setupEditPost();
+        setupDeletePost();
+    }
+}
+
+function showNoPostsMessage() {
+    const noPostsMessage = document.getElementById('noPostsMessage');
+    const postsContainer = document.getElementById('postsContainer');
+    
+    if (noPostsMessage) {
+        noPostsMessage.style.display = 'block';
+    }
+    if (postsContainer) {
+        postsContainer.innerHTML = '';
+    }
+}
 
 function initializePostHistory() {
     // Search and filter functionality
@@ -21,6 +96,9 @@ function initializePostHistory() {
 
     // Modal functionality
     setupModals();
+    
+    // Image preview functionality
+    setupImagePreview();
 }
 
 // Search and filter functionality
@@ -127,14 +205,56 @@ function openEditModal(postId) {
         .join(' ');
     const status = postCard.getAttribute('data-status');
 
+    // Prefer data attribute if present, fallback to finding img elements
+    const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display, img[id$="PostImageBound"]');
+    let currentImageSrc = postCard.getAttribute('data-image') || '';
+    if (!currentImageSrc && imageElement) {
+        currentImageSrc = imageElement.getAttribute('src') || imageElement.src || '';
+    }
+    const currentImageAlt = imageElement ? (imageElement.alt || 'Post image') : 'Post image';
+
     // Populate modal
     document.getElementById('editTitle').value = title;
     document.getElementById('editContent').value = content;
     document.getElementById('editHashtags').value = hashtags;
-    document.getElementById('editStatus').value = status;
+    // Status control removed from modal
+
+    // Handle current image display
+    // Current image section removed from modal; gallery below will handle display/deletion
+
+    // Clear file input
+    document.getElementById('editImageUpload').value = '';
 
     // Store post ID for save operation
     document.getElementById('editModal').setAttribute('data-edit-post-id', postId);
+
+    // Populate full image gallery with delete toggles
+    const galleryEl = document.getElementById('editImageGallery');
+    if (galleryEl) {
+        galleryEl.innerHTML = '';
+        const galleryRoot = postCard.querySelector('.post-image-gallery');
+        const imgs = galleryRoot ? Array.from(galleryRoot.querySelectorAll('img')) : (imageElement ? [imageElement] : []);
+        imgs.forEach((im) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'thumb-wrap';
+            const thumb = document.createElement('img');
+            thumb.src = im.getAttribute('src') || im.src;
+            thumb.className = 'post-image-display';
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'thumb-delete';
+            del.textContent = '×';
+            del.addEventListener('click', function() {
+                // toggle deletion mark
+                const toDelete = this.getAttribute('data-delete') === 'true' ? 'false' : 'true';
+                this.setAttribute('data-delete', toDelete);
+                wrap.style.opacity = toDelete === 'true' ? '0.5' : '1';
+            });
+            wrap.appendChild(thumb);
+            wrap.appendChild(del);
+            galleryEl.appendChild(wrap);
+        });
+    }
 
     // Show modal
     document.getElementById('editModal').style.display = 'block';
@@ -177,6 +297,15 @@ function setupViewToggle() {
             e.preventDefault();
             const view = e.target.getAttribute('data-view');
             toggleView(view);
+        }
+        if (e.target.closest && e.target.closest('a.comment-toggle')) {
+            e.preventDefault();
+            const a = e.target.closest('a.comment-toggle');
+            const postId = a.getAttribute('data-post-id');
+            const panel = document.getElementById('comments-' + postId);
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' || panel.style.display === '' ? 'block' : 'none';
+            }
         }
     });
 }
@@ -273,7 +402,11 @@ function savePostEdit() {
     const title = document.getElementById('editTitle').value.trim();
     const content = document.getElementById('editContent').value.trim();
     const hashtags = document.getElementById('editHashtags').value.trim();
-    const status = document.getElementById('editStatus').value;
+    // Status control removed from modal; keep sending existing data-status if needed later
+    const status = postId ? (document.querySelector(`[data-post-id="${postId}"]`)?.getAttribute('data-status') || 'published') : 'published';
+    const removeImage = 'false';
+
+    console.log('Saving post edit:', { postId, title, content, hashtags, status });
 
     // Validation
     if (!title || !content) {
@@ -281,65 +414,171 @@ function savePostEdit() {
         return;
     }
 
-    // Update post card
-    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
-    if (postCard) {
-        postCard.querySelector('h4').textContent = title;
-        postCard.querySelector('p').textContent = content;
-        postCard.setAttribute('data-status', status);
-
-        // Update hashtags
-        const hashtagsContainer = postCard.querySelector('.post-hashtags');
-        hashtagsContainer.innerHTML = '';
-        hashtags.split(' ').forEach(tag => {
-            if (tag.trim()) {
-                const hashtagSpan = document.createElement('span');
-                hashtagSpan.className = 'hashtag';
-                hashtagSpan.textContent = `#${tag.trim()}`;
-                hashtagsContainer.appendChild(hashtagSpan);
+    // Collect fields to submit through the existing ASP.NET form
+    // Collect deletion list from gallery
+    let deleteList = [];
+    const galleryEl = document.getElementById('editImageGallery');
+    if (galleryEl) {
+        const thumbs = Array.from(galleryEl.querySelectorAll('.thumb-wrap'));
+        thumbs.forEach(w => {
+            const del = w.querySelector('.thumb-delete');
+            if (del && del.getAttribute('data-delete') === 'true') {
+                const img = w.querySelector('img');
+                if (img) deleteList.push(img.getAttribute('src') || img.src);
             }
         });
-
-        // Update status badge
-        const statusBadge = postCard.querySelector('.post-status');
-        statusBadge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-        statusBadge.className = `post-status ${status}`;
     }
 
-    // Close modal
-    document.getElementById('editModal').style.display = 'none';
+    const fields = {
+        'editPostId': postId,
+        'editTitle': title,
+        'editContent': content,
+        'editHashtags': hashtags,
+        'editStatus': status,
+        'removeImage': removeImage,
+        'deleteImages': deleteList.join('|')
+    };
+    submitThroughAspNetForm(fields);
+}
 
-    // Show success notification
-    showNotification('Post updated successfully!', 'success');
+function createImageContainer(postCard) {
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'post-image';
+    const contentDiv = postCard.querySelector('.post-content');
+    contentDiv.insertBefore(imageContainer, contentDiv.querySelector('.post-hashtags'));
+    return imageContainer;
+}
+
+// Image preview functionality
+function setupImagePreview() {
+    const imageUpload = document.getElementById('editImageUpload');
+    if (imageUpload) {
+        imageUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Create or update preview
+                    let preview = document.getElementById('imagePreview');
+                    if (!preview) {
+                        preview = document.createElement('div');
+                        preview.id = 'imagePreview';
+                        preview.className = 'image-preview';
+                        imageUpload.parentNode.appendChild(preview);
+                    }
+                    
+                    preview.innerHTML = `
+                        <h4>Preview:</h4>
+                        <img src="${e.target.result}" alt="Preview" />
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
 }
 
 function deletePost() {
     const postId = document.getElementById('deleteModal').getAttribute('data-delete-post-id');
-    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
-
-    if (postCard) {
-        // Add fade out animation
-        postCard.style.transition = 'all 0.3s ease';
-        postCard.style.opacity = '0';
-        postCard.style.transform = 'scale(0.8)';
-
-        setTimeout(() => {
-            postCard.remove();
-            
-            // Check if no posts remain
-            const remainingPosts = document.querySelectorAll('.post-card');
-            if (remainingPosts.length === 0) {
-                document.getElementById('noPostsMessage').style.display = 'block';
-            }
-        }, 300);
-    }
-
-    // Close modal
-    document.getElementById('deleteModal').style.display = 'none';
-
-    // Show success notification
-    showNotification('Post deleted successfully!', 'success');
+    console.log('Deleting post:', postId);
+    submitThroughAspNetForm({ deletePostId: postId });
 }
+
+// Submit helper that posts via the existing ASP.NET WebForms form so ViewState/EventValidation are included
+function submitThroughAspNetForm(fields) {
+    const aspForm = document.querySelector('form');
+    if (!aspForm) {
+        console.error('Cannot find ASP.NET form to submit');
+        return;
+    }
+    // Remove any previous temp inputs
+    aspForm.querySelectorAll('input[data-temp-field="true"]').forEach(el => el.remove());
+    // Append hidden inputs
+    Object.entries(fields).forEach(([name, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        input.setAttribute('data-temp-field', 'true');
+        aspForm.appendChild(input);
+        console.log('Added field:', name, '=', value);
+    });
+    // Ensure file uploads (multiple) are posted
+    const fileInput = document.getElementById('editImageUpload');
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        fileInput.setAttribute('name', 'editImageUpload');
+        if (!aspForm.contains(fileInput)) {
+            aspForm.appendChild(fileInput);
+        }
+        aspForm.enctype = 'multipart/form-data';
+        aspForm.method = 'POST';
+    }
+    // Submit
+    aspForm.submit();
+}
+
+// Test functions - Make sure they're globally accessible
+window.testEditOperation = function() {
+    console.log('testEditOperation called - Testing edit operation...');
+    // Find first post card
+    const firstPost = document.querySelector('.post-card');
+    if (firstPost) {
+        const postId = firstPost.getAttribute('data-post-id');
+        console.log('Found post ID:', postId);
+        
+        // Simulate edit form submission
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href;
+        
+        const fields = {
+            'editPostId': postId,
+            'editTitle': 'Test Title Updated',
+            'editContent': 'Test content updated for testing',
+            'editHashtags': 'test updated',
+            'editStatus': 'published'
+        };
+        
+        for (const [name, value] of Object.entries(fields)) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            form.appendChild(input);
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+    } else {
+        console.log('No posts found to test with');
+    }
+};
+
+window.testDeleteOperation = function() {
+    console.log('testDeleteOperation called - Testing delete operation...');
+    // Find first post card
+    const firstPost = document.querySelector('.post-card');
+    if (firstPost) {
+        const postId = firstPost.getAttribute('data-post-id');
+        console.log('Found post ID for deletion:', postId);
+        
+        // Simulate delete form submission
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href;
+        
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'deletePostId';
+        input.value = postId;
+        form.appendChild(input);
+        
+        document.body.appendChild(form);
+        form.submit();
+    } else {
+        console.log('No posts found to test with');
+    }
+};
 
 // Utility functions
 function showNotification(message, type = 'info') {
@@ -385,65 +624,3 @@ function showNotification(message, type = 'info') {
         }, 300);
     }, 3000);
 }
-
-// Add CSS animations
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-    
-    @keyframes slideOut {
-        from {
-            transform: translateX(0);
-            opacity: 1;
-        }
-        to {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-    }
-    
-    .loading-spinner {
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: white;
-        animation: spin 1s ease-in-out infinite;
-        margin-right: 8px;
-    }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-    
-    .posts-list {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-    
-    .posts-list .post-card {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
-    
-    .posts-list .post-content {
-        flex: 1;
-    }
-    
-    .posts-list .post-stats {
-        flex-shrink: 0;
-    }
-`;
-document.head.appendChild(style); 

@@ -2,6 +2,7 @@ using System;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using MovieTicketingSystem.Utilities;
 
 namespace MovieTicketingSystem
 {
@@ -23,15 +24,15 @@ namespace MovieTicketingSystem
         {
             try
             {
-                // Check if user is logged in via session or authentication
-                if (Session["UserID"] != null && Session["UserName"] != null)
+                // Check if user is logged in via SessionManager
+                if (SessionManager.IsLoggedIn)
                 {
                     // User is logged in
                     LoggedInPanel.Visible = true;
                     GuestPanel.Visible = false;
                     
                     // Display user name
-                    UserNameLabel.Text = Session["UserName"].ToString();
+                    UserNameLabel.Text = SessionManager.UserName;
                 }
                 else
                 {
@@ -110,9 +111,8 @@ namespace MovieTicketingSystem
         {
             try
             {
-                // Clear session data
-                Session.Clear();
-                Session.Abandon();
+                // Clear session data using SessionManager
+                SessionManager.ClearSession();
                 
                 // Clear authentication cookies if using Forms Authentication
                 if (Request.Cookies["ASP.NET_SessionId"] != null)
@@ -148,7 +148,7 @@ namespace MovieTicketingSystem
         {
             get
             {
-                if (Session["UserID"] != null && int.TryParse(Session["UserID"].ToString(), out int userID))
+                if (!string.IsNullOrEmpty(SessionManager.UserID) && int.TryParse(SessionManager.UserID, out int userID))
                 {
                     return userID;
                 }
@@ -163,7 +163,7 @@ namespace MovieTicketingSystem
         {
             get
             {
-                return Session["UserName"]?.ToString() ?? string.Empty;
+                return SessionManager.UserName ?? string.Empty;
             }
         }
 
@@ -174,7 +174,7 @@ namespace MovieTicketingSystem
         {
             get
             {
-                return Session["UserID"] != null && Session["UserName"] != null;
+                return SessionManager.IsLoggedIn;
             }
         }
 
@@ -188,13 +188,8 @@ namespace MovieTicketingSystem
         {
             try
             {
-                Session["UserID"] = userID;
-                Session["UserName"] = userName;
-                
-                if (!string.IsNullOrEmpty(userEmail))
-                {
-                    Session["UserEmail"] = userEmail;
-                }
+                // Use SessionManager to update session
+                SessionManager.SetUserSession(userID.ToString(), userName, userEmail, "Customer");
 
                 // Update the display
                 CheckUserAuthentication();

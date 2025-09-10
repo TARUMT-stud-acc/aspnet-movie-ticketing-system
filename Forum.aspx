@@ -5,6 +5,54 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="Scripts/forum.js"></script>
+    <script type="text/javascript">
+        // Maintain scroll position after postbacks
+        var scrollPosition = 0;
+        
+        function maintainScrollPosition() {
+            // Store scroll position before postback
+            scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+            var scrollField = document.getElementById('__SCROLLPOSITION');
+            if (scrollField) {
+                scrollField.value = scrollPosition;
+            }
+        }
+        
+        function restoreScrollPosition() {
+            // Restore scroll position after postback
+            var savedPosition = document.getElementById('__SCROLLPOSITION');
+            if (savedPosition && savedPosition.value) {
+                setTimeout(function() {
+                    window.scrollTo(0, parseInt(savedPosition.value));
+                }, 100);
+            }
+        }
+        
+        // Add scroll position hidden field and restore position
+        window.addEventListener('load', function() {
+            var scrollField = document.getElementById('__SCROLLPOSITION');
+            if (!scrollField) {
+                scrollField = document.createElement('input');
+                scrollField.type = 'hidden';
+                scrollField.id = '__SCROLLPOSITION';
+                scrollField.name = '__SCROLLPOSITION';
+                document.forms[0].appendChild(scrollField);
+            }
+            
+            // Restore scroll position on page load
+            restoreScrollPosition();
+        });
+        
+        // Store scroll position before any form submission
+        document.addEventListener('submit', maintainScrollPosition);
+        
+        // Also store scroll position before any postback
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.type === 'submit') {
+                maintainScrollPosition();
+            }
+        });
+    </script>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
@@ -21,8 +69,10 @@
                                 <asp:LinkButton ID="HashtagLink" runat="server" 
                                     CssClass="hashtag-link" 
                                     CommandName="FilterByHashtag" 
-                                    CommandArgument='<%# Eval("Hashtag") %>'
-                                    Text='<%# "#" + Eval("Hashtag") + " " + Eval("PostCount") %>' />
+                                    CommandArgument='<%# Eval("Hashtag") %>'>
+                                    <span class="tag-text">#<%# Eval("Hashtag") %></span>
+                                    <span class="hashtag-count"><%# Eval("PostCount") %></span>
+                                </asp:LinkButton>
                             </li>
                         </ItemTemplate>
                     </asp:Repeater>
@@ -41,35 +91,31 @@
                 <div class="filter-controls">
                     <div class="search-box">
                         <asp:TextBox ID="SearchTextBox" runat="server" CssClass="search-input" placeholder="Search discussions..." />
-                        <asp:Button ID="SearchButton" runat="server" Text="Search" CssClass="search-btn" OnClientClick="return false;" />
+                        <asp:Button ID="SearchButton" runat="server" Text="Search" CssClass="search-btn" OnClick="SearchButton_Click" />
                     </div>
                     
-                    <asp:DropDownList ID="FilterCategory" runat="server" CssClass="filter-dropdown">
-                        <asp:ListItem Text="All Categories" Value="" />
-                        <asp:ListItem Text="Action" Value="action" />
-                        <asp:ListItem Text="Marvel" Value="marvel" />
-                        <asp:ListItem Text="Cinema" Value="cinema" />
-                        <asp:ListItem Text="Classic" Value="classic" />
-                        <asp:ListItem Text="Tips" Value="tips" />
-                    </asp:DropDownList>
                     
                     <asp:DropDownList ID="FilterSort" runat="server" CssClass="filter-dropdown">
                         <asp:ListItem Text="Most Recent" Value="recent" />
                         <asp:ListItem Text="Most Popular" Value="popular" />
                         <asp:ListItem Text="Most Comments" Value="comments" />
+                        <asp:ListItem Text="Least Recent" Value="least_recent" />
+                        <asp:ListItem Text="Least Popular" Value="least_popular" />
+                        <asp:ListItem Text="Least Comments" Value="least_comments" />
                     </asp:DropDownList>
                     
-                    <asp:Button ID="FilterButton" runat="server" Text="Apply Filter" CssClass="filter-btn" OnClientClick="return false;" />
-                    <asp:Button ID="ClearFilterButton" runat="server" Text="Clear" CssClass="clear-filter-btn" OnClientClick="return false;" />
+                    <asp:Button ID="FilterButton" runat="server" Text="Apply Filter" CssClass="filter-btn" OnClick="FilterButton_Click" />
+                    <asp:Button ID="ClearFilterButton" runat="server" Text="Clear" CssClass="clear-filter-btn" OnClick="ClearFilterButton_Click" />
                 </div>
             </div>
             
             <!-- Posts Section -->
             <div class="posts-section">
                 <h3>Recent Discussions</h3>
-                <asp:Repeater ID="PostsRepeater" runat="server" OnItemCommand="PostsRepeater_ItemCommand">
+                <asp:Repeater ID="PostsRepeater" runat="server" OnItemCommand="PostsRepeater_ItemCommand" OnItemDataBound="PostsRepeater_ItemDataBound">
                     <ItemTemplate>
                         <div class="post-item" data-post-id='<%# Eval("PostID") %>'>
+                    <asp:HiddenField ID="PostIdHidden" runat="server" Value='<%# Eval("PostID") %>' />
                     <div class="post-header">
                         <div class="post-author">
                             <div class="author-avatar"><%# GetInitials(Eval("AuthorName")) %></div>
@@ -82,10 +128,17 @@
                     <div class="post-content">
                         <h4><%# Eval("Title") %></h4>
                         <div class="post-text"><%# Eval("Content") %></div>
+                        <asp:Repeater ID="ImagesRepeater" runat="server" DataSource='<%# GetPostImages(Eval("ImagePath")) %>'>
+                            <ItemTemplate>
+                                <asp:Image ID="PostImage" runat="server" ImageUrl='<%# Container.DataItem %>' CssClass="post-image" />
+                            </ItemTemplate>
+                        </asp:Repeater>
                         <div class="post-hashtags">
-                            <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>'>
+                            <asp:Repeater ID="HashtagsRepeater" runat="server" DataSource='<%# GetPostHashtags(Eval("PostID")) %>' OnItemCommand="PostHashtags_ItemCommand">
                                 <ItemTemplate>
-                                    <span class="hashtag clickable" data-hashtag='<%# Eval("Hashtag") %>'>#<%# Eval("Hashtag") %></span>
+                                    <asp:LinkButton ID="PostHashtagLink" runat="server" CssClass="hashtag clickable"
+                                        CommandName="FilterByHashtag" CommandArgument='<%# Eval("Hashtag") %>'
+                                        Text='<%# "#" + Eval("Hashtag") %>' />
                                 </ItemTemplate>
                             </asp:Repeater>
                         </div>
@@ -105,11 +158,20 @@
                                 CssClass="comment-btn" 
                                 Text='<%# Eval("CommentCount") + " Comments" %>' />
                         </div>
+                        <div class="stat-item">
+                            <asp:LinkButton ID="DeletePostButton" runat="server"
+                                CommandName="DeletePost"
+                                CommandArgument='<%# Eval("PostID") %>'
+                                CssClass="delete-btn"
+                                Visible='<%# CanEditPost(Eval("AuthorID")) %>'>Delete</asp:LinkButton>
+                        </div>
                     </div>
+                    <asp:Panel ID="CommentsPanel" runat="server">
                     <div class="comments-section" style="display:block;">
-                        <asp:Repeater ID="CommentsRepeater" runat="server" DataSource='<%# GetPostComments(Eval("PostID")) %>'>
+                        <asp:Repeater ID="CommentsRepeater" runat="server" OnItemDataBound="CommentsRepeater_ItemDataBound" OnItemCommand="CommentsRepeater_ItemCommand">
                             <ItemTemplate>
                                 <div class="comment-item" data-comment-id='<%# Eval("CommentID") %>'>
+                                    <asp:HiddenField ID="CommentIdHidden" runat="server" Value='<%# Eval("CommentID") %>' />
                                     <div class="comment-header">
                                         <span class="comment-author"><%# Eval("AuthorName") %></span>
                                         <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
@@ -117,7 +179,7 @@
                                     <div class="comment-text"><%# Eval("Content") %></div>
                                     <div class="comment-actions">
                                         <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
-                                        <span class="comment-reply-btn">Reply</span>
+                                        <asp:LinkButton ID="DeleteCommentBtn" runat="server" CommandName="DeleteComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="delete-btn" Visible='<%# CanDeleteComment(Eval("AuthorID")) %>'>Delete</asp:LinkButton>
                                     </div>
                                 </div>
                             </ItemTemplate>
@@ -129,8 +191,9 @@
                                 CommandName="AddComment" 
                                 CommandArgument='<%# Eval("PostID") %>'
                                 CssClass="comment-submit" 
-                                Text="Post" />
+                                Text="Post" UseSubmitBehavior="true" CausesValidation="false" />
                         </div>
+                    </asp:Panel>
                     </div>
                         </div>
                     </ItemTemplate>

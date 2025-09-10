@@ -7,6 +7,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using MovieTicketingSystem.Utilities;
 
 namespace MovieTicketingSystem
 {
@@ -18,11 +19,35 @@ namespace MovieTicketingSystem
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user is logged in
+            if (!SessionManager.IsLoggedIn)
+            {
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
             if (!IsPostBack)
             {
+                // Initial bind happens in OnInit as well to ensure controls exist for events
+            }
+            
+            // Handle scroll position restoration
+            if (IsPostBack && Request.Form["__SCROLLPOSITION"] != null)
+            {
+                string scrollPosition = Request.Form["__SCROLLPOSITION"];
+                if (!string.IsNullOrEmpty(scrollPosition))
+                {
+                    ClientScript.RegisterStartupScript(this.GetType(), "RestoreScroll", 
+                        $"window.scrollTo(0, {scrollPosition});", true);
+                }
+            }
+        }
+
+        protected override void OnInit(EventArgs e)
+        {
+            base.OnInit(e);
+            // Recreate data-bound controls on every request so command events have instantiated templates
                 LoadPostsFromDatabase();
                 LoadHashtagsFromDatabase();
-            }
         }
 
 
@@ -61,7 +86,7 @@ namespace MovieTicketingSystem
                         SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
                                u.{userNameColumn} as AuthorName, u.{userIDColumn} as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
-                               (SELECT COUNT(*) FROM Comments WHERE PostID = p.PostID) as CommentCount
+                               (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
                         FROM Posts p
                         INNER JOIN Users u ON p.AuthorID = u.{userIDColumn}
                         ORDER BY p.CreatedDate DESC";
@@ -91,7 +116,7 @@ namespace MovieTicketingSystem
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     string query = @"
-                        SELECT h.Hashtag, COUNT(ph.PostID) as PostCount
+                        SELECT TOP 10 h.Hashtag, COUNT(ph.PostID) as PostCount
                         FROM Hashtags h
                         LEFT JOIN PostHashtags ph ON h.HashtagID = ph.HashtagID
                         GROUP BY h.Hashtag
@@ -127,28 +152,31 @@ namespace MovieTicketingSystem
         #region Search and Filter Functionality
         protected void SearchButton_Click(object sender, EventArgs e)
         {
-            // This method is now handled by client-side JavaScript for better UX
-            // The actual filtering is done in the browser to avoid page postbacks
+            string searchTerm = SearchTextBox.Text.Trim();
+            string sortBy = FilterSort.SelectedValue;
+            LoadPosts(searchTerm, "", sortBy);
         }
 
         protected void FilterButton_Click(object sender, EventArgs e)
         {
-            // This method is now handled by client-side JavaScript for better UX
-            // The actual filtering is done in the browser to avoid page postbacks
+            string searchTerm = SearchTextBox.Text.Trim();
+            string sortBy = FilterSort.SelectedValue;
+            LoadPosts(searchTerm, "", sortBy);
         }
 
         protected void ClearFilterButton_Click(object sender, EventArgs e)
         {
-            // This method is now handled by client-side JavaScript for better UX
-            // The actual clearing is done in the browser to avoid page postbacks
+            SearchTextBox.Text = string.Empty;
+            if (FilterSort.Items.Count > 0) FilterSort.SelectedIndex = 0;
+            LoadPostsFromDatabase();
         }
 
         // Handle hashtag clicks
         protected void HashtagClick(object sender, EventArgs e)
         {
             string hashtag = ((System.Web.UI.WebControls.LinkButton)sender).CommandArgument;
-            FilterCategory.SelectedValue = hashtag;
-            FilterButton_Click(sender, e);
+            string sortBy = FilterSort.SelectedValue;
+            LoadPosts("", hashtag, sortBy);
         }
 
         // Handle comment submission
@@ -205,10 +233,19 @@ namespace MovieTicketingSystem
                 LoadPostsByHashtag(hashtag);
             }
         }
+
+        protected void PostHashtags_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "FilterByHashtag")
+            {
+                string hashtag = e.CommandArgument.ToString();
+                LoadPostsByHashtag(hashtag);
+            }
+        }
         #endregion
 
         #region Post Management
-        private void LoadPosts(string searchTerm = "", string hashtagFilter = "")
+        private void LoadPosts(string searchTerm = "", string hashtagFilter = "", string sortBy = "recent")
         {
             try
             {
@@ -218,7 +255,7 @@ namespace MovieTicketingSystem
                         SELECT p.PostID, p.Title, p.Content, p.ImagePath, p.CreatedDate,
                                u.UserName as AuthorName, u.UserID as AuthorID,
                                (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) as LikeCount,
-                               (SELECT COUNT(*) FROM Comments WHERE PostID = p.PostID) as CommentCount
+                               (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) as CommentCount
                         FROM Posts p
                         INNER JOIN Users u ON p.AuthorID = u.UserID
                         WHERE 1=1";
@@ -237,7 +274,28 @@ namespace MovieTicketingSystem
                             WHERE h.Hashtag = @HashtagFilter)";
                     }
 
+                    switch ((sortBy ?? "recent").ToLower())
+                    {
+                        case "popular":
+                            query += " ORDER BY (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) DESC, p.CreatedDate DESC";
+                            break;
+                        case "comments":
+                            query += " ORDER BY (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) DESC, p.CreatedDate DESC";
+                            break;
+                        case "least_popular":
+                            query += " ORDER BY (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) ASC, p.CreatedDate ASC";
+                            break;
+                        case "least_comments":
+                            query += " ORDER BY (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) ASC, p.CreatedDate ASC";
+                            break;
+                        case "least_recent":
+                            query += " ORDER BY p.CreatedDate ASC";
+                            break;
+                        case "recent":
+                        default:
                     query += " ORDER BY p.CreatedDate DESC";
+                            break;
+                    }
 
                     SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -268,7 +326,8 @@ namespace MovieTicketingSystem
 
         private void LoadPostsByHashtag(string hashtag)
         {
-            LoadPosts("", hashtag);
+            string sortBy = FilterSort != null ? FilterSort.SelectedValue : "recent";
+            LoadPosts("", hashtag, sortBy);
         }
 
 
@@ -367,10 +426,78 @@ namespace MovieTicketingSystem
                 case "DisagreeComment":
                     DisagreeComment(Convert.ToInt32(e.CommandArgument));
                     break;
-                case "ReplyComment":
-                    ReplyComment(Convert.ToInt32(e.CommandArgument), e.Item);
+            }
+        }
+
+        protected void CommentsRepeater_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int commentID = Convert.ToInt32(e.CommandArgument);
+            switch (e.CommandName)
+            {
+                case "DeleteComment":
+                    DeleteCommentById(commentID);
+                    LoadPostsFromDatabase();
                     break;
             }
+        }
+
+        private void DeleteCommentById(int commentId)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return;
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string q = "UPDATE ForumComments SET IsDeleted = 1 WHERE CommentID = @CommentID AND UserID = @UserID";
+                    using (SqlCommand cmd = new SqlCommand(q, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@CommentID", commentId);
+                        cmd.Parameters.AddWithValue("@UserID", currentUserID);
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"DeleteComment error: {ex.Message}");
+            }
+        }
+
+        public bool CanDeleteComment(object authorID)
+        {
+            try
+            {
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0 || authorID == null || authorID == DBNull.Value) return false;
+                return Convert.ToInt32(authorID) == currentUserID;
+            }
+            catch { return false; }
+        }
+
+        protected void PostsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
+        {
+            if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+            {
+                HiddenField postIdField = (HiddenField)e.Item.FindControl("PostIdHidden");
+                Repeater commentsRepeater = (Repeater)e.Item.FindControl("CommentsRepeater");
+                if (postIdField != null && commentsRepeater != null)
+                {
+                    int postId;
+                    if (int.TryParse(postIdField.Value, out postId))
+                    {
+                        DataTable comments = GetPostComments(postId);
+                        commentsRepeater.DataSource = comments;
+                        commentsRepeater.DataBind();
+                    }
+                }
+            }
+        }
+
+        protected void CommentsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
+        {
+            // Reply UI removed; nothing to bind here anymore
         }
 
         private void TogglePostLike(int postID)
@@ -425,7 +552,22 @@ namespace MovieTicketingSystem
         private void ToggleCommentsPanel(RepeaterItem item)
         {
             Panel commentsPanel = (Panel)item.FindControl("CommentsPanel");
+            if (commentsPanel != null)
+            {
+                // Determine the current post ID to rebind
+                HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+                int postId;
+                if (postIdField != null && int.TryParse(postIdField.Value, out postId))
+                {
+                    Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+                    if (commentsRepeater != null)
+                    {
+                        commentsRepeater.DataSource = GetPostComments(postId);
+                        commentsRepeater.DataBind();
+                    }
+                }
             commentsPanel.Visible = !commentsPanel.Visible;
+            }
         }
 
         private void AddComment(int postID, RepeaterItem item)
@@ -444,28 +586,42 @@ namespace MovieTicketingSystem
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     string insertQuery = @"
-                        INSERT INTO Comments (PostID, AuthorID, Content, CreatedDate)
-                        VALUES (@PostID, @AuthorID, @Content, @CreatedDate)";
+                        INSERT INTO ForumComments (PostID, UserID, Content, CommentDate, IsDeleted)
+                        OUTPUT INSERTED.CommentID
+                        VALUES (@PostID, @UserID, @Content, @CreatedDate, 0)";
 
                     SqlCommand cmd = new SqlCommand(insertQuery, conn);
-                    cmd.Parameters.AddWithValue("@PostID", postID);
-                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
-                    cmd.Parameters.AddWithValue("@Content", commentText);
-                    cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                    cmd.Parameters.Add("@PostID", SqlDbType.Int).Value = postID;
+                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = currentUserID;
+                    cmd.Parameters.Add("@Content", SqlDbType.NVarChar).Value = commentText;
+                    cmd.Parameters.Add("@CreatedDate", SqlDbType.DateTime).Value = DateTime.Now;
 
                     conn.Open();
-                    cmd.ExecuteNonQuery();
+                    var newIdObj = cmd.ExecuteScalar();
+                    if (newIdObj == null || newIdObj == DBNull.Value)
+                    {
+                        throw new Exception("Failed to create comment (no ID returned).");
+                    }
                 }
 
                 // Clear comment text
                 commentTextBox.Text = "";
 
                 // Reload posts to update comment counts
+                // Rebind just the CommentsRepeater for this post to show the new comment
+                Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+                if (commentsRepeater != null)
+                {
+                    commentsRepeater.DataSource = GetPostComments(postID);
+                    commentsRepeater.DataBind();
+                }
+                // Also update the entire posts list to refresh counts
                 LoadPostsFromDatabase();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error adding comment: {ex.Message}");
+                Response.Write($"<script>alert('Failed to add comment: {ex.Message.Replace("'","\\'")}');</script>");
             }
         }
 
@@ -523,18 +679,148 @@ namespace MovieTicketingSystem
             // Implementation for disagreeing with comments
         }
 
-        private void ReplyComment(int commentID, RepeaterItem item)
+        private void ToggleReplyForm(int commentID, RepeaterItem item)
         {
-            // Implementation for replying to comments
+            Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+            if (commentsRepeater == null) return;
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                HiddenField cidHidden = (HiddenField)ri.FindControl("CommentIdHidden");
+                if (form == null || cidHidden == null) continue;
+
+                int cidVal;
+                if (!int.TryParse(cidHidden.Value, out cidVal)) cidVal = 0;
+                form.Visible = (cidVal == commentID) ? !form.Visible : false;
+            }
+        }
+
+        private void ToggleReplyFormBySource(object commandSource, RepeaterItem postItem)
+        {
+            // Find the comment item that contains the clicked ReplyBtn and show its form
+            LinkButton src = commandSource as LinkButton;
+            if (src == null) return;
+
+            Repeater commentsRepeater = (Repeater)postItem.FindControl("CommentsRepeater");
+            if (commentsRepeater == null) return;
+
+            // First, hide all reply forms
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                if (form != null)
+                {
+                    form.Visible = false;
+                }
+            }
+
+            // Then, find and show the clicked one
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                LinkButton replyBtn = (LinkButton)ri.FindControl("ReplyBtn");
+                if (replyBtn == src)
+                {
+                    Panel form = (Panel)ri.FindControl("ReplyFormPanel");
+                    if (form != null)
+                    {
+                        form.Visible = true;
+                        // Focus the textbox when showing
+                        TextBox replyTextBox = (TextBox)ri.FindControl("ReplyTextBox");
+                        if (replyTextBox != null)
+                        {
+                            replyTextBox.Focus();
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        private void SubmitReply(int parentCommentID, RepeaterItem item)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return;
+
+            Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+            if (commentsRepeater == null) return;
+
+            // Find the comment item that matches the parentCommentID
+            foreach (RepeaterItem ri in commentsRepeater.Items)
+            {
+                HiddenField commentIdHidden = (HiddenField)ri.FindControl("CommentIdHidden");
+                if (commentIdHidden != null)
+                {
+                    int commentId;
+                    if (int.TryParse(commentIdHidden.Value, out commentId) && commentId == parentCommentID)
+                    {
+                        TextBox replyTb = (TextBox)ri.FindControl("ReplyTextBox");
+                        if (replyTb != null)
+                        {
+                            string replyText = replyTb.Text.Trim();
+                            if (string.IsNullOrEmpty(replyText)) return;
+
+                            HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+                            int postID;
+                            if (!int.TryParse(postIdField.Value, out postID)) return;
+
+                            using (SqlConnection conn = new SqlConnection(connectionString))
+                            {
+                                string insertQuery = @"
+                                    INSERT INTO ForumComments (PostID, UserID, Content, ParentCommentID, CommentDate, IsDeleted)
+                                    VALUES (@PostID, @UserID, @Content, @ParentCommentID, @CreatedDate, 0)";
+                                SqlCommand cmd = new SqlCommand(insertQuery, conn);
+                                cmd.Parameters.AddWithValue("@PostID", postID);
+                                cmd.Parameters.AddWithValue("@UserID", currentUserID);
+                                cmd.Parameters.AddWithValue("@Content", replyText);
+                                cmd.Parameters.AddWithValue("@ParentCommentID", parentCommentID);
+                                cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                                conn.Open();
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            replyTb.Text = "";
+                            
+                            // Clear the ViewState so the form stays hidden after postback
+                            ViewState["VisibleReplyForm"] = null;
+
+                            // Rebind comments and replies
+                            RebindCommentsForPost(item);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        private void RebindCommentsForPost(RepeaterItem item)
+        {
+            HiddenField postIdField = (HiddenField)item.FindControl("PostIdHidden");
+            if (postIdField == null) return;
+            int postId;
+            if (!int.TryParse(postIdField.Value, out postId)) return;
+
+            Repeater commentsRepeater = (Repeater)item.FindControl("CommentsRepeater");
+            if (commentsRepeater != null)
+            {
+                DataTable comments = GetPostComments(postId);
+                commentsRepeater.DataSource = comments;
+                commentsRepeater.DataBind();
+
+                // Bind replies for each comment
+                foreach (RepeaterItem ri in commentsRepeater.Items)
+                {
+                    Label tmp = new Label(); // placeholder to keep structure simple
+                }
+            }
         }
         #endregion
 
         #region Helper Methods
         private int GetCurrentUserID()
         {
-            if (Session["UserID"] != null)
+            if (!string.IsNullOrEmpty(SessionManager.UserID))
             {
-                return Convert.ToInt32(Session["UserID"]);
+                return Convert.ToInt32(SessionManager.UserID);
             }
             return 0;
         }
@@ -601,12 +887,12 @@ namespace MovieTicketingSystem
                     conn.Open();
                     int userLiked = Convert.ToInt32(cmd.ExecuteScalar());
 
-                    return userLiked > 0 ? $"❤️ {likeCount}" : $"👍 {likeCount}";
+                    return userLiked > 0 ? $"❤️ {likeCount}" : $"❤️ {likeCount}";
                 }
             }
             catch
             {
-                return $"👍 {likeCount}";
+                return $"❤️ {likeCount}";
             }
         }
 
@@ -696,12 +982,12 @@ namespace MovieTicketingSystem
                     
                     // Build the query with the correct column names
                     string query = $@"
-                        SELECT c.CommentID, c.Content, c.CreatedDate,
-                               u.{userNameColumn} as AuthorName
-                        FROM Comments c
-                        INNER JOIN Users u ON c.AuthorID = u.{userIDColumn}
-                        WHERE c.PostID = @PostID
-                        ORDER BY c.CreatedDate ASC";
+                        SELECT c.CommentID, c.Content, c.CommentDate as CreatedDate,
+                               u.{userNameColumn} as AuthorName, u.{userIDColumn} as AuthorID
+                        FROM ForumComments c
+                        INNER JOIN Users u ON c.UserID = u.{userIDColumn}
+                        WHERE c.PostID = @PostID AND (c.IsDeleted = 0 OR c.IsDeleted IS NULL) AND c.ParentCommentID IS NULL
+                        ORDER BY c.CommentDate ASC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
@@ -717,6 +1003,68 @@ namespace MovieTicketingSystem
             {
                 System.Diagnostics.Debug.WriteLine($"Error getting post comments: {ex.Message}");
                 return new DataTable();
+            }
+        }
+
+        public DataTable GetCommentReplies(int commentID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"SELECT r.CommentID, r.Content, r.CommentDate as CreatedDate, u.UserName as AuthorName
+                                       FROM ForumComments r INNER JOIN Users u ON r.UserID = u.UserID
+                                       WHERE r.ParentCommentID = @ParentID AND (r.IsDeleted = 0 OR r.IsDeleted IS NULL)
+                                       ORDER BY r.CommentDate ASC";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@ParentID", commentID);
+                    SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    return dt;
+                }
+            }
+            catch
+            {
+                return new DataTable();
+            }
+        }
+        
+        public IEnumerable<string> GetPostImages(object imagePath)
+        {
+            try
+            {
+                if (imagePath == null || imagePath == DBNull.Value)
+                    return new List<string>();
+
+                string paths = Convert.ToString(imagePath) ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(paths)) return new List<string>();
+
+                var seps = new[] { ',', '|', ';' };
+                var tokens = paths.Split(seps, StringSplitOptions.RemoveEmptyEntries)
+                                  .Select(p => p.Trim())
+                                  .Where(p => !string.IsNullOrEmpty(p) && !p.Equals("null", StringComparison.OrdinalIgnoreCase))
+                                  .ToList();
+
+                var resolved = new List<string>();
+                foreach (var p in tokens)
+                {
+                    try
+                    {
+                        // Ensure app-relative path resolves correctly for both ~/ and / inputs
+                        string candidate = p.StartsWith("~/") ? p : (p.StartsWith("/") ? "~" + p : p);
+                        resolved.Add(ResolveUrl(candidate));
+                    }
+                    catch
+                    {
+                        resolved.Add(p);
+                    }
+                }
+                return resolved;
+            }
+            catch
+            {
+                return new List<string>();
             }
         }
         #endregion
