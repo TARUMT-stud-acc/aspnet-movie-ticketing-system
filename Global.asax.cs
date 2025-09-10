@@ -37,14 +37,12 @@ namespace MovieTicketingSystem
             // Log the error (for debugging or persistent storage)
             System.Diagnostics.Debug.WriteLine("Unhandled error: " + ex.Message);
 
-            // Store error message in session
-            Session["ErrorMessage"] = "An unexpected error occurred. Please try again later.";
-
-            // Clear the error so ASP.NET doesn’t show its yellow screen of death
+            // Clear the error so ASP.NET doesn't show its yellow screen of death
             Server.ClearError();
 
-            // Redirect to your custom error page
-            Response.Redirect("~/error.aspx");
+            // Redirect to your custom error page with error message as query parameter
+            string errorMessage = "An unexpected error occurred. Please try again later.";
+            Response.Redirect("~/error.aspx?msg=" + HttpUtility.UrlEncode(errorMessage));
         }
 
 

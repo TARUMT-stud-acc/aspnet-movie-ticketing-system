@@ -11,12 +11,19 @@ namespace MovieTicketingSystem
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["ErrorMessage"] != null)
+            // Check for error message in query string first
+            if (!string.IsNullOrEmpty(Request.QueryString["msg"]))
+            {
+                lblError.Text = HttpUtility.HtmlEncode(Request.QueryString["msg"]);
+                lblError.Visible = true;
+            }
+            // Fallback to session if available (for backward compatibility)
+            else if (Session["ErrorMessage"] != null)
             {
                 lblError.Text = Session["ErrorMessage"].ToString();
                 lblError.Visible = true;
 
-                // Clear so it doesn’t persist on refresh
+                // Clear so it doesn't persist on refresh
                 Session.Remove("ErrorMessage");
             }
             else
