@@ -1039,8 +1039,27 @@ namespace MovieTicketingSystem
                 string paths = Convert.ToString(imagePath) ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(paths)) return new List<string>();
 
-                return paths.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
-                            .Select(p => p.Trim());
+                var seps = new[] { ',', '|', ';' };
+                var tokens = paths.Split(seps, StringSplitOptions.RemoveEmptyEntries)
+                                  .Select(p => p.Trim())
+                                  .Where(p => !string.IsNullOrEmpty(p) && !p.Equals("null", StringComparison.OrdinalIgnoreCase))
+                                  .ToList();
+
+                var resolved = new List<string>();
+                foreach (var p in tokens)
+                {
+                    try
+                    {
+                        // Ensure app-relative path resolves correctly for both ~/ and / inputs
+                        string candidate = p.StartsWith("~/") ? p : (p.StartsWith("/") ? "~" + p : p);
+                        resolved.Add(ResolveUrl(candidate));
+                    }
+                    catch
+                    {
+                        resolved.Add(p);
+                    }
+                }
+                return resolved;
             }
             catch
             {
