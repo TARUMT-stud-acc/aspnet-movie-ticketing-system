@@ -215,21 +215,10 @@ function openEditModal(postId) {
     document.getElementById('editTitle').value = title;
     document.getElementById('editContent').value = content;
     document.getElementById('editHashtags').value = hashtags;
-    document.getElementById('editStatus').value = status;
+    // Status control removed from modal
 
     // Handle current image display
-    const currentImageEl = document.getElementById('editCurrentImage');
-    const noImageEl = document.getElementById('editNoImage');
-    
-    if (currentImageSrc && currentImageSrc !== '' && currentImageSrc !== 'null') {
-        currentImageEl.src = currentImageSrc;
-        currentImageEl.alt = currentImageAlt;
-        currentImageEl.style.display = 'block';
-        noImageEl.style.display = 'none';
-    } else {
-        currentImageEl.style.display = 'none';
-        noImageEl.style.display = 'block';
-    }
+    // Current image section removed from modal; gallery below will handle display/deletion
 
     // Clear file input
     document.getElementById('editImageUpload').value = '';
@@ -402,7 +391,8 @@ function savePostEdit() {
     const title = document.getElementById('editTitle').value.trim();
     const content = document.getElementById('editContent').value.trim();
     const hashtags = document.getElementById('editHashtags').value.trim();
-    const status = document.getElementById('editStatus').value;
+    // Status control removed from modal; keep sending existing data-status if needed later
+    const status = postId ? (document.querySelector(`[data-post-id="${postId}"]`)?.getAttribute('data-status') || 'published') : 'published';
     const removeImage = 'false';
 
     console.log('Saving post edit:', { postId, title, content, hashtags, status });
