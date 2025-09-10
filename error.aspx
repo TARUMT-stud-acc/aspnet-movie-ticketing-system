@@ -167,10 +167,10 @@
         <!-- Action buttons -->
         <div class="action-buttons">
             <a class="action-btn" href="Home.aspx">
-                🏠 Return to Home
+                Return to Home
             </a>
             <a class="secondary-btn" href="MovieList.aspx">
-                🎬 Browse Movies
+                Browse Movies
             </a>
         </div>
         
