@@ -10,7 +10,7 @@ namespace MovieTicketingSystem
 {
     public partial class PostHistory : System.Web.UI.Page
     {
-        private string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\\MovieTicketingDB.mdf;Integrated Security=True";
+        private string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
         private List<UserPost> userPosts;
 
         protected void Page_Load(object sender, EventArgs e)
@@ -25,6 +25,8 @@ namespace MovieTicketingSystem
             if (!IsPostBack)
             {
                 LoadUserPostsFromDatabase();
+                LoadUserStatistics();
+                BindPostsToUI();
             }
         }
 
@@ -124,6 +126,383 @@ namespace MovieTicketingSystem
             }
             return 0;
         }
+
+        private void LoadUserStatistics()
+        {
+            try
+            {
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0) return;
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        SELECT 
+                            COUNT(p.PostID) as TotalPosts,
+                            ISNULL(SUM(pl.LikeCount), 0) as TotalLikes,
+                            ISNULL(SUM(pl.CommentCount), 0) as TotalComments,
+                            COUNT(CASE WHEN p.CreatedDate >= DATEADD(day, -30, GETDATE()) THEN 1 END) as ActivePosts
+                        FROM Posts p
+                        LEFT JOIN (
+                            SELECT PostID, COUNT(*) as LikeCount FROM PostLikes GROUP BY PostID
+                        ) pl ON p.PostID = pl.PostID
+                        LEFT JOIN (
+                            SELECT PostID, COUNT(*) as CommentCount FROM ForumComments WHERE IsDeleted = 0 GROUP BY PostID
+                        ) fc ON p.PostID = fc.PostID
+                        WHERE p.AuthorID = @AuthorID";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+
+                    conn.Open();
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    
+                    if (reader.Read())
+                    {
+                        // Update the stats display
+                        UpdateStatsDisplay(
+                            Convert.ToInt32(reader["TotalPosts"]),
+                            Convert.ToInt32(reader["TotalLikes"]),
+                            Convert.ToInt32(reader["TotalComments"]),
+                            Convert.ToInt32(reader["ActivePosts"])
+                        );
+                    }
+                    reader.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading user statistics: {ex.Message}");
+            }
+        }
+
+        private void UpdateStatsDisplay(int totalPosts, int totalLikes, int totalComments, int activePosts)
+        {
+            // Update the stats section with real data
+            // This will be handled by the JavaScript or we can use server controls
+            Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateStats", 
+                $"updateStats({totalPosts}, {totalLikes}, {totalComments}, {activePosts});", true);
+        }
+
+        private void BindPostsToUI()
+        {
+            if (userPosts == null || userPosts.Count == 0)
+            {
+                // Show no posts message
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "ShowNoPosts", 
+                    "showNoPostsMessage();", true);
+                return;
+            }
+
+            // Generate HTML for posts dynamically
+            string postsHtml = GeneratePostsHTML();
+            Page.ClientScript.RegisterStartupScript(this.GetType(), "LoadPosts", 
+                $"loadPostsFromServer('{postsHtml.Replace("'", "\\'")}');", true);
+        }
+
+        public void RefreshData()
+        {
+            // Method to refresh data after operations
+            LoadUserPostsFromDatabase();
+            LoadUserStatistics();
+            BindPostsToUI();
+        }
+
+        // Test method to verify database connection and user-specific posts
+        public string TestDatabaseConnection()
+        {
+            try
+            {
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0)
+                {
+                    return "Error: User not logged in";
+                }
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    
+                    // Test basic connection
+                    string testQuery = "SELECT COUNT(*) as PostCount FROM Posts WHERE AuthorID = @AuthorID";
+                    SqlCommand testCmd = new SqlCommand(testQuery, conn);
+                    testCmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+                    
+                    int postCount = Convert.ToInt32(testCmd.ExecuteScalar());
+                    
+                    // Test user info
+                    string userQuery = "SELECT UserName, Email FROM Users WHERE UserID = @UserID";
+                    SqlCommand userCmd = new SqlCommand(userQuery, conn);
+                    userCmd.Parameters.AddWithValue("@UserID", currentUserID);
+                    
+                    SqlDataReader userReader = userCmd.ExecuteReader();
+                    string userName = "Unknown";
+                    string userEmail = "Unknown";
+                    
+                    if (userReader.Read())
+                    {
+                        userName = userReader["UserName"].ToString();
+                        userEmail = userReader["Email"].ToString();
+                    }
+                    userReader.Close();
+                    
+                    return $"Database connection successful! User: {userName} ({userEmail}), Posts: {postCount}";
+                }
+            }
+            catch (Exception ex)
+            {
+                return $"Database connection failed: {ex.Message}";
+            }
+        }
+
+        private string GeneratePostsHTML()
+        {
+            if (userPosts == null || userPosts.Count == 0)
+                return "";
+
+            System.Text.StringBuilder html = new System.Text.StringBuilder();
+
+            foreach (var post in userPosts)
+            {
+                string statusClass = post.Status.ToLower();
+                string timeAgo = GetTimeAgo(post.CreatedDate);
+                string hashtagsHtml = string.Join("", post.Hashtags.Select(tag => $"<span class=\"hashtag\">#{tag}</span>"));
+
+                html.Append($@"
+                    <div class=""post-card"" data-post-id=""{post.ID}"" data-status=""{post.Status}"">
+                        <div class=""post-header"">
+                            <div class=""post-meta"">
+                                <span class=""post-date"">{timeAgo}</span>
+                                <span class=""post-status {statusClass}"">{post.Status}</span>
+                            </div>
+                            <div class=""post-actions"">
+                                <button class=""action-btn edit-btn"" data-post-id=""{post.ID}"">Edit</button>
+                                <button class=""action-btn delete-btn"" data-post-id=""{post.ID}"">Delete</button>
+                            </div>
+                        </div>
+                        <div class=""post-content"">
+                            <h4>{post.Title}</h4>
+                            <p>{post.Content}</p>
+                            <div class=""post-hashtags"">
+                                {hashtagsHtml}
+                            </div>
+                        </div>
+                        <div class=""post-stats"">
+                            <div class=""stat-item"">
+                                <span class=""stat-icon"">❤️</span>
+                                <span class=""stat-value"">{post.LikeCount}</span>
+                            </div>
+                            <div class=""stat-item"">
+                                <span class=""stat-icon"">💬</span>
+                                <span class=""stat-value"">{post.CommentCount}</span>
+                            </div>
+                            <div class=""stat-item"">
+                                <span class=""stat-icon"">👁️</span>
+                                <span class=""stat-value"">{post.ViewCount}</span>
+                            </div>
+                        </div>
+                    </div>");
+            }
+
+            return html.ToString();
+        }
+
+        private string GetTimeAgo(DateTime date)
+        {
+            TimeSpan timeSpan = DateTime.Now - date;
+            
+            if (timeSpan.TotalDays >= 1)
+                return $"{(int)timeSpan.TotalDays} day{((int)timeSpan.TotalDays > 1 ? "s" : "")} ago";
+            else if (timeSpan.TotalHours >= 1)
+                return $"{(int)timeSpan.TotalHours} hour{((int)timeSpan.TotalHours > 1 ? "s" : "")} ago";
+            else if (timeSpan.TotalMinutes >= 1)
+                return $"{(int)timeSpan.TotalMinutes} minute{((int)timeSpan.TotalMinutes > 1 ? "s" : "")} ago";
+            else
+                return "Just now";
+        }
+
+        #region Test and Debug Operations
+        protected void TestConnectionButton_Click(object sender, EventArgs e)
+        {
+            string result = TestDatabaseConnection();
+            Page.ClientScript.RegisterStartupScript(this.GetType(), "ShowTestResult", 
+                $"alert('{result.Replace("'", "\\'")}');", true);
+        }
+        #endregion
+
+        #region Post Management Operations
+        protected void EditPost_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // This would be called from AJAX or postback
+                // Implementation for editing posts
+                Response.Write("Edit functionality would be implemented here");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error editing post: {ex.Message}");
+            }
+        }
+
+        protected void DeletePost_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // This would be called from AJAX or postback
+                // Implementation for deleting posts
+                Response.Write("Delete functionality would be implemented here");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error deleting post: {ex.Message}");
+            }
+        }
+
+        private bool UpdatePostInDatabase(int postId, string title, string content, string hashtags, string status)
+        {
+            try
+            {
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0) return false;
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = @"
+                        UPDATE Posts 
+                        SET Title = @Title, Content = @Content, CreatedDate = GETDATE()
+                        WHERE PostID = @PostID AND AuthorID = @AuthorID";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PostID", postId);
+                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+                    cmd.Parameters.AddWithValue("@Title", title);
+                    cmd.Parameters.AddWithValue("@Content", content);
+
+                    conn.Open();
+                    int rowsAffected = cmd.ExecuteNonQuery();
+                    
+                    if (rowsAffected > 0)
+                    {
+                        // Update hashtags
+                        UpdatePostHashtags(postId, hashtags);
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating post: {ex.Message}");
+            }
+            return false;
+        }
+
+        private bool DeletePostFromDatabase(int postId)
+        {
+            try
+            {
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0) return false;
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    // First delete related data
+                    string deleteCommentsQuery = "DELETE FROM ForumComments WHERE PostID = @PostID";
+                    SqlCommand deleteCommentsCmd = new SqlCommand(deleteCommentsQuery, conn);
+                    deleteCommentsCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    string deleteLikesQuery = "DELETE FROM PostLikes WHERE PostID = @PostID";
+                    SqlCommand deleteLikesCmd = new SqlCommand(deleteLikesQuery, conn);
+                    deleteLikesCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    string deleteHashtagsQuery = "DELETE FROM PostHashtags WHERE PostID = @PostID";
+                    SqlCommand deleteHashtagsCmd = new SqlCommand(deleteHashtagsQuery, conn);
+                    deleteHashtagsCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    string deletePostQuery = "DELETE FROM Posts WHERE PostID = @PostID AND AuthorID = @AuthorID";
+                    SqlCommand deletePostCmd = new SqlCommand(deletePostQuery, conn);
+                    deletePostCmd.Parameters.AddWithValue("@PostID", postId);
+                    deletePostCmd.Parameters.AddWithValue("@AuthorID", currentUserID);
+
+                    conn.Open();
+                    using (SqlTransaction transaction = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            deleteCommentsCmd.Transaction = transaction;
+                            deleteLikesCmd.Transaction = transaction;
+                            deleteHashtagsCmd.Transaction = transaction;
+                            deletePostCmd.Transaction = transaction;
+
+                            deleteCommentsCmd.ExecuteNonQuery();
+                            deleteLikesCmd.ExecuteNonQuery();
+                            deleteHashtagsCmd.ExecuteNonQuery();
+                            int rowsAffected = deletePostCmd.ExecuteNonQuery();
+
+                            transaction.Commit();
+                            return rowsAffected > 0;
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error deleting post: {ex.Message}");
+            }
+            return false;
+        }
+
+        private void UpdatePostHashtags(int postId, string hashtags)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    // First delete existing hashtags for this post
+                    string deleteQuery = "DELETE FROM PostHashtags WHERE PostID = @PostID";
+                    SqlCommand deleteCmd = new SqlCommand(deleteQuery, conn);
+                    deleteCmd.Parameters.AddWithValue("@PostID", postId);
+
+                    conn.Open();
+                    deleteCmd.ExecuteNonQuery();
+
+                    // Add new hashtags
+                    if (!string.IsNullOrEmpty(hashtags))
+                    {
+                        string[] tagArray = hashtags.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                        foreach (string tag in tagArray)
+                        {
+                            string cleanTag = tag.Trim().Replace("#", "");
+                            if (!string.IsNullOrEmpty(cleanTag))
+                            {
+                                // Insert or get hashtag ID
+                                string hashtagQuery = @"
+                                    IF NOT EXISTS (SELECT 1 FROM Hashtags WHERE Hashtag = @Hashtag)
+                                        INSERT INTO Hashtags (Hashtag) VALUES (@Hashtag);
+                                    
+                                    INSERT INTO PostHashtags (PostID, HashtagID)
+                                    SELECT @PostID, HashtagID FROM Hashtags WHERE Hashtag = @Hashtag";
+
+                                SqlCommand hashtagCmd = new SqlCommand(hashtagQuery, conn);
+                                hashtagCmd.Parameters.AddWithValue("@PostID", postId);
+                                hashtagCmd.Parameters.AddWithValue("@Hashtag", cleanTag);
+                                hashtagCmd.ExecuteNonQuery();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating post hashtags: {ex.Message}");
+            }
+        }
+        #endregion
 
         #region Search and Filter Functionality
         protected void SearchButton_Click(object sender, EventArgs e)

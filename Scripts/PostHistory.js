@@ -6,6 +6,42 @@ document.addEventListener('DOMContentLoaded', function () {
     initializePostHistory();
 });
 
+// Functions called from server-side code
+function updateStats(totalPosts, totalLikes, totalComments, activePosts) {
+    const totalPostsEl = document.getElementById('totalPosts');
+    const totalLikesEl = document.getElementById('totalLikes');
+    const totalCommentsEl = document.getElementById('totalComments');
+    const activePostsEl = document.getElementById('activePosts');
+
+    if (totalPostsEl) totalPostsEl.textContent = totalPosts;
+    if (totalLikesEl) totalLikesEl.textContent = totalLikes;
+    if (totalCommentsEl) totalCommentsEl.textContent = totalComments;
+    if (activePostsEl) activePostsEl.textContent = activePosts;
+}
+
+function loadPostsFromServer(postsHtml) {
+    const postsContainer = document.getElementById('postsContainer');
+    if (postsContainer) {
+        postsContainer.innerHTML = postsHtml;
+        
+        // Re-initialize event listeners for dynamically loaded posts
+        setupEditPost();
+        setupDeletePost();
+    }
+}
+
+function showNoPostsMessage() {
+    const noPostsMessage = document.getElementById('noPostsMessage');
+    const postsContainer = document.getElementById('postsContainer');
+    
+    if (noPostsMessage) {
+        noPostsMessage.style.display = 'block';
+    }
+    if (postsContainer) {
+        postsContainer.innerHTML = '';
+    }
+}
+
 function initializePostHistory() {
     // Search and filter functionality
     setupSearchAndFilter();
