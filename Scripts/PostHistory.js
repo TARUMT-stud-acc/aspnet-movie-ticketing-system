@@ -7,6 +7,26 @@ document.addEventListener('DOMContentLoaded', function () {
     console.log('DOM Content Loaded - initializing PostHistory');
     // Initialize post history functionality
     initializePostHistory();
+
+    // Simple lightbox overlay for enlarging images
+    let overlay = document.querySelector('.image-lightbox-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'image-lightbox-overlay';
+        const img = document.createElement('img');
+        overlay.appendChild(img);
+        overlay.addEventListener('click', () => { overlay.style.display = 'none'; });
+        document.body.appendChild(overlay);
+    }
+
+    document.addEventListener('click', function(e) {
+        const img = e.target.closest('img.post-image-display');
+        if (img) {
+            const big = overlay.querySelector('img');
+            big.src = img.src;
+            overlay.style.display = 'flex';
+        }
+    });
 });
 
 // Functions called from server-side code
@@ -169,8 +189,8 @@ function openEditModal(postId) {
         .join(' ');
     const status = postCard.getAttribute('data-status');
 
-    // Get image data if available
-    const imageElement = postCard.querySelector('.post-image img');
+    // Get image data if available (support both helper HTML and bound Image control)
+    const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display');
     const currentImageSrc = imageElement ? imageElement.src : '';
     const currentImageAlt = imageElement ? imageElement.alt : '';
 
