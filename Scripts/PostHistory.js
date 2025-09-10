@@ -193,12 +193,12 @@ function openEditModal(postId) {
     const status = postCard.getAttribute('data-status');
 
     // Prefer data attribute if present, fallback to finding img elements
+    const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display, img[id$="PostImageBound"]');
     let currentImageSrc = postCard.getAttribute('data-image') || '';
-    if (!currentImageSrc) {
-        const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display, img[id$="PostImageBound"]');
-        currentImageSrc = imageElement ? (imageElement.getAttribute('src') || imageElement.src) : '';
+    if (!currentImageSrc && imageElement) {
+        currentImageSrc = imageElement.getAttribute('src') || imageElement.src || '';
     }
-    const currentImageAlt = imageElement ? imageElement.alt : '';
+    const currentImageAlt = imageElement ? (imageElement.alt || 'Post image') : 'Post image';
 
     // Populate modal
     document.getElementById('editTitle').value = title;
