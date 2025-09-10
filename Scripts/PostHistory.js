@@ -403,7 +403,7 @@ function savePostEdit() {
     const content = document.getElementById('editContent').value.trim();
     const hashtags = document.getElementById('editHashtags').value.trim();
     const status = document.getElementById('editStatus').value;
-    const removeImage = document.getElementById('removeImageCheckbox') && document.getElementById('removeImageCheckbox').checked ? 'true' : 'false';
+    const removeImage = 'false';
 
     console.log('Saving post edit:', { postId, title, content, hashtags, status });
 
