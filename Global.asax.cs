@@ -37,6 +37,13 @@ namespace MovieTicketingSystem
             // Log the error (for debugging or persistent storage)
             System.Diagnostics.Debug.WriteLine("Unhandled error: " + ex.Message);
 
+            // Check if this is a 404 error - if so, let the custom error configuration handle it
+            if (ex is HttpException httpEx && httpEx.GetHttpCode() == 404)
+            {
+                // Don't handle 404 errors here - let the custom error configuration handle them
+                return;
+            }
+
             // Clear the error so ASP.NET doesn't show its yellow screen of death
             Server.ClearError();
 
