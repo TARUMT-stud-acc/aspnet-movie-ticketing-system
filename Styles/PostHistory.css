@@ -784,6 +784,28 @@
     box-shadow: 0 4px 14px rgba(0,0,0,0.25);
 }
 
+/* Lightbox overlay for enlarging images */
+.image-lightbox-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.image-lightbox-overlay img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
 /* Enhanced scrollable modal */
 .edit-modal-content {
     max-width: 700px;

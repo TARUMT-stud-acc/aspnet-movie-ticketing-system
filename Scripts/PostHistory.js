@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initializePostHistory();
 
     // Simple lightbox overlay for enlarging images
+    // Create once after DOM ready
     let overlay = document.querySelector('.image-lightbox-overlay');
     if (!overlay) {
         overlay = document.createElement('div');
@@ -20,11 +21,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.addEventListener('click', function(e) {
-        const img = e.target.closest('img.post-image-display, .post-image-container img, .post-image img');
+        const img = e.target.closest('img.post-image-display, .post-image-container img, .post-image img, #PostImageBound');
         if (img) {
             const big = overlay.querySelector('img');
-            // Normalize path: ensure leading slash works as is
-            big.src = img.getAttribute('src');
+            const src = img.getAttribute('src') || (img.tagName === 'IMG' ? img.src : '');
+            if (!src) return;
+            big.src = src;
             overlay.style.display = 'flex';
         }
     });
@@ -191,7 +193,7 @@ function openEditModal(postId) {
     const status = postCard.getAttribute('data-status');
 
     // Get image data if available (support both helper HTML and bound Image control)
-    const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display');
+    const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display, img[id$="PostImageBound"]');
     const currentImageSrc = imageElement ? imageElement.src : '';
     const currentImageAlt = imageElement ? imageElement.alt : '';
 
