@@ -399,9 +399,9 @@ function setupModals() {
 
 function savePostEdit() {
     const postId = document.getElementById('editModal').getAttribute('data-edit-post-id');
-    const title = document.getElementById('editTitle').value.trim();
-    const content = document.getElementById('editContent').value.trim();
-    const hashtags = document.getElementById('editHashtags').value.trim();
+    const title = (document.getElementById('editTitle').value || '').trim();
+    const content = (document.getElementById('editContent').value || '').trim();
+    const hashtags = (document.getElementById('editHashtags').value || '').trim();
     // Status control removed from modal; keep sending existing data-status if needed later
     const status = postId ? (document.querySelector(`[data-post-id="${postId}"]`)?.getAttribute('data-status') || 'published') : 'published';
     const removeImage = 'false';
@@ -409,10 +409,11 @@ function savePostEdit() {
     console.log('Saving post edit:', { postId, title, content, hashtags, status });
 
     // Validation
-    if (!title || !content) {
-        showNotification('Please fill in all required fields.', 'error');
-        return;
-    }
+    if (!title || title.length < 3) { showNotification('Title must be at least 3 characters.', 'error'); return; }
+    if (!content || content.length < 10) { showNotification('Content must be at least 10 characters.', 'error'); return; }
+    if (title.length > 200) { showNotification('Title is too long (max 200).', 'error'); return; }
+    if (content.length > 5000) { showNotification('Content is too long (max 5000).', 'error'); return; }
+    if (hashtags.length > 200) { showNotification('Hashtags too long (max 200).', 'error'); return; }
 
     // Collect fields to submit through the existing ASP.NET form
     // Collect deletion list from gallery

@@ -120,14 +120,14 @@
                         <div class="post-author">
                             <div class="author-avatar"><%# GetInitials(Eval("AuthorName")) %></div>
                             <div class="author-info">
-                                <h4><%# Eval("AuthorName") %></h4>
-                                <div class="post-date"><%# FormatDate(Eval("CreatedDate")) %></div>
+                                <h4><%#: Eval("AuthorName") %></h4>
+                                <div class="post-date"><%#: FormatDate(Eval("CreatedDate")) %></div>
                             </div>
                         </div>
                     </div>
                     <div class="post-content">
-                        <h4><%# Eval("Title") %></h4>
-                        <div class="post-text"><%# Eval("Content") %></div>
+                        <h4><%#: Eval("Title") %></h4>
+                        <div class="post-text"><%#: Eval("Content") %></div>
                         <asp:Repeater ID="ImagesRepeater" runat="server" DataSource='<%# GetPostImages(Eval("ImagePath")) %>'>
                             <ItemTemplate>
                                 <asp:Image ID="PostImage" runat="server" ImageUrl='<%# Container.DataItem %>' CssClass="post-image" />
@@ -173,10 +173,10 @@
                                 <div class="comment-item" data-comment-id='<%# Eval("CommentID") %>'>
                                     <asp:HiddenField ID="CommentIdHidden" runat="server" Value='<%# Eval("CommentID") %>' />
                                     <div class="comment-header">
-                                        <span class="comment-author"><%# Eval("AuthorName") %></span>
-                                        <span class="comment-date"><%# FormatDate(Eval("CreatedDate")) %></span>
+                                        <span class="comment-author"><%#: Eval("AuthorName") %></span>
+                                        <span class="comment-date"><%#: FormatDate(Eval("CreatedDate")) %></span>
                                     </div>
-                                    <div class="comment-text"><%# Eval("Content") %></div>
+                                    <div class="comment-text"><%#: Eval("Content") %></div>
                                     <div class="comment-actions">
                                         <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
                                         <asp:LinkButton ID="DeleteCommentBtn" runat="server" CommandName="DeleteComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="delete-btn" Visible='<%# CanDeleteComment(Eval("AuthorID")) %>'>Delete</asp:LinkButton>

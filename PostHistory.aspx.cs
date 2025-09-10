@@ -551,11 +551,20 @@ namespace MovieTicketingSystem
                 if (!string.IsNullOrEmpty(Request.Form["editPostId"]))
                 {
                     System.Diagnostics.Debug.WriteLine("Processing edit operation");
-                    int postId = Convert.ToInt32(Request.Form["editPostId"]);
-                    string title = Request.Form["editTitle"];
-                    string content = Request.Form["editContent"];
-                    string hashtags = Request.Form["editHashtags"];
-                    string status = Request.Form["editStatus"];
+                    int postId;
+                    if (!int.TryParse(Request.Form["editPostId"], out postId)) return;
+                    string title = (Request.Form["editTitle"] ?? string.Empty).Trim();
+                    string content = (Request.Form["editContent"] ?? string.Empty).Trim();
+                    string hashtags = (Request.Form["editHashtags"] ?? string.Empty).Trim();
+                    string status = (Request.Form["editStatus"] ?? string.Empty).Trim();
+
+                    // Server-side validation and sanitization
+                    if (title.Length < 3 || title.Length > 200) throw new Exception("Title length invalid.");
+                    if (content.Length < 10 || content.Length > 5000) throw new Exception("Content length invalid.");
+                    if (hashtags.Length > 200) throw new Exception("Hashtags too long.");
+                    title = SecurityHelper.SanitizeInput(title);
+                    content = SecurityHelper.SanitizeInput(content);
+                    hashtags = SecurityHelper.SanitizeInput(hashtags);
 
                     System.Diagnostics.Debug.WriteLine($"Edit data: PostID={postId}, Title={title}, Content={content}, Hashtags={hashtags}, Status={status}");
 
@@ -579,7 +588,8 @@ namespace MovieTicketingSystem
                 else if (!string.IsNullOrEmpty(Request.Form["deletePostId"]))
                 {
                     System.Diagnostics.Debug.WriteLine("Processing delete operation");
-                    int postId = Convert.ToInt32(Request.Form["deletePostId"]);
+                    int postId;
+                    if (!int.TryParse(Request.Form["deletePostId"], out postId)) return;
                     System.Diagnostics.Debug.WriteLine($"Delete PostID: {postId}");
 
                     if (DeletePostFromDatabase(postId))
@@ -609,10 +619,11 @@ namespace MovieTicketingSystem
             }
             catch (Exception ex)
             {
+                var msg = ErrorHandler.HandleError(ex, ErrorHandler.ErrorCode.UnknownError);
                 System.Diagnostics.Debug.WriteLine($"Error handling post operations: {ex.Message}");
                 System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
                 Page.ClientScript.RegisterStartupScript(this.GetType(), "OperationError", 
-                    "showNotification('Error: " + ex.Message + "', 'error');", true);
+                    $"showNotification('{msg.Replace("'","\\'")}', 'error');", true);
             }
         }
 
@@ -893,7 +904,9 @@ namespace MovieTicketingSystem
 
         private void ApplyFiltersAndRefresh()
         {
-            string searchTerm = SearchTextBox.Text.Trim().ToLower();
+            string searchTerm = (SearchTextBox.Text ?? string.Empty).Trim().ToLower();
+            if (searchTerm.Length > 200) searchTerm = searchTerm.Substring(0, 200);
+            searchTerm = SecurityHelper.SanitizeInput(searchTerm);
             string sortBy = FilterSort.SelectedValue;
             
             var filteredPosts = ApplySearchAndFilter(searchTerm, sortBy);
@@ -918,9 +931,9 @@ namespace MovieTicketingSystem
             if (!string.IsNullOrEmpty(searchTerm))
             {
                 posts = posts.Where(post =>
-                    post.Title.ToLower().Contains(searchTerm) ||
-                    post.Content.ToLower().Contains(searchTerm) ||
-                    post.Hashtags.Any(tag => tag.ToLower().Contains(searchTerm))
+                    (post.Title ?? string.Empty).ToLower().Contains(searchTerm) ||
+                    (post.Content ?? string.Empty).ToLower().Contains(searchTerm) ||
+                    (post.Hashtags ?? new List<string>()).Any(tag => (tag ?? string.Empty).ToLower().Contains(searchTerm))
                 ).ToList();
             }
 

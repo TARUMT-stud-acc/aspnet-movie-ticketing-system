@@ -323,8 +323,11 @@ function setupCommentFunctionality() {
                 e.preventDefault();
                 const postId = e.target.getAttribute('data-post-id');
                 const commentInput = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
-                if (commentInput && commentInput.value.trim()) {
-                    addComment(postId, commentInput.value.trim());
+                if (commentInput) {
+                    const val = (commentInput.value || '').trim();
+                    if (val.length < 1) { alert('Comment cannot be empty.'); return; }
+                    if (val.length > 1000) { alert('Comment is too long (max 1000 characters).'); return; }
+                    addComment(postId, val);
                     commentInput.value = '';
                 }
             }
@@ -336,6 +339,7 @@ function setupCommentFunctionality() {
         if (e.target.classList.contains('comment-like-btn')) {
             e.preventDefault();
             const commentId = e.target.getAttribute('data-comment-id');
+            if (!/^\d+$/.test(String(commentId || ''))) { return; }
             toggleCommentLike(commentId, e.target);
         }
     });

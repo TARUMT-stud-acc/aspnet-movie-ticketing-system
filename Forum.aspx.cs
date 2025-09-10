@@ -152,14 +152,18 @@ namespace MovieTicketingSystem
         #region Search and Filter Functionality
         protected void SearchButton_Click(object sender, EventArgs e)
         {
-            string searchTerm = SearchTextBox.Text.Trim();
+            string searchTerm = (SearchTextBox.Text ?? string.Empty).Trim();
+            if (searchTerm.Length > 200) searchTerm = searchTerm.Substring(0, 200);
+            searchTerm = SecurityHelper.SanitizeInput(searchTerm);
             string sortBy = FilterSort.SelectedValue;
             LoadPosts(searchTerm, "", sortBy);
         }
 
         protected void FilterButton_Click(object sender, EventArgs e)
         {
-            string searchTerm = SearchTextBox.Text.Trim();
+            string searchTerm = (SearchTextBox.Text ?? string.Empty).Trim();
+            if (searchTerm.Length > 200) searchTerm = searchTerm.Substring(0, 200);
+            searchTerm = SecurityHelper.SanitizeInput(searchTerm);
             string sortBy = FilterSort.SelectedValue;
             LoadPosts(searchTerm, "", sortBy);
         }
@@ -175,6 +179,9 @@ namespace MovieTicketingSystem
         protected void HashtagClick(object sender, EventArgs e)
         {
             string hashtag = ((System.Web.UI.WebControls.LinkButton)sender).CommandArgument;
+            hashtag = (hashtag ?? string.Empty).Trim();
+            if (hashtag.Length > 50) hashtag = hashtag.Substring(0, 50);
+            hashtag = SecurityHelper.SanitizeInput(hashtag);
             string sortBy = FilterSort.SelectedValue;
             LoadPosts("", hashtag, sortBy);
         }
@@ -401,7 +408,11 @@ namespace MovieTicketingSystem
 
         protected void PostsRepeater_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            int postID = Convert.ToInt32(e.CommandArgument);
+            int postID;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out postID))
+            {
+                return;
+            }
 
             switch (e.CommandName)
             {
@@ -431,7 +442,11 @@ namespace MovieTicketingSystem
 
         protected void CommentsRepeater_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            int commentID = Convert.ToInt32(e.CommandArgument);
+            int commentID;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out commentID))
+            {
+                return;
+            }
             switch (e.CommandName)
             {
                 case "DeleteComment":
@@ -461,7 +476,9 @@ namespace MovieTicketingSystem
             }
             catch (Exception ex)
             {
+                var msg = ErrorHandler.HandleError(ex, ErrorHandler.ErrorCode.UnknownError);
                 System.Diagnostics.Debug.WriteLine($"DeleteComment error: {ex.Message}");
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "DelErr", $"alert('{msg.Replace("'","\\'")}');", true);
             }
         }
 
@@ -576,7 +593,9 @@ namespace MovieTicketingSystem
             if (currentUserID == 0) return;
 
             TextBox commentTextBox = (TextBox)item.FindControl("CommentTextBox");
-            string commentText = commentTextBox.Text.Trim();
+            string commentText = (commentTextBox.Text ?? string.Empty).Trim();
+            if (commentText.Length > 1000) commentText = commentText.Substring(0, 1000);
+            commentText = SecurityHelper.SanitizeInput(commentText);
 
             if (string.IsNullOrEmpty(commentText))
                 return;
@@ -620,8 +639,9 @@ namespace MovieTicketingSystem
             }
             catch (Exception ex)
             {
+                var msg = ErrorHandler.HandleError(ex, ErrorHandler.ErrorCode.InvalidInput, "Failed to add comment.");
                 System.Diagnostics.Debug.WriteLine($"Error adding comment: {ex.Message}");
-                Response.Write($"<script>alert('Failed to add comment: {ex.Message.Replace("'","\\'")}');</script>");
+                Response.Write($"<script>alert('{msg.Replace("'","\\'")}');</script>");
             }
         }
 
