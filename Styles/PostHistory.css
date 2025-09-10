@@ -275,6 +275,31 @@
     cursor: zoom-in;
 }
 
+.thumb-wrap {
+    position: relative;
+}
+
+.thumb-wrap .thumb-delete {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.thumb-wrap .thumb-delete:hover {
+    background: #c82333;
+}
+
 .post-card {
     background: var(--card-bg);
     border-radius: 10px;

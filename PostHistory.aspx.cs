@@ -526,6 +526,7 @@ namespace MovieTicketingSystem
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     bool shouldRemoveImage = string.Equals(Request.Form["removeImage"], "true", StringComparison.OrdinalIgnoreCase);
+                    string deleteImagesRaw = Request.Form["deleteImages"] ?? string.Empty; // pipe or comma separated absolute urls
                     string query = shouldRemoveImage
                         ? @"UPDATE Posts SET Title = @Title, Content = @Content, ImagePath = NULL, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID"
                         : @"UPDATE Posts SET Title = @Title, Content = @Content, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID";
@@ -543,6 +544,12 @@ namespace MovieTicketingSystem
                     {
                         // Update hashtags
                         UpdatePostHashtags(postId, hashtags);
+
+                        // If using multiple images in ImagePath, remove selected ones
+                        if (!string.IsNullOrWhiteSpace(deleteImagesRaw) && !shouldRemoveImage)
+                        {
+                            RemoveSelectedImages(postId, deleteImagesRaw);
+                        }
                         return true;
                     }
                 }
@@ -657,6 +664,61 @@ namespace MovieTicketingSystem
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error updating post hashtags: {ex.Message}");
+            }
+        }
+
+        // Remove selected images from a multi-image ImagePath field
+        private void RemoveSelectedImages(int postId, string deleteImagesRaw)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    // Load current ImagePath
+                    string getQuery = "SELECT ImagePath FROM Posts WHERE PostID = @PostID";
+                    using (SqlCommand getCmd = new SqlCommand(getQuery, conn))
+                    {
+                        getCmd.Parameters.AddWithValue("@PostID", postId);
+                        var current = Convert.ToString(getCmd.ExecuteScalar());
+                        if (string.IsNullOrWhiteSpace(current)) return;
+
+                        var separators = new[] { ',', '|', ';' };
+                        var currentList = current.Split(separators, StringSplitOptions.RemoveEmptyEntries)
+                            .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+
+                        var deleteSep = new[] { '|', ',', ';' };
+                        var toDelete = (deleteImagesRaw ?? string.Empty).Split(deleteSep, StringSplitOptions.RemoveEmptyEntries)
+                            .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                        // Match by filename end to avoid absolute vs app-relative differences
+                        Func<string, string> fileKey = p =>
+                        {
+                            try { return System.IO.Path.GetFileName(new Uri(p, UriKind.RelativeOrAbsolute).IsAbsoluteUri ? new Uri(p).LocalPath : p); }
+                            catch { return System.IO.Path.GetFileName(p); }
+                        };
+
+                        var deleteKeys = new HashSet<string>(toDelete.Select(fileKey), StringComparer.OrdinalIgnoreCase);
+                        var kept = currentList.Where(p => !deleteKeys.Contains(fileKey(p))).ToList();
+
+                        string newValue = kept.Count == 0 ? null : string.Join("|", kept);
+
+                        string updateQuery = newValue == null
+                            ? "UPDATE Posts SET ImagePath = NULL WHERE PostID = @PostID"
+                            : "UPDATE Posts SET ImagePath = @ImagePath WHERE PostID = @PostID";
+
+                        using (SqlCommand upd = new SqlCommand(updateQuery, conn))
+                        {
+                            upd.Parameters.AddWithValue("@PostID", postId);
+                            if (newValue != null) upd.Parameters.AddWithValue("@ImagePath", newValue);
+                            upd.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"RemoveSelectedImages error: {ex.Message}");
             }
         }
         #endregion

@@ -237,6 +237,34 @@ function openEditModal(postId) {
     // Store post ID for save operation
     document.getElementById('editModal').setAttribute('data-edit-post-id', postId);
 
+    // Populate full image gallery with delete toggles
+    const galleryEl = document.getElementById('editImageGallery');
+    if (galleryEl) {
+        galleryEl.innerHTML = '';
+        const galleryRoot = postCard.querySelector('.post-image-gallery');
+        const imgs = galleryRoot ? Array.from(galleryRoot.querySelectorAll('img')) : (imageElement ? [imageElement] : []);
+        imgs.forEach((im) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'thumb-wrap';
+            const thumb = document.createElement('img');
+            thumb.src = im.getAttribute('src') || im.src;
+            thumb.className = 'post-image-display';
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'thumb-delete';
+            del.textContent = '×';
+            del.addEventListener('click', function() {
+                // toggle deletion mark
+                const toDelete = this.getAttribute('data-delete') === 'true' ? 'false' : 'true';
+                this.setAttribute('data-delete', toDelete);
+                wrap.style.opacity = toDelete === 'true' ? '0.5' : '1';
+            });
+            wrap.appendChild(thumb);
+            wrap.appendChild(del);
+            galleryEl.appendChild(wrap);
+        });
+    }
+
     // Show modal
     document.getElementById('editModal').style.display = 'block';
 }
@@ -386,13 +414,28 @@ function savePostEdit() {
     }
 
     // Collect fields to submit through the existing ASP.NET form
+    // Collect deletion list from gallery
+    let deleteList = [];
+    const galleryEl = document.getElementById('editImageGallery');
+    if (galleryEl) {
+        const thumbs = Array.from(galleryEl.querySelectorAll('.thumb-wrap'));
+        thumbs.forEach(w => {
+            const del = w.querySelector('.thumb-delete');
+            if (del && del.getAttribute('data-delete') === 'true') {
+                const img = w.querySelector('img');
+                if (img) deleteList.push(img.getAttribute('src') || img.src);
+            }
+        });
+    }
+
     const fields = {
         'editPostId': postId,
         'editTitle': title,
         'editContent': content,
         'editHashtags': hashtags,
         'editStatus': status,
-        'removeImage': removeImage
+        'removeImage': removeImage,
+        'deleteImages': deleteList.join('|')
     };
     submitThroughAspNetForm(fields);
 }
