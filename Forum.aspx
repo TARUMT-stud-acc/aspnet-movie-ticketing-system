@@ -97,6 +97,9 @@
                         <asp:ListItem Text="Most Recent" Value="recent" />
                         <asp:ListItem Text="Most Popular" Value="popular" />
                         <asp:ListItem Text="Most Comments" Value="comments" />
+                        <asp:ListItem Text="Least Recent" Value="least_recent" />
+                        <asp:ListItem Text="Least Popular" Value="least_popular" />
+                        <asp:ListItem Text="Least Comments" Value="least_comments" />
                     </asp:DropDownList>
                     
                     <asp:Button ID="FilterButton" runat="server" Text="Apply Filter" CssClass="filter-btn" OnClick="FilterButton_Click" />

@@ -937,6 +937,15 @@ namespace MovieTicketingSystem
                 case "oldest":
                     posts = posts.OrderBy(p => p.CreatedDate).ToList();
                     break;
+                case "least_popular":
+                    posts = posts.OrderBy(p => p.LikeCount).ThenBy(p => p.CreatedDate).ToList();
+                    break;
+                case "least_comments":
+                    posts = posts.OrderBy(p => p.CommentCount).ThenBy(p => p.CreatedDate).ToList();
+                    break;
+                case "least_recent":
+                    posts = posts.OrderBy(p => p.CreatedDate).ToList();
+                    break;
                 case "recent":
                 default:
                     posts = posts.OrderByDescending(p => p.CreatedDate).ToList();

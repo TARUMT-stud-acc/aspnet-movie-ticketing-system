@@ -116,7 +116,7 @@ namespace MovieTicketingSystem
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     string query = @"
-                        SELECT h.Hashtag, COUNT(ph.PostID) as PostCount
+                        SELECT TOP 10 h.Hashtag, COUNT(ph.PostID) as PostCount
                         FROM Hashtags h
                         LEFT JOIN PostHashtags ph ON h.HashtagID = ph.HashtagID
                         GROUP BY h.Hashtag
@@ -281,6 +281,15 @@ namespace MovieTicketingSystem
                             break;
                         case "comments":
                             query += " ORDER BY (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) DESC, p.CreatedDate DESC";
+                            break;
+                        case "least_popular":
+                            query += " ORDER BY (SELECT COUNT(*) FROM PostLikes WHERE PostID = p.PostID) ASC, p.CreatedDate ASC";
+                            break;
+                        case "least_comments":
+                            query += " ORDER BY (SELECT COUNT(*) FROM ForumComments WHERE PostID = p.PostID AND IsDeleted = 0) ASC, p.CreatedDate ASC";
+                            break;
+                        case "least_recent":
+                            query += " ORDER BY p.CreatedDate ASC";
                             break;
                         case "recent":
                         default:
