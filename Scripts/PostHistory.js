@@ -502,6 +502,16 @@ function submitThroughAspNetForm(fields) {
         aspForm.appendChild(input);
         console.log('Added field:', name, '=', value);
     });
+    // Ensure file uploads (multiple) are posted
+    const fileInput = document.getElementById('editImageUpload');
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        fileInput.setAttribute('name', 'editImageUpload');
+        if (!aspForm.contains(fileInput)) {
+            aspForm.appendChild(fileInput);
+        }
+        aspForm.enctype = 'multipart/form-data';
+        aspForm.method = 'POST';
+    }
     // Submit
     aspForm.submit();
 }

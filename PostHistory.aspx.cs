@@ -545,10 +545,52 @@ namespace MovieTicketingSystem
                         // Update hashtags
                         UpdatePostHashtags(postId, hashtags);
 
-                        // If using multiple images in ImagePath, remove selected ones
+                        // If using multiple images in ImagePath, remove selected ones and handle new uploads
                         if (!string.IsNullOrWhiteSpace(deleteImagesRaw) && !shouldRemoveImage)
                         {
                             RemoveSelectedImages(postId, deleteImagesRaw);
+                        }
+
+                        // Handle new uploads (multiple). If files are posted, append them to ImagePath
+                        if (Request.Files != null && Request.Files.Count > 0)
+                        {
+                            List<string> newPaths = new List<string>();
+                            for (int i = 0; i < Request.Files.Count; i++)
+                            {
+                                var file = Request.Files[i];
+                                if (file == null || file.ContentLength == 0) continue;
+                                // Only process the editImageUpload input
+                                if (!string.Equals(file.FileName, string.Empty) && (Request.Files.AllKeys[i] == "editImageUpload"))
+                                {
+                                    string fileName = System.IO.Path.GetFileName(file.FileName);
+                                    string relDir = "~/Uploads/Forum/";
+                                    string relPath = relDir + Guid.NewGuid().ToString() + "_" + fileName;
+                                    string absPath = Server.MapPath(relPath);
+                                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(absPath));
+                                    file.SaveAs(absPath);
+                                    newPaths.Add(VirtualPathUtility.ToAbsolute(relPath));
+                                }
+                            }
+                            if (newPaths.Count > 0)
+                            {
+                                // Append to existing ImagePath
+                                string getQuery = "SELECT ImagePath FROM Posts WHERE PostID = @PostID";
+                                using (SqlCommand getCmd = new SqlCommand(getQuery, conn))
+                                {
+                                    getCmd.Parameters.AddWithValue("@PostID", postId);
+                                    var current = Convert.ToString(getCmd.ExecuteScalar());
+                                    string combined = string.IsNullOrWhiteSpace(current)
+                                        ? string.Join("|", newPaths)
+                                        : current + "|" + string.Join("|", newPaths);
+                                    string updQ = "UPDATE Posts SET ImagePath = @ImagePath WHERE PostID = @PostID";
+                                    using (SqlCommand updCmd = new SqlCommand(updQ, conn))
+                                    {
+                                        updCmd.Parameters.AddWithValue("@PostID", postId);
+                                        updCmd.Parameters.AddWithValue("@ImagePath", combined);
+                                        updCmd.ExecuteNonQuery();
+                                    }
+                                }
+                            }
                         }
                         return true;
                     }
