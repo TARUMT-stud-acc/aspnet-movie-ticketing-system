@@ -27,6 +27,10 @@ namespace MovieTicketingSystem
                 LoadUserPostsFromDatabase();
                 LoadUserStatistics();
                 BindPostsToUI();
+                
+                // Debug: Add a simple message to verify page is working
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "DebugMessage", 
+                    "console.log('PostHistory page loaded successfully');", true);
             }
         }
 
@@ -143,16 +147,8 @@ namespace MovieTicketingSystem
                     string query = @"
                         SELECT 
                             COUNT(p.PostID) as TotalPosts,
-                            (SELECT ISNULL(SUM(pl_count), 0) FROM (
-                                SELECT COUNT(*) as pl_count FROM PostLikes pl 
-                                INNER JOIN Posts p2 ON pl.PostID = p2.PostID 
-                                WHERE p2.AuthorID = @AuthorID
-                            ) likes) as TotalLikes,
-                            (SELECT ISNULL(SUM(fc_count), 0) FROM (
-                                SELECT COUNT(*) as fc_count FROM ForumComments fc 
-                                INNER JOIN Posts p3 ON fc.PostID = p3.PostID 
-                                WHERE p3.AuthorID = @AuthorID AND fc.IsDeleted = 0
-                            ) comments) as TotalComments,
+                            ISNULL((SELECT COUNT(*) FROM PostLikes pl INNER JOIN Posts p2 ON pl.PostID = p2.PostID WHERE p2.AuthorID = @AuthorID), 0) as TotalLikes,
+                            ISNULL((SELECT COUNT(*) FROM ForumComments fc INNER JOIN Posts p3 ON fc.PostID = p3.PostID WHERE p3.AuthorID = @AuthorID AND fc.IsDeleted = 0), 0) as TotalComments,
                             COUNT(CASE WHEN p.CreatedDate >= DATEADD(day, -30, GETDATE()) THEN 1 END) as ActivePosts
                         FROM Posts p
                         WHERE p.AuthorID = @AuthorID";
@@ -181,6 +177,17 @@ namespace MovieTicketingSystem
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error loading user statistics: {ex.Message}");
+                
+                // Fallback: show basic statistics
+                if (userPosts != null)
+                {
+                    int totalPosts = userPosts.Count;
+                    int totalLikes = userPosts.Sum(p => p.LikeCount);
+                    int totalComments = userPosts.Sum(p => p.CommentCount);
+                    int activePosts = userPosts.Count(p => p.CreatedDate >= DateTime.Now.AddDays(-30));
+                    
+                    UpdateStatsDisplay(totalPosts, totalLikes, totalComments, activePosts);
+                }
             }
         }
 
@@ -191,6 +198,9 @@ namespace MovieTicketingSystem
             this.totalLikes.InnerText = totalLikes.ToString();
             this.totalComments.InnerText = totalComments.ToString();
             this.activePosts.InnerText = activePosts.ToString();
+            
+            // Debug output
+            System.Diagnostics.Debug.WriteLine($"Updated stats display - Posts: {totalPosts}, Likes: {totalLikes}, Comments: {totalComments}, Active: {activePosts}");
         }
 
         private void BindPostsToUI()
@@ -385,183 +395,63 @@ namespace MovieTicketingSystem
         #endregion
 
         #region Post Management Operations
-        [System.Web.Services.WebMethod]
-        public static string UpdatePost(int postId, string title, string content, string hashtags, string status)
+        protected void UpdatePost_Click(object sender, EventArgs e)
         {
             try
             {
-                // Get current user ID from session
-                if (!SessionManager.IsLoggedIn)
+                int postId = Convert.ToInt32(Request.Form["editPostId"]);
+                string title = Request.Form["editTitle"];
+                string content = Request.Form["editContent"];
+                string hashtags = Request.Form["editHashtags"];
+                string status = Request.Form["editStatus"];
+
+                if (UpdatePostInDatabase(postId, title, content, hashtags, status))
                 {
-                    return "{\"success\": false, \"message\": \"User not logged in\"}";
+                    // Reload data and refresh the page
+                    LoadUserPostsFromDatabase();
+                    BindPostsToUI();
+                    Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateSuccess", 
+                        "showNotification('Post updated successfully!', 'success');", true);
                 }
-
-                int currentUserID = Convert.ToInt32(SessionManager.UserID);
-                if (currentUserID == 0)
+                else
                 {
-                    return "{\"success\": false, \"message\": \"Invalid user session\"}";
-                }
-
-                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
-                
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    string query = @"
-                        UPDATE Posts 
-                        SET Title = @Title, Content = @Content, CreatedDate = GETDATE()
-                        WHERE PostID = @PostID AND AuthorID = @AuthorID";
-
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@PostID", postId);
-                    cmd.Parameters.AddWithValue("@AuthorID", currentUserID);
-                    cmd.Parameters.AddWithValue("@Title", title);
-                    cmd.Parameters.AddWithValue("@Content", content);
-
-                    conn.Open();
-                    int rowsAffected = cmd.ExecuteNonQuery();
-                    
-                    if (rowsAffected > 0)
-                    {
-                        // Update hashtags
-                        UpdatePostHashtagsStatic(postId, hashtags, connectionString);
-                        return "{\"success\": true, \"message\": \"Post updated successfully\"}";
-                    }
-                    else
-                    {
-                        return "{\"success\": false, \"message\": \"Post not found or you don't have permission to edit it\"}";
-                    }
+                    Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateError", 
+                        "showNotification('Error updating post', 'error');", true);
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error updating post: {ex.Message}");
-                return "{\"success\": false, \"message\": \"Error updating post: " + ex.Message + "\"}";
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "UpdateError", 
+                    "showNotification('Error updating post: " + ex.Message + "', 'error');", true);
             }
         }
 
-        [System.Web.Services.WebMethod]
-        public static string DeletePost(int postId)
+        protected void DeletePost_Click(object sender, EventArgs e)
         {
             try
             {
-                // Get current user ID from session
-                if (!SessionManager.IsLoggedIn)
+                int postId = Convert.ToInt32(Request.Form["deletePostId"]);
+
+                if (DeletePostFromDatabase(postId))
                 {
-                    return "{\"success\": false, \"message\": \"User not logged in\"}";
+                    // Reload data and refresh the page
+                    LoadUserPostsFromDatabase();
+                    BindPostsToUI();
+                    Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteSuccess", 
+                        "showNotification('Post deleted successfully!', 'success');", true);
                 }
-
-                int currentUserID = Convert.ToInt32(SessionManager.UserID);
-                if (currentUserID == 0)
+                else
                 {
-                    return "{\"success\": false, \"message\": \"Invalid user session\"}";
-                }
-
-                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["MovieTicketingDB"].ConnectionString;
-                
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    // First delete related data
-                    string deleteCommentsQuery = "DELETE FROM ForumComments WHERE PostID = @PostID";
-                    SqlCommand deleteCommentsCmd = new SqlCommand(deleteCommentsQuery, conn);
-                    deleteCommentsCmd.Parameters.AddWithValue("@PostID", postId);
-
-                    string deleteLikesQuery = "DELETE FROM PostLikes WHERE PostID = @PostID";
-                    SqlCommand deleteLikesCmd = new SqlCommand(deleteLikesQuery, conn);
-                    deleteLikesCmd.Parameters.AddWithValue("@PostID", postId);
-
-                    string deleteHashtagsQuery = "DELETE FROM PostHashtags WHERE PostID = @PostID";
-                    SqlCommand deleteHashtagsCmd = new SqlCommand(deleteHashtagsQuery, conn);
-                    deleteHashtagsCmd.Parameters.AddWithValue("@PostID", postId);
-
-                    string deletePostQuery = "DELETE FROM Posts WHERE PostID = @PostID AND AuthorID = @AuthorID";
-                    SqlCommand deletePostCmd = new SqlCommand(deletePostQuery, conn);
-                    deletePostCmd.Parameters.AddWithValue("@PostID", postId);
-                    deletePostCmd.Parameters.AddWithValue("@AuthorID", currentUserID);
-
-                    conn.Open();
-                    using (SqlTransaction transaction = conn.BeginTransaction())
-                    {
-                        try
-                        {
-                            deleteCommentsCmd.Transaction = transaction;
-                            deleteLikesCmd.Transaction = transaction;
-                            deleteHashtagsCmd.Transaction = transaction;
-                            deletePostCmd.Transaction = transaction;
-
-                            deleteCommentsCmd.ExecuteNonQuery();
-                            deleteLikesCmd.ExecuteNonQuery();
-                            deleteHashtagsCmd.ExecuteNonQuery();
-                            int rowsAffected = deletePostCmd.ExecuteNonQuery();
-
-                            transaction.Commit();
-                            
-                            if (rowsAffected > 0)
-                            {
-                                return "{\"success\": true, \"message\": \"Post deleted successfully\"}";
-                            }
-                            else
-                            {
-                                return "{\"success\": false, \"message\": \"Post not found or you don't have permission to delete it\"}";
-                            }
-                        }
-                        catch
-                        {
-                            transaction.Rollback();
-                            throw;
-                        }
-                    }
+                    Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteError", 
+                        "showNotification('Error deleting post', 'error');", true);
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error deleting post: {ex.Message}");
-                return "{\"success\": false, \"message\": \"Error deleting post: " + ex.Message + "\"}";
-            }
-        }
-
-        private static void UpdatePostHashtagsStatic(int postId, string hashtags, string connectionString)
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    // First delete existing hashtags for this post
-                    string deleteQuery = "DELETE FROM PostHashtags WHERE PostID = @PostID";
-                    SqlCommand deleteCmd = new SqlCommand(deleteQuery, conn);
-                    deleteCmd.Parameters.AddWithValue("@PostID", postId);
-
-                    conn.Open();
-                    deleteCmd.ExecuteNonQuery();
-
-                    // Add new hashtags
-                    if (!string.IsNullOrEmpty(hashtags))
-                    {
-                        string[] tagArray = hashtags.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                        foreach (string tag in tagArray)
-                        {
-                            string cleanTag = tag.Trim().Replace("#", "");
-                            if (!string.IsNullOrEmpty(cleanTag))
-                            {
-                                // Insert or get hashtag ID
-                                string hashtagQuery = @"
-                                    IF NOT EXISTS (SELECT 1 FROM Hashtags WHERE Hashtag = @Hashtag)
-                                        INSERT INTO Hashtags (Hashtag) VALUES (@Hashtag);
-                                    
-                                    INSERT INTO PostHashtags (PostID, HashtagID)
-                                    SELECT @PostID, HashtagID FROM Hashtags WHERE Hashtag = @Hashtag";
-
-                                SqlCommand hashtagCmd = new SqlCommand(hashtagQuery, conn);
-                                hashtagCmd.Parameters.AddWithValue("@PostID", postId);
-                                hashtagCmd.Parameters.AddWithValue("@Hashtag", cleanTag);
-                                hashtagCmd.ExecuteNonQuery();
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error updating post hashtags: {ex.Message}");
+                Page.ClientScript.RegisterStartupScript(this.GetType(), "DeleteError", 
+                    "showNotification('Error deleting post: " + ex.Message + "', 'error');", true);
             }
         }
 

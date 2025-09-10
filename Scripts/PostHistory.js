@@ -342,66 +342,31 @@ function savePostEdit() {
         return;
     }
 
-    // Show loading state
-    const saveBtn = document.getElementById('saveEdit');
-    const originalText = saveBtn.textContent;
-    saveBtn.textContent = 'Saving...';
-    saveBtn.disabled = true;
+    // Create hidden form and submit
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = window.location.href;
 
-    // Call web method to update post
-    PageMethods.UpdatePost(postId, title, content, hashtags, status, onUpdateSuccess, onUpdateError);
+    // Add hidden fields
+    const fields = {
+        'editPostId': postId,
+        'editTitle': title,
+        'editContent': content,
+        'editHashtags': hashtags,
+        'editStatus': status
+    };
 
-    function onUpdateSuccess(result) {
-        try {
-            const response = JSON.parse(result);
-            if (response.success) {
-                // Update post card
-                const postCard = document.querySelector(`[data-post-id="${postId}"]`);
-                if (postCard) {
-                    postCard.querySelector('h4').textContent = title;
-                    postCard.querySelector('p').textContent = content;
-                    postCard.setAttribute('data-status', status);
-
-                    // Update hashtags
-                    const hashtagsContainer = postCard.querySelector('.post-hashtags');
-                    hashtagsContainer.innerHTML = '';
-                    hashtags.split(' ').forEach(tag => {
-                        if (tag.trim()) {
-                            const hashtagSpan = document.createElement('span');
-                            hashtagSpan.className = 'hashtag';
-                            hashtagSpan.textContent = `#${tag.trim()}`;
-                            hashtagsContainer.appendChild(hashtagSpan);
-                        }
-                    });
-
-                    // Update status badge
-                    const statusBadge = postCard.querySelector('.post-status');
-                    statusBadge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-                    statusBadge.className = `post-status ${status}`;
-                }
-
-                // Close modal
-                document.getElementById('editModal').style.display = 'none';
-
-                // Show success notification
-                showNotification('Post updated successfully!', 'success');
-            } else {
-                showNotification(response.message || 'Error updating post', 'error');
-            }
-        } catch (e) {
-            showNotification('Error parsing server response', 'error');
-        }
-        
-        // Reset button
-        saveBtn.textContent = originalText;
-        saveBtn.disabled = false;
+    for (const [name, value] of Object.entries(fields)) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
     }
 
-    function onUpdateError(error) {
-        showNotification('Error updating post: ' + error.get_message(), 'error');
-        saveBtn.textContent = originalText;
-        saveBtn.disabled = false;
-    }
+    // Add to page and submit
+    document.body.appendChild(form);
+    form.submit();
 }
 
 function createImageContainer(postCard) {
@@ -443,60 +408,22 @@ function setupImagePreview() {
 
 function deletePost() {
     const postId = document.getElementById('deleteModal').getAttribute('data-delete-post-id');
-    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
 
-    // Show loading state
-    const deleteBtn = document.getElementById('confirmDelete');
-    const originalText = deleteBtn.textContent;
-    deleteBtn.textContent = 'Deleting...';
-    deleteBtn.disabled = true;
+    // Create hidden form and submit
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = window.location.href;
 
-    // Call web method to delete post
-    PageMethods.DeletePost(postId, onDeleteSuccess, onDeleteError);
+    // Add hidden field for post ID
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'deletePostId';
+    input.value = postId;
+    form.appendChild(input);
 
-    function onDeleteSuccess(result) {
-        try {
-            const response = JSON.parse(result);
-            if (response.success) {
-                if (postCard) {
-                    // Add fade out animation
-                    postCard.style.transition = 'all 0.3s ease';
-                    postCard.style.opacity = '0';
-                    postCard.style.transform = 'scale(0.8)';
-
-                    setTimeout(() => {
-                        postCard.remove();
-                        
-                        // Check if no posts remain
-                        const remainingPosts = document.querySelectorAll('.post-card');
-                        if (remainingPosts.length === 0) {
-                            document.getElementById('noPostsMessage').style.display = 'block';
-                        }
-                    }, 300);
-                }
-
-                // Close modal
-                document.getElementById('deleteModal').style.display = 'none';
-
-                // Show success notification
-                showNotification('Post deleted successfully!', 'success');
-            } else {
-                showNotification(response.message || 'Error deleting post', 'error');
-            }
-        } catch (e) {
-            showNotification('Error parsing server response', 'error');
-        }
-        
-        // Reset button
-        deleteBtn.textContent = originalText;
-        deleteBtn.disabled = false;
-    }
-
-    function onDeleteError(error) {
-        showNotification('Error deleting post: ' + error.get_message(), 'error');
-        deleteBtn.textContent = originalText;
-        deleteBtn.disabled = false;
-    }
+    // Add to page and submit
+    document.body.appendChild(form);
+    form.submit();
 }
 
 // Utility functions
