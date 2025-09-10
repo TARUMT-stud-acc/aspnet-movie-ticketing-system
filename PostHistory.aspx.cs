@@ -439,7 +439,7 @@ namespace MovieTicketingSystem
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     string query = @"
-                        SELECT c.CommentID, c.Content, c.CommentDate as CreatedDate, u.UserName as AuthorName
+                        SELECT c.CommentID, c.Content, c.CommentDate as CreatedDate, u.UserName as AuthorName, u.UserID as AuthorID
                         FROM ForumComments c INNER JOIN Users u ON c.UserID = u.UserID
                         WHERE c.PostID = @PostID AND (c.IsDeleted = 0 OR c.IsDeleted IS NULL) AND c.ParentCommentID IS NULL
                         ORDER BY c.CommentDate ASC";
@@ -454,6 +454,57 @@ namespace MovieTicketingSystem
                 System.Diagnostics.Debug.WriteLine($"GetPostComments error: {ex.Message}");
             }
             return dt;
+        }
+
+        public bool CanDeleteComment(object authorIdObj)
+        {
+            try
+            {
+                int currentUserId = GetCurrentUserID();
+                if (currentUserId == 0 || authorIdObj == null || authorIdObj == DBNull.Value) return false;
+                int authorId = Convert.ToInt32(authorIdObj);
+                return currentUserId == authorId;
+            }
+            catch { return false; }
+        }
+
+        protected void CommentsRepeater_ItemCommand(object source, System.Web.UI.WebControls.RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "DeleteComment")
+            {
+                int commentId;
+                if (int.TryParse(Convert.ToString(e.CommandArgument), out commentId))
+                {
+                    DeleteCommentById(commentId);
+                    // Refresh posts and UI
+                    LoadUserPostsFromDatabase();
+                    BindPostsToUI();
+                }
+            }
+        }
+
+        private void DeleteCommentById(int commentId)
+        {
+            try
+            {
+                int currentUserId = GetCurrentUserID();
+                if (currentUserId == 0) return;
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string q = "UPDATE ForumComments SET IsDeleted = 1 WHERE CommentID = @CommentID AND UserID = @UserID";
+                    using (SqlCommand cmd = new SqlCommand(q, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@CommentID", commentId);
+                        cmd.Parameters.AddWithValue("@UserID", currentUserId);
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"DeleteComment error: {ex.Message}");
+            }
         }
 
         #region Post Management Operations

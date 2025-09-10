@@ -277,6 +277,12 @@
     background: rgba(255,255,255,0.02);
 }
 
+.comment-delete-btn {
+    margin-top: 6px;
+    color: #f44336;
+    display: inline-block;
+}
+
 .comment-header {
     display: flex;
     justify-content: space-between;
