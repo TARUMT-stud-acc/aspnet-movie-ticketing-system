@@ -432,6 +432,41 @@ namespace MovieTicketingSystem
             }
         }
 
+        private void DeleteCommentById(int commentId)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return;
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string q = "UPDATE ForumComments SET IsDeleted = 1 WHERE CommentID = @CommentID AND UserID = @UserID";
+                    using (SqlCommand cmd = new SqlCommand(q, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@CommentID", commentId);
+                        cmd.Parameters.AddWithValue("@UserID", currentUserID);
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"DeleteComment error: {ex.Message}");
+            }
+        }
+
+        public bool CanDeleteComment(object authorID)
+        {
+            try
+            {
+                int currentUserID = GetCurrentUserID();
+                if (currentUserID == 0 || authorID == null || authorID == DBNull.Value) return false;
+                return Convert.ToInt32(authorID) == currentUserID;
+            }
+            catch { return false; }
+        }
+
         protected void PostsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
         {
             if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
