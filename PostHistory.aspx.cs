@@ -349,6 +349,30 @@ namespace MovieTicketingSystem
             return "Just now";
         }
 
+        // Helper: split multiple image paths into a list, resolving urls
+        public List<string> GetPostImages(object imagePathObj)
+        {
+            var result = new List<string>();
+            try
+            {
+                if (imagePathObj == null) return result;
+                string raw = Convert.ToString(imagePathObj);
+                if (string.IsNullOrWhiteSpace(raw)) return result;
+                char[] seps = new[] { ',', '|', ';' };
+                foreach (var token in raw.Split(seps, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var p = token.Trim();
+                    if (string.IsNullOrEmpty(p) || p.Equals("null", StringComparison.OrdinalIgnoreCase)) continue;
+                    try { result.Add(this.ResolveUrl(p)); } catch { result.Add(p); }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"GetPostImages error: {ex.Message}");
+            }
+            return result;
+        }
+
         // Helper method for the ASPX template
         public string GetHashtagsHTML(object hashtagsObj)
         {

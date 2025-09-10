@@ -24,10 +24,21 @@ document.addEventListener('DOMContentLoaded', function () {
         const img = e.target.closest('img.post-image-display, .post-image-container img, .post-image img, #PostImageBound');
         if (img) {
             const big = overlay.querySelector('img');
-            const src = img.getAttribute('src') || (img.tagName === 'IMG' ? img.src : '');
-            if (!src) return;
-            big.src = src;
+            const galleryRoot = img.closest('.post-image-gallery');
+            const galleryImages = galleryRoot ? Array.from(galleryRoot.querySelectorAll('img')) : [img];
+            const sources = galleryImages.map(i => i.getAttribute('src') || i.src).filter(Boolean);
+            let index = Math.max(0, galleryImages.indexOf(img));
+            const update = () => { big.src = sources[index]; };
+            update();
             overlay.style.display = 'flex';
+            // Keyboard navigation
+            const keyHandler = (ev) => {
+                if (ev.key === 'ArrowRight') { index = (index + 1) % sources.length; update(); }
+                else if (ev.key === 'ArrowLeft') { index = (index - 1 + sources.length) % sources.length; update(); }
+                else if (ev.key === 'Escape') { overlay.style.display = 'none'; document.removeEventListener('keydown', keyHandler); }
+            };
+            document.addEventListener('keydown', keyHandler);
+            overlay.addEventListener('click', () => { overlay.style.display = 'none'; document.removeEventListener('keydown', keyHandler); }, { once: true });
         }
     });
 });
