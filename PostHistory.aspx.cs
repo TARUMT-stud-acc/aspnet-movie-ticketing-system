@@ -149,7 +149,7 @@ namespace MovieTicketingSystem
                         
                         System.Diagnostics.Debug.WriteLine($"Statistics - Posts: {totalPostsCount}, Likes: {totalLikesCount}, Comments: {totalCommentsCount}, Active: {activePostsCount}");
                         
-                        // Update the stats display
+                        // Update the stats display (activePosts retained in log but not shown)
                         UpdateStatsDisplay(totalPostsCount, totalLikesCount, totalCommentsCount, activePostsCount);
                     }
                     reader.Close();
