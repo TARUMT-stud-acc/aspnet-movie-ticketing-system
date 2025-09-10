@@ -815,6 +815,13 @@
     margin: 20px auto;
 }
 
+/* Smaller, centered delete modal */
+.delete-modal-content {
+    max-width: 500px;
+    width: 90%;
+    margin: 20px auto;
+}
+
 .scrollable-content {
     max-height: 65vh;
     overflow-y: auto;

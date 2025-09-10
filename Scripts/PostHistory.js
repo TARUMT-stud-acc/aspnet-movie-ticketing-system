@@ -192,9 +192,12 @@ function openEditModal(postId) {
         .join(' ');
     const status = postCard.getAttribute('data-status');
 
-    // Get image data if available (support both helper HTML and bound Image control)
-    const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display, img[id$="PostImageBound"]');
-    const currentImageSrc = imageElement ? imageElement.src : '';
+    // Prefer data attribute if present, fallback to finding img elements
+    let currentImageSrc = postCard.getAttribute('data-image') || '';
+    if (!currentImageSrc) {
+        const imageElement = postCard.querySelector('.post-image-container img, .post-image img, img.post-image-display, img[id$="PostImageBound"]');
+        currentImageSrc = imageElement ? (imageElement.getAttribute('src') || imageElement.src) : '';
+    }
     const currentImageAlt = imageElement ? imageElement.alt : '';
 
     // Populate modal
@@ -207,7 +210,7 @@ function openEditModal(postId) {
     const currentImageEl = document.getElementById('editCurrentImage');
     const noImageEl = document.getElementById('editNoImage');
     
-    if (currentImageSrc && currentImageSrc !== '') {
+    if (currentImageSrc && currentImageSrc !== '' && currentImageSrc !== 'null') {
         currentImageEl.src = currentImageSrc;
         currentImageEl.alt = currentImageAlt;
         currentImageEl.style.display = 'block';
