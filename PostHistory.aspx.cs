@@ -501,10 +501,10 @@ namespace MovieTicketingSystem
 
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
-                    string query = @"
-                        UPDATE Posts 
-                        SET Title = @Title, Content = @Content, CreatedDate = GETDATE()
-                        WHERE PostID = @PostID AND AuthorID = @AuthorID";
+                    bool shouldRemoveImage = string.Equals(Request.Form["removeImage"], "true", StringComparison.OrdinalIgnoreCase);
+                    string query = shouldRemoveImage
+                        ? @"UPDATE Posts SET Title = @Title, Content = @Content, ImagePath = NULL, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID"
+                        : @"UPDATE Posts SET Title = @Title, Content = @Content, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@PostID", postId);

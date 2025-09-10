@@ -364,6 +364,7 @@ function savePostEdit() {
     const content = document.getElementById('editContent').value.trim();
     const hashtags = document.getElementById('editHashtags').value.trim();
     const status = document.getElementById('editStatus').value;
+    const removeImage = document.getElementById('removeImageCheckbox') && document.getElementById('removeImageCheckbox').checked ? 'true' : 'false';
 
     console.log('Saving post edit:', { postId, title, content, hashtags, status });
 
@@ -384,7 +385,8 @@ function savePostEdit() {
         'editTitle': title,
         'editContent': content,
         'editHashtags': hashtags,
-        'editStatus': status
+        'editStatus': status,
+        'removeImage': removeImage
     };
 
     for (const [name, value] of Object.entries(fields)) {
