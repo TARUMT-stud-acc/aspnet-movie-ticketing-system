@@ -761,27 +761,116 @@
         color: var(--primary-red);
     }
 
-.comment-like-btn {
-    background: none;
+/* Modern Comment Button Styles */
+.comment-like-btn, .comment-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
     border: none;
-    color: rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
     cursor: pointer;
-    font-size: 12px;
-    transition: all 0.3s ease;
-    padding: 2px 6px;
-    border-radius: var(--border-radius);
     font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    text-decoration: none !important;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(5px);
 }
 
-    .comment-like-btn:hover {
-        color: var(--primary-red);
-        background: rgba(255, 107, 107, 0.1);
-    }
+.comment-like-btn:hover, .comment-delete-btn:hover {
+    text-decoration: none !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
 
-    .comment-like-btn.liked {
-        color: var(--primary-red);
-        background: rgba(255, 107, 107, 0.2);
-    }
+/* Comment Like Button */
+.comment-like-btn {
+    background: rgba(255, 77, 77, 0.08);
+    border-color: rgba(255, 77, 77, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.comment-like-btn:hover {
+    background: rgba(255, 77, 77, 0.15);
+    border-color: rgba(255, 77, 77, 0.3);
+    color: #ff4d4d;
+    box-shadow: 0 4px 15px rgba(255, 77, 77, 0.25);
+}
+
+.comment-like-btn.liked {
+    background: linear-gradient(135deg, #ff4d4d, #d92626);
+    border-color: #ff4d4d;
+    color: white;
+    box-shadow: 0 2px 10px rgba(255, 77, 77, 0.3);
+}
+
+.comment-like-btn.liked:hover {
+    background: linear-gradient(135deg, #ff5252, #e53935);
+    transform: translateY(-1px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(255, 77, 77, 0.4);
+}
+
+/* Comment Delete Button */
+.comment-delete-btn {
+    background: rgba(244, 67, 54, 0.08);
+    border-color: rgba(244, 67, 54, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.comment-delete-btn:hover {
+    background: rgba(244, 67, 54, 0.15);
+    border-color: rgba(244, 67, 54, 0.3);
+    color: #f44336;
+    box-shadow: 0 4px 15px rgba(244, 67, 54, 0.25);
+}
+
+/* Comment Icon Styles */
+.comment-like-icon, .comment-delete-icon {
+    font-size: 12px;
+    transition: all 0.3s ease;
+}
+
+.comment-like-btn:hover .comment-like-icon {
+    transform: scale(1.2);
+    animation: heartbeat 0.6s ease-in-out;
+}
+
+.comment-delete-btn:hover .comment-delete-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Comment Count and Text Styles */
+.comment-like-count, .comment-delete-text {
+    font-weight: 600;
+    font-size: 11px;
+    min-width: 16px;
+    text-align: center;
+}
+
+/* Comment Ripple Effect */
+.comment-like-btn::before, .comment-delete-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s;
+}
+
+.comment-like-btn:active::before, .comment-delete-btn:active::before {
+    width: 200px;
+    height: 200px;
+}
 
 .comment-reply-btn {
     background: none;

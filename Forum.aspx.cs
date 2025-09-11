@@ -456,10 +456,60 @@ namespace MovieTicketingSystem
             }
             switch (e.CommandName)
             {
+                case "ToggleCommentLike":
+                    ToggleCommentLike(commentID);
+                    LoadPostsFromDatabase(); // Reload to update like counts
+                    break;
                 case "DeleteComment":
                     DeleteCommentById(commentID);
                     LoadPostsFromDatabase();
                     break;
+            }
+        }
+
+        private void ToggleCommentLike(int commentID)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    
+                    // Check if user already liked this comment
+                    string checkQuery = "SELECT COUNT(*) FROM CommentLikes WHERE CommentID = @CommentID AND UserID = @UserID";
+                    SqlCommand checkCmd = new SqlCommand(checkQuery, conn);
+                    checkCmd.Parameters.AddWithValue("@CommentID", commentID);
+                    checkCmd.Parameters.AddWithValue("@UserID", currentUserID);
+                    
+                    int userLiked = Convert.ToInt32(checkCmd.ExecuteScalar());
+                    
+                    if (userLiked > 0)
+                    {
+                        // Remove like
+                        string deleteQuery = "DELETE FROM CommentLikes WHERE CommentID = @CommentID AND UserID = @UserID";
+                        SqlCommand deleteCmd = new SqlCommand(deleteQuery, conn);
+                        deleteCmd.Parameters.AddWithValue("@CommentID", commentID);
+                        deleteCmd.Parameters.AddWithValue("@UserID", currentUserID);
+                        deleteCmd.ExecuteNonQuery();
+                    }
+                    else
+                    {
+                        // Add like
+                        string insertQuery = "INSERT INTO CommentLikes (CommentID, UserID, LikeDate) VALUES (@CommentID, @UserID, @LikeDate)";
+                        SqlCommand insertCmd = new SqlCommand(insertQuery, conn);
+                        insertCmd.Parameters.AddWithValue("@CommentID", commentID);
+                        insertCmd.Parameters.AddWithValue("@UserID", currentUserID);
+                        insertCmd.Parameters.AddWithValue("@LikeDate", DateTime.Now);
+                        insertCmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error toggling comment like: {ex.Message}");
             }
         }
 
@@ -521,7 +571,23 @@ namespace MovieTicketingSystem
 
         protected void CommentsRepeater_ItemDataBound(object sender, RepeaterItemEventArgs e)
         {
-            // Reply UI removed; nothing to bind here anymore
+            if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+            {
+                // Get comment like button and set its class and count
+                LinkButton commentLikeBtn = (LinkButton)e.Item.FindControl("CommentLikeBtn");
+                if (commentLikeBtn != null)
+                {
+                    int commentID = Convert.ToInt32(DataBinder.Eval(e.Item.DataItem, "CommentID"));
+                    commentLikeBtn.CssClass = GetCommentLikeButtonClass(commentID);
+                    
+                    // Update like count
+                    Label likeCountLabel = (Label)e.Item.FindControl("CommentLikeCount");
+                    if (likeCountLabel != null)
+                    {
+                        likeCountLabel.Text = GetCommentLikeCount(commentID).ToString();
+                    }
+                }
+            }
         }
 
         private void TogglePostLike(int postID)
@@ -938,6 +1004,52 @@ namespace MovieTicketingSystem
         }
 
         // GetLikeButtonText method removed - now using icons in markup
+
+        public string GetCommentLikeButtonClass(int commentID)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return "comment-like-btn";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = "SELECT COUNT(*) FROM CommentLikes WHERE CommentID = @CommentID AND UserID = @UserID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@CommentID", commentID);
+                    cmd.Parameters.AddWithValue("@UserID", currentUserID);
+
+                    conn.Open();
+                    int userLiked = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    return userLiked > 0 ? "comment-like-btn liked" : "comment-like-btn";
+                }
+            }
+            catch
+            {
+                return "comment-like-btn";
+            }
+        }
+
+        public int GetCommentLikeCount(int commentID)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = "SELECT COUNT(*) FROM CommentLikes WHERE CommentID = @CommentID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@CommentID", commentID);
+
+                    conn.Open();
+                    return Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+            catch
+            {
+                return 0;
+            }
+        }
 
         public string GetLikeButtonClass(object postID)
         {

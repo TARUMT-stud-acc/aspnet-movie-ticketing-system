@@ -3,7 +3,7 @@
     <style>
         .create-discussion-container {
             max-width: 700px;
-            margin: 0 auto;
+            margin: 60px auto 40px auto;
             padding: 40px;
             background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
             border-radius: var(--border-radius);
@@ -130,6 +130,21 @@
             padding: 15px;
             border-radius: var(--border-radius);
             border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        /* Responsive margins for mobile devices */
+        @media (max-width: 768px) {
+            .create-discussion-container {
+                margin: 40px auto 20px auto;
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .create-discussion-container {
+                margin: 30px auto 15px auto;
+                padding: 25px 15px;
+            }
         }
     </style>
 </asp:Content>

@@ -57,9 +57,13 @@
         }
 
         // Delete confirmation
-        function confirmDelete() {
-            return confirm('Are you sure you want to delete this post? This action cannot be undone.');
-        }
+                function confirmDelete() {
+                    return confirm('Are you sure you want to delete this post? This action cannot be undone.');
+                }
+
+                function confirmDeleteComment() {
+                    return confirm('Are you sure you want to delete this comment? This action cannot be undone.');
+                }
         
         // Add scroll position hidden field and restore position
         window.addEventListener('load', function() {
@@ -221,8 +225,23 @@
                                     </div>
                                     <div class="comment-text"><%#: Eval("Content") %></div>
                                     <div class="comment-actions">
-                                        <span class="comment-like-btn" data-comment-id='<%# Eval("CommentID") %>'>Likes 0</span>
-                                        <asp:LinkButton ID="DeleteCommentBtn" runat="server" CommandName="DeleteComment" CommandArgument='<%# Eval("CommentID") %>' CssClass="delete-btn" Visible='<%# CanDeleteComment(Eval("AuthorID")) %>'>Delete</asp:LinkButton>
+                                        <asp:LinkButton ID="CommentLikeBtn" runat="server" 
+                                            CommandName="ToggleCommentLike" 
+                                            CommandArgument='<%# Eval("CommentID") %>'
+                                            CssClass="comment-like-btn"
+                                            OnClientClick="maintainScrollPosition();">
+                                            <i class="fas fa-heart comment-like-icon"></i>
+                                            <asp:Label ID="CommentLikeCount" runat="server" CssClass="comment-like-count" Text="0"></asp:Label>
+                                        </asp:LinkButton>
+                                        <asp:LinkButton ID="DeleteCommentBtn" runat="server" 
+                                            CommandName="DeleteComment" 
+                                            CommandArgument='<%# Eval("CommentID") %>' 
+                                            CssClass="comment-delete-btn" 
+                                            Visible='<%# CanDeleteComment(Eval("AuthorID")) %>'
+                                            OnClientClick="return confirmDeleteComment();">
+                                            <i class="fas fa-trash comment-delete-icon"></i>
+                                            <span class="comment-delete-text">Delete</span>
+                                        </asp:LinkButton>
                                     </div>
                                 </div>
                             </ItemTemplate>
