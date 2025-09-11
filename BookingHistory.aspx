@@ -70,7 +70,7 @@
                             <span class="booking-date">Booked on: <%# ((DateTime)Eval("BookingDate")).ToString("dd MMM yyyy, HH:mm") %></span>
                         </div>
 
-                        <asp:Panel runat="server" CssClass="booking-actions" Visible='<%# (string)Eval("Status") == "Completed" && ((DateTime)Eval("ShowDate")) > DateTime.Now %>'>
+                        <asp:Panel runat="server" CssClass="booking-actions" Visible='<%# (string)Eval("Status") == "Completed" %>'>
                             <asp:LinkButton runat="server" CommandName="ViewTicket" CommandArgument='<%# Eval("BookingId") %>' CssClass="action-btn view-ticket">View Ticket</asp:LinkButton>
                             <asp:LinkButton runat="server" CommandName="CancelBooking" CommandArgument='<%# Eval("BookingId") %>' CssClass="action-btn cancel-booking" OnClientClick="if(!confirm('Are you sure you want to cancel this booking?')) return false;">Cancel Booking</asp:LinkButton>
                         </asp:Panel>
