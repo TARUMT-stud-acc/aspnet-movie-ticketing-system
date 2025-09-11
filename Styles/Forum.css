@@ -1,17 +1,190 @@
-﻿.delete-btn {
-    background: rgba(244, 67, 54, 0.15);
-    color: #f44336;
-    border: 2px solid var(--border-color);
-    border-radius: 8px;
-    padding: 8px 12px;
+﻿/* Modern Icon-Based Button Styles */
+.like-btn, .comment-btn, .delete-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 25px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    text-decoration: none !important;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+}
+
+.like-btn:hover, .comment-btn:hover, .delete-btn:hover {
+    text-decoration: none !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Like Button Styles */
+.like-btn {
+    background: rgba(255, 77, 77, 0.1);
+    border-color: rgba(255, 77, 77, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+}
+
+.like-btn:hover {
+    background: rgba(255, 77, 77, 0.2);
+    border-color: rgba(255, 77, 77, 0.4);
+    color: #ff4d4d;
+    box-shadow: 0 8px 25px rgba(255, 77, 77, 0.3);
+}
+
+.like-btn.liked {
+    background: linear-gradient(135deg, #ff4d4d, #d92626);
+    border-color: #ff4d4d;
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
+}
+
+.like-btn.liked:hover {
+    background: linear-gradient(135deg, #ff5252, #e53935);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 10px 30px rgba(255, 77, 77, 0.5);
+}
+
+/* Comment Button Styles */
+.comment-btn {
+    background: rgba(33, 150, 243, 0.1);
+    border-color: rgba(33, 150, 243, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+}
+
+.comment-btn:hover {
+    background: rgba(33, 150, 243, 0.2);
+    border-color: rgba(33, 150, 243, 0.4);
+    color: #2196f3;
+    box-shadow: 0 8px 25px rgba(33, 150, 243, 0.3);
+}
+
+/* Delete Button Styles */
+.delete-btn {
+    background: rgba(244, 67, 54, 0.1);
+    border-color: rgba(244, 67, 54, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
 }
 
 .delete-btn:hover {
-    background: rgba(244, 67, 54, 0.25);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+    background: rgba(244, 67, 54, 0.2);
+    border-color: rgba(244, 67, 54, 0.4);
+    color: #f44336;
+    box-shadow: 0 8px 25px rgba(244, 67, 54, 0.3);
+}
+
+/* Icon Styles */
+.like-icon, .comment-icon, .delete-icon {
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.like-btn:hover .like-icon {
+    transform: scale(1.2);
+    animation: heartbeat 0.6s ease-in-out;
+}
+
+.comment-btn:hover .comment-icon {
+    transform: scale(1.1);
+}
+
+.delete-btn:hover .delete-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Count Styles */
+.like-count, .comment-count {
+    font-weight: 600;
+    font-size: 13px;
+    min-width: 20px;
+    text-align: center;
+}
+
+.delete-text {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Heartbeat Animation for Like Button */
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.3); }
+    50% { transform: scale(1.1); }
+    75% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Ripple Effect */
+.like-btn::before, .comment-btn::before, .delete-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.like-btn:active::before, .comment-btn:active::before, .delete-btn:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* Responsive Design for Buttons */
+@media (max-width: 768px) {
+    .like-btn, .comment-btn, .delete-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+        gap: 6px;
+    }
+    
+    .like-icon, .comment-icon, .delete-icon {
+        font-size: 14px;
+    }
+    
+    .like-count, .comment-count {
+        font-size: 12px;
+        min-width: 18px;
+    }
+    
+    .delete-text {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .like-btn, .comment-btn, .delete-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        gap: 4px;
+    }
+    
+    .like-icon, .comment-icon, .delete-icon {
+        font-size: 13px;
+    }
+    
+    .like-count, .comment-count {
+        font-size: 11px;
+        min-width: 16px;
+    }
+    
+    .delete-text {
+        display: none; /* Hide text on very small screens, show only icon */
+    }
 }
 
 /* Forum Message Styles */
@@ -477,25 +650,7 @@
     gap: 5px;
 }
 
-.like-btn, .comment-btn {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.7);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    transition: color 0.3s ease;
-    font-family: 'Poppins', sans-serif;
-}
-
-    .like-btn:hover, .comment-btn:hover {
-        color: var(--primary-red);
-    }
-
-    .like-btn.liked {
-        color: var(--primary-red);
-    }
+/* Old button styles removed - using new icon-based design above */
 
 .comments-section {
     margin-top: 15px;

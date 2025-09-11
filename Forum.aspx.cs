@@ -937,31 +937,7 @@ namespace MovieTicketingSystem
             return Convert.ToInt32(authorID) == currentUserID;
         }
 
-        public string GetLikeButtonText(object postID, object likeCount)
-        {
-            int currentUserID = GetCurrentUserID();
-            if (currentUserID == 0) return $"👍 {likeCount}";
-
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    string query = "SELECT COUNT(*) FROM PostLikes WHERE PostID = @PostID AND UserID = @UserID";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@PostID", postID);
-                    cmd.Parameters.AddWithValue("@UserID", currentUserID);
-
-                    conn.Open();
-                    int userLiked = Convert.ToInt32(cmd.ExecuteScalar());
-
-                    return userLiked > 0 ? $"❤️ {likeCount}" : $"❤️ {likeCount}";
-                }
-            }
-            catch
-            {
-                return $"❤️ {likeCount}";
-            }
-        }
+        // GetLikeButtonText method removed - now using icons in markup
 
         public string GetLikeButtonClass(object postID)
         {

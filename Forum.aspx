@@ -182,14 +182,20 @@
                                 CommandName="ToggleLike" 
                                 CommandArgument='<%# Eval("PostID") %>'
                                 CssClass='<%# GetLikeButtonClass(Eval("PostID")) %>'
-                                Text='<%# GetLikeButtonText(Eval("PostID"), Eval("LikeCount")) %>' />
+                                OnClientClick="maintainScrollPosition();">
+                                <i class="fas fa-heart like-icon"></i>
+                                <span class="like-count"><%# Eval("LikeCount") %></span>
+                            </asp:LinkButton>
                         </div>
                         <div class="stat-item">
                             <asp:LinkButton ID="CommentButton" runat="server" 
                                 CommandName="ToggleComments" 
                                 CommandArgument='<%# Eval("PostID") %>'
-                                CssClass="comment-btn" 
-                                Text='<%# Eval("CommentCount") + " Comments" %>' />
+                                CssClass="comment-btn"
+                                OnClientClick="maintainScrollPosition();">
+                                <i class="fas fa-comment comment-icon"></i>
+                                <span class="comment-count"><%# Eval("CommentCount") %></span>
+                            </asp:LinkButton>
                         </div>
                         <div class="stat-item">
                             <asp:LinkButton ID="DeletePostButton" runat="server"
@@ -197,7 +203,10 @@
                                 CommandArgument='<%# Eval("PostID") %>'
                                 CssClass="delete-btn"
                                 Visible='<%# CanEditPost(Eval("AuthorID")) %>'
-                                OnClientClick="return confirmDelete();">Delete</asp:LinkButton>
+                                OnClientClick="return confirmDelete();">
+                                <i class="fas fa-trash delete-icon"></i>
+                                <span class="delete-text">Delete</span>
+                            </asp:LinkButton>
                         </div>
                     </div>
                     <asp:Panel ID="CommentsPanel" runat="server">
