@@ -547,6 +547,12 @@ namespace MovieTicketingSystem
                 System.Diagnostics.Debug.WriteLine("HandlePostOperations called");
                 System.Diagnostics.Debug.WriteLine($"Form keys: {string.Join(", ", Request.Form.AllKeys)}");
                 
+                // Debug all form values
+                foreach (string key in Request.Form.AllKeys)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Form[{key}] = '{Request.Form[key]}'");
+                }
+                
                 // Check for update operation
                 if (!string.IsNullOrEmpty(Request.Form["editPostId"]))
                 {
@@ -638,6 +644,11 @@ namespace MovieTicketingSystem
                 {
                     bool shouldRemoveImage = string.Equals(Request.Form["removeImage"], "true", StringComparison.OrdinalIgnoreCase);
                     string deleteImagesRaw = Request.Form["deleteImages"] ?? string.Empty; // pipe or comma separated absolute urls
+                    
+                    // Debug logging
+                    System.Diagnostics.Debug.WriteLine($"UpdatePostInDatabase - PostID: {postId}");
+                    System.Diagnostics.Debug.WriteLine($"DeleteImages received: '{deleteImagesRaw}'");
+                    System.Diagnostics.Debug.WriteLine($"ShouldRemoveImage: {shouldRemoveImage}");
                     string query = shouldRemoveImage
                         ? @"UPDATE Posts SET Title = @Title, Content = @Content, ImagePath = NULL, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID"
                         : @"UPDATE Posts SET Title = @Title, Content = @Content, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID";
@@ -656,10 +667,10 @@ namespace MovieTicketingSystem
                         // Update hashtags
                         UpdatePostHashtags(postId, hashtags);
 
-                        // If using multiple images in ImagePath, remove selected ones and handle new uploads
-                        if (!string.IsNullOrWhiteSpace(deleteImagesRaw) && !shouldRemoveImage)
+                        // Handle image deletion
+                        if (!string.IsNullOrWhiteSpace(deleteImagesRaw))
                         {
-                            RemoveSelectedImages(postId, deleteImagesRaw);
+                            HandleImageDeletion(postId, deleteImagesRaw);
                         }
 
                         // Handle new uploads (multiple). If files are posted, append them to ImagePath
@@ -967,6 +978,90 @@ namespace MovieTicketingSystem
             return posts;
         }
         #endregion
+
+        // Simple method to handle image deletion
+        private void HandleImageDeletion(int postId, string deleteImagesRaw)
+        {
+            try
+            {
+                System.Diagnostics.Debug.WriteLine($"HandleImageDeletion called for PostID: {postId}, DeleteImages: '{deleteImagesRaw}'");
+                
+                if (string.IsNullOrWhiteSpace(deleteImagesRaw)) return;
+
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    conn.Open();
+                    
+                    // Get current ImagePath
+                    string getQuery = "SELECT ImagePath FROM Posts WHERE PostID = @PostID";
+                    using (SqlCommand getCmd = new SqlCommand(getQuery, conn))
+                    {
+                        getCmd.Parameters.AddWithValue("@PostID", postId);
+                        var currentImagePath = Convert.ToString(getCmd.ExecuteScalar());
+                        
+                        if (string.IsNullOrWhiteSpace(currentImagePath)) return;
+                        
+                        System.Diagnostics.Debug.WriteLine($"Current ImagePath: '{currentImagePath}'");
+                        
+                        // Split current images
+                        var currentImages = currentImagePath.Split(';', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+                        
+                        // Split images to delete
+                        var imagesToDelete = deleteImagesRaw.Split('|', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
+                        
+                        System.Diagnostics.Debug.WriteLine($"Images to delete: {string.Join(", ", imagesToDelete)}");
+                        
+                        // Remove deleted images by comparing filenames
+                        var remainingImages = new List<string>();
+                        foreach (var currentImage in currentImages)
+                        {
+                            bool shouldKeep = true;
+                            string currentFileName = System.IO.Path.GetFileName(currentImage);
+                            
+                            foreach (var deleteImage in imagesToDelete)
+                            {
+                                string deleteFileName = System.IO.Path.GetFileName(deleteImage);
+                                if (string.Equals(currentFileName, deleteFileName, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    shouldKeep = false;
+                                    System.Diagnostics.Debug.WriteLine($"Removing image: {currentImage}");
+                                    break;
+                                }
+                            }
+                            
+                            if (shouldKeep)
+                            {
+                                remainingImages.Add(currentImage);
+                            }
+                        }
+                        
+                        // Update the database
+                        string newImagePath = remainingImages.Count > 0 ? string.Join(";", remainingImages) : null;
+                        System.Diagnostics.Debug.WriteLine($"New ImagePath: '{newImagePath}'");
+                        
+                        string updateQuery = newImagePath == null
+                            ? "UPDATE Posts SET ImagePath = NULL WHERE PostID = @PostID"
+                            : "UPDATE Posts SET ImagePath = @ImagePath WHERE PostID = @PostID";
+                        
+                        using (SqlCommand updateCmd = new SqlCommand(updateQuery, conn))
+                        {
+                            updateCmd.Parameters.AddWithValue("@PostID", postId);
+                            if (newImagePath != null)
+                                updateCmd.Parameters.AddWithValue("@ImagePath", newImagePath);
+                            
+                            int rowsAffected = updateCmd.ExecuteNonQuery();
+                            System.Diagnostics.Debug.WriteLine($"ImagePath updated. Rows affected: {rowsAffected}");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error in HandleImageDeletion: {ex.Message}");
+            }
+        }
 
         public string GetLikeButtonClass(object postID)
         {
