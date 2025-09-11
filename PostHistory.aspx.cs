@@ -1004,11 +1004,11 @@ namespace MovieTicketingSystem
                         System.Diagnostics.Debug.WriteLine($"Current ImagePath: '{currentImagePath}'");
                         
                         // Split current images
-                        var currentImages = currentImagePath.Split(';', StringSplitOptions.RemoveEmptyEntries)
+                        var currentImages = currentImagePath.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
                             .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
                         
                         // Split images to delete
-                        var imagesToDelete = deleteImagesRaw.Split('|', StringSplitOptions.RemoveEmptyEntries)
+                        var imagesToDelete = deleteImagesRaw.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)
                             .Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToList();
                         
                         System.Diagnostics.Debug.WriteLine($"Images to delete: {string.Join(", ", imagesToDelete)}");
