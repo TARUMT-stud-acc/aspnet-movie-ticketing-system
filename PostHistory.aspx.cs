@@ -968,6 +968,31 @@ namespace MovieTicketingSystem
         }
         #endregion
 
+        public string GetLikeButtonClass(object postID)
+        {
+            int currentUserID = GetCurrentUserID();
+            if (currentUserID == 0) return "like-btn";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    string query = "SELECT COUNT(*) FROM PostLikes WHERE PostID = @PostID AND UserID = @UserID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@PostID", postID);
+                    cmd.Parameters.AddWithValue("@UserID", currentUserID);
+
+                    conn.Open();
+                    int userLiked = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    return userLiked > 0 ? "like-btn liked" : "like-btn";
+                }
+            }
+            catch
+            {
+                return "like-btn";
+            }
+        }
     }
 
     public class UserPost
@@ -982,31 +1007,5 @@ namespace MovieTicketingSystem
         public int CommentCount { get; set; }
         public int ViewCount { get; set; }
         public List<string> Hashtags { get; set; }
-    }
-
-    public string GetLikeButtonClass(object postID)
-    {
-        int currentUserID = GetCurrentUserID();
-        if (currentUserID == 0) return "like-btn";
-
-        try
-        {
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            {
-                string query = "SELECT COUNT(*) FROM PostLikes WHERE PostID = @PostID AND UserID = @UserID";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@PostID", postID);
-                cmd.Parameters.AddWithValue("@UserID", currentUserID);
-
-                conn.Open();
-                int userLiked = Convert.ToInt32(cmd.ExecuteScalar());
-
-                return userLiked > 0 ? "like-btn liked" : "like-btn";
-            }
-        }
-        catch
-        {
-            return "like-btn";
-        }
     }
 } 
