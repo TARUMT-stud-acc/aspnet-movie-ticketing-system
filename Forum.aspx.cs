@@ -411,8 +411,11 @@ namespace MovieTicketingSystem
             int postID;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out postID))
             {
+                System.Diagnostics.Debug.WriteLine($"Failed to parse PostID from CommandArgument: {e.CommandArgument}");
                 return;
             }
+
+            System.Diagnostics.Debug.WriteLine($"PostsRepeater_ItemCommand: CommandName={e.CommandName}, PostID={postID}");
 
             switch (e.CommandName)
             {
@@ -429,6 +432,7 @@ namespace MovieTicketingSystem
                     EditPost(postID);
                     break;
                 case "DeletePost":
+                    System.Diagnostics.Debug.WriteLine($"DeletePost command received for PostID: {postID}");
                     DeletePost(postID);
                     break;
                 case "AgreeComment":
@@ -436,6 +440,9 @@ namespace MovieTicketingSystem
                     break;
                 case "DisagreeComment":
                     DisagreeComment(Convert.ToInt32(e.CommandArgument));
+                    break;
+                default:
+                    System.Diagnostics.Debug.WriteLine($"Unknown command: {e.CommandName}");
                     break;
             }
         }
@@ -654,7 +661,11 @@ namespace MovieTicketingSystem
         private void DeletePost(int postID)
         {
             int currentUserID = GetCurrentUserID();
-            if (currentUserID == 0) return;
+            if (currentUserID == 0) 
+            {
+                ShowMessage("You must be logged in to delete posts.", "error");
+                return;
+            }
 
             try
             {
@@ -662,30 +673,55 @@ namespace MovieTicketingSystem
                 {
                     conn.Open();
 
-                    // Check if user owns the post
+                    // Check if post exists and user owns it
                     string checkQuery = "SELECT AuthorID FROM Posts WHERE PostID = @PostID";
                     SqlCommand cmd = new SqlCommand(checkQuery, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
 
-                    int authorID = Convert.ToInt32(cmd.ExecuteScalar());
+                    object result = cmd.ExecuteScalar();
+                    if (result == null)
+                    {
+                        ShowMessage("Post not found.", "error");
+                        return;
+                    }
+
+                    int authorID = Convert.ToInt32(result);
 
                     if (authorID != currentUserID)
+                    {
+                        ShowMessage("You can only delete your own posts.", "error");
                         return;
+                    }
 
                     // Delete post (cascade will handle related records)
                     string deleteQuery = "DELETE FROM Posts WHERE PostID = @PostID";
                     cmd = new SqlCommand(deleteQuery, conn);
                     cmd.Parameters.AddWithValue("@PostID", postID);
-                    cmd.ExecuteNonQuery();
-                }
+                    int rowsAffected = cmd.ExecuteNonQuery();
 
-                // Reload posts and hashtags
-                LoadPostsFromDatabase();
-                LoadHashtagsFromDatabase();
+                    if (rowsAffected > 0)
+                    {
+                        ShowMessage("Post deleted successfully.", "success");
+                        
+                        // Reload posts and hashtags
+                        LoadPostsFromDatabase();
+                        LoadHashtagsFromDatabase();
+                    }
+                    else
+                    {
+                        ShowMessage("Failed to delete post. Please try again.", "error");
+                    }
+                }
+            }
+            catch (SqlException sqlEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"SQL Error deleting post: {sqlEx.Message}");
+                ShowMessage("Database error occurred. Please try again later.", "error");
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error deleting post: {ex.Message}");
+                ShowMessage("An unexpected error occurred. Please try again.", "error");
             }
         }
 
@@ -843,6 +879,17 @@ namespace MovieTicketingSystem
                 return Convert.ToInt32(SessionManager.UserID);
             }
             return 0;
+        }
+
+        private void ShowMessage(string message, string type)
+        {
+            string script = $@"
+                <script type='text/javascript'>
+                    document.addEventListener('DOMContentLoaded', function() {{
+                        showMessage('{message}', '{type}');
+                    }});
+                </script>";
+            ClientScript.RegisterStartupScript(this.GetType(), "ShowMessage", script);
         }
 
         public string GetInitials(object name)

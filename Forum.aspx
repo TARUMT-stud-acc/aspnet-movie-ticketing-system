@@ -27,6 +27,39 @@
                 }, 100);
             }
         }
+
+        // Message display functionality
+        function showMessage(message, type) {
+            // Remove existing message if any
+            var existingMessage = document.getElementById('forumMessage');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            // Create message element
+            var messageDiv = document.createElement('div');
+            messageDiv.id = 'forumMessage';
+            messageDiv.className = 'forum-message ' + type;
+            messageDiv.innerHTML = '<span>' + message + '</span><button onclick="this.parentElement.remove()">&times;</button>';
+            
+            // Insert at top of main content
+            var mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.insertBefore(messageDiv, mainContent.firstChild);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(function() {
+                    if (messageDiv.parentElement) {
+                        messageDiv.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Delete confirmation
+        function confirmDelete() {
+            return confirm('Are you sure you want to delete this post? This action cannot be undone.');
+        }
         
         // Add scroll position hidden field and restore position
         window.addEventListener('load', function() {
@@ -163,7 +196,8 @@
                                 CommandName="DeletePost"
                                 CommandArgument='<%# Eval("PostID") %>'
                                 CssClass="delete-btn"
-                                Visible='<%# CanEditPost(Eval("AuthorID")) %>'>Delete</asp:LinkButton>
+                                Visible='<%# CanEditPost(Eval("AuthorID")) %>'
+                                OnClientClick="return confirmDelete();">Delete</asp:LinkButton>
                         </div>
                     </div>
                     <asp:Panel ID="CommentsPanel" runat="server">

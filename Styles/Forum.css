@@ -5,10 +5,80 @@
     border-radius: 8px;
     padding: 8px 12px;
     cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 .delete-btn:hover {
     background: rgba(244, 67, 54, 0.25);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+}
+
+/* Forum Message Styles */
+.forum-message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    padding: 15px 20px;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 400px;
+    animation: slideIn 0.3s ease-out;
+}
+
+.forum-message.success {
+    background: linear-gradient(135deg, #4caf50, #45a049);
+    border-left: 4px solid #2e7d32;
+}
+
+.forum-message.error {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    border-left: 4px solid #c62828;
+}
+
+.forum-message.warning {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    border-left: 4px solid #ef6c00;
+}
+
+.forum-message.info {
+    background: linear-gradient(135deg, #2196f3, #1976d2);
+    border-left: 4px solid #1565c0;
+}
+
+.forum-message button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+    margin-left: auto;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.forum-message button:hover {
+    opacity: 1;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
 .post-image{
 	max-width:100%;
