@@ -646,9 +646,13 @@ namespace MovieTicketingSystem
                     string deleteImagesRaw = Request.Form["deleteImages"] ?? string.Empty; // pipe or comma separated absolute urls
                     
                     // Debug logging
-                    System.Diagnostics.Debug.WriteLine($"UpdatePostInDatabase - PostID: {postId}");
+                    System.Diagnostics.Debug.WriteLine($"=== UpdatePostInDatabase START ===");
+                    System.Diagnostics.Debug.WriteLine($"PostID: {postId}");
+                    System.Diagnostics.Debug.WriteLine($"Title: '{title}'");
+                    System.Diagnostics.Debug.WriteLine($"Content: '{content}'");
                     System.Diagnostics.Debug.WriteLine($"DeleteImages received: '{deleteImagesRaw}'");
                     System.Diagnostics.Debug.WriteLine($"ShouldRemoveImage: {shouldRemoveImage}");
+                    System.Diagnostics.Debug.WriteLine($"DeleteImages length: {deleteImagesRaw?.Length ?? 0}");
                     string query = shouldRemoveImage
                         ? @"UPDATE Posts SET Title = @Title, Content = @Content, ImagePath = NULL, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID"
                         : @"UPDATE Posts SET Title = @Title, Content = @Content, CreatedDate = GETDATE() WHERE PostID = @PostID AND AuthorID = @AuthorID";

@@ -398,6 +398,9 @@ function setupModals() {
 }
 
 function savePostEdit() {
+    console.log('=== SAVE BUTTON CLICKED (External JS) ===');
+    alert('Save button clicked! Check console for details.');
+    
     const postId = document.getElementById('editModal').getAttribute('data-edit-post-id');
     const title = (document.getElementById('editTitle').value || '').trim();
     const content = (document.getElementById('editContent').value || '').trim();
@@ -430,6 +433,20 @@ function savePostEdit() {
         });
     }
 
+    // Also check the simple image gallery for deleted images
+    const simpleGalleryEl = document.getElementById('editImageGallery');
+    if (simpleGalleryEl) {
+        const deleteImagesField = document.getElementById('deleteImages');
+        if (deleteImagesField && deleteImagesField.value) {
+            const simpleDeleteList = deleteImagesField.value.split('|').filter(img => img.trim() !== '');
+            deleteList = deleteList.concat(simpleDeleteList);
+            console.log('Simple gallery delete list:', simpleDeleteList);
+        }
+    }
+
+    console.log('Final delete list:', deleteList);
+    console.log('DeleteImages field value:', document.getElementById('deleteImages')?.value);
+
     const fields = {
         'editPostId': postId,
         'editTitle': title,
@@ -439,6 +456,8 @@ function savePostEdit() {
         'removeImage': removeImage,
         'deleteImages': deleteList.join('|')
     };
+    
+    console.log('Form fields being submitted:', fields);
     submitThroughAspNetForm(fields);
 }
 
@@ -487,13 +506,20 @@ function deletePost() {
 
 // Submit helper that posts via the existing ASP.NET WebForms form so ViewState/EventValidation are included
 function submitThroughAspNetForm(fields) {
+    console.log('=== SUBMITTING FORM ===');
+    console.log('Fields to submit:', fields);
+    
     const aspForm = document.querySelector('form');
     if (!aspForm) {
         console.error('Cannot find ASP.NET form to submit');
         return;
     }
+    
+    console.log('Found ASP.NET form:', aspForm);
+    
     // Remove any previous temp inputs
     aspForm.querySelectorAll('input[data-temp-field="true"]').forEach(el => el.remove());
+    
     // Append hidden inputs
     Object.entries(fields).forEach(([name, value]) => {
         const input = document.createElement('input');
@@ -504,6 +530,7 @@ function submitThroughAspNetForm(fields) {
         aspForm.appendChild(input);
         console.log('Added field:', name, '=', value);
     });
+    
     // Ensure file uploads (multiple) are posted
     const fileInput = document.getElementById('editImageUpload');
     if (fileInput && fileInput.files && fileInput.files.length > 0) {
@@ -514,6 +541,8 @@ function submitThroughAspNetForm(fields) {
         aspForm.enctype = 'multipart/form-data';
         aspForm.method = 'POST';
     }
+    
+    console.log('Submitting form...');
     // Submit
     aspForm.submit();
 }
